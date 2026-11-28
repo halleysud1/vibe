@@ -1,6 +1,6 @@
 ---
 name: validation-strategies
-description: "Checklist di scenari di validazione per tipo di applicazione — web app, REST API, bot, CLI, data pipeline, IoT. Definisce COSA verificare dal punto di vista utente; il COME è delegato ai tool nativi di Claude Code (/verify, /run, Claude Preview). Usala quando devi validare un modulo prima del rilascio o scegliere gli scenari da coprire."
+description: "Checklist di scenari di validazione per tipo di applicazione — web app, REST API, bot, CLI, data pipeline, IoT. Definisce COSA verificare dal punto di vista utente; il COME è delegato ai tool nativi di Claude Code (skill run, browser integrato). Usala quando devi validare un modulo prima del rilascio o scegliere gli scenari da coprire."
 ---
 
 # validation-strategies — scenari di validazione per tipo di applicazione
@@ -16,10 +16,10 @@ prodotto. Questa skill dice **cosa** verificare per ciascun tipo di app; il
 
 | Esecuzione | Strumento |
 |---|---|
-| Validare una modifica osservando l'app reale | skill nativa `/verify` |
-| Avviare/guidare l'app del progetto | skill nativa `/run` |
-| Web app nel browser (screenshot, console, network, click, form, viewport) | **Claude Preview** (`.claude/launch.json` + `preview_start`; guida in linguaggio naturale) |
-| Web multi-browser/multi-tab, o fuori da Claude Code Desktop | Playwright (fallback — script ad hoc, li scrive la sessione) |
+| Avviare/guidare l'app del progetto e vedere la modifica funzionare | skill nativa `run` |
+| Web app nel browser (screenshot, console, network, click, form, viewport) | **browser integrato** dell'app desktop (`.claude/launch.json` + `preview_start`) |
+| Rivedere il diff prima del merge | skill nativa `code-review` (+ `security-review` sui change sensibili) |
+| Web multi-browser, o fuori dall'app desktop | Playwright (fallback — script ad hoc, li scrive la sessione) |
 | API / CLI / pipeline | script `httpx`/shell ad hoc + exit code |
 
 Non mantenere script-fotocopia in questa skill: la sessione li scrive meglio
@@ -96,7 +96,7 @@ applicazione e scrivi `docs/VALIDATION_STRATEGY.md`:
 ```markdown
 # VALIDATION STRATEGY — [Nome Progetto]
 ## Tipo applicazione: [Web / API / Bot / CLI / Pipeline / IoT]
-## Esecuzione: [/verify + Claude Preview / script httpx / ...]
+## Esecuzione: [run + browser integrato / script httpx / ...]
 ## Scenari specifici
 | # | Scenario | Priorità |
 |---|----------|----------|

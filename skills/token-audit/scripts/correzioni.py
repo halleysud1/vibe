@@ -3,7 +3,7 @@
 Un file per agente, `~/.claude/token-audit/correzioni/<agente>.json`: un elenco di voci, una per correzione.
 Lo scrive solo questo script (mai il revisore). `controllo_agente.py` lo legge a ogni controllo, misura la
 metrica di ogni correzione attiva sulle sole sessioni cominciate dopo `attiva_dal` e ne registra l'esito.
-Solo libreria standard. Specifica: docs/PROJECT_SPEC.md §13.
+Solo libreria standard. Procedura d'uso: SKILL.md della skill, § Correzione di un agente.
 """
 from __future__ import annotations
 

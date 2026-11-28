@@ -270,11 +270,13 @@ Il livello di ragionamento NON è fissato per ruolo: lo sceglie
 l'**Orchestrator task per task** al momento della delega (manifesto:
 `models.reasoning_policy: orchestrator`), sulla scala `low`/`medium`/`high`.
 Il factory `resolve_model(id, reasoning=...)` traduce il livello nel parametro
-del provider: **effort per i Claude 5-family** (dove `high` mappa su `xhigh`,
-il livello raccomandato per l'agentic coding; `budget_tokens` è stato rimosso
-dall'API e va mai inviato), `reasoning_effort` per GPT, thinking budget per
-Gemini, thinking on/off per DeepSeek/GLM — con fallback pulito se il provider
-non lo supporta.
+del provider: **thinking adattivo + `output_config.effort` per i Claude
+5-family** (dove `high` mappa su `xhigh`, il livello raccomandato per
+l'agentic coding; `budget_tokens` è stato rimosso dall'API e non va mai
+inviato), `reasoning_effort` per GPT, thinking budget per Gemini, thinking
+on/off nel corpo della richiesta (`extra_body`) per DeepSeek/GLM. Se la
+versione di Agno non accetta un parametro, il modello gira senza e il log lo
+dice: i nomi sono fissati dai test di contratto del plugin (`tests/contract/`).
 
 → **Output**: sezione `models.roles` (+ `models.reasoning_policy`) del manifesto.
 

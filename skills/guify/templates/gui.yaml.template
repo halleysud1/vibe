@@ -3,7 +3,7 @@ gui:
   name: "{{ gui.name }}"
   workspace: "{{ gui.workspace }}"          # la lavorazione che questa GUI distribuisce
   surface: {{ gui.surface }}                # widget | artifact | standalone
-  engine: {{ gui.engine | default('sdk') }} # sdk (sessioni Claude headless, abbonamento) | agentos (REST agentify)
+  engine: {{ gui.engine | default('sdk') }} # sdk (sessioni Claude headless, chiave API se la usano altri) | agentos (REST agentify)
   direction: {{ gui.direction | default('bidirectional') }}
 
 use_cases:
@@ -37,6 +37,7 @@ session:
 agentos:
   # Solo per engine agentos: dove risponde l'agente agentify.
   base_url: {{ agentos.base_url | default('"http://localhost:7777"') }}
+  team_id: {{ agentos.team_id }}   # id del Team in agent/main.py (identity.name minuscolo, spazi -> trattini)
   ops_dir: {{ agentos.ops_dir | default('"docs/ops"') }}   # OUTBOX.md, STATE.md, AUDIT.md
 
 boundaries_hard:

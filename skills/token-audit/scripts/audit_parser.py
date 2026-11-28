@@ -500,7 +500,7 @@ class Analyzer:
         self.extracts: list[dict] = []
         self.llm_rules: list[str] = []
         self.total_cost = 0.0
-        self.source = "claude-code"       # claude-code | rob: decide quali regole si possono applicare
+        self.source = "claude-code"       # claude-code | rob | agno: decide quali regole si possono applicare
 
     def tok(self, chars: int) -> int:
         return int(round((chars or 0) / self.cpt))
@@ -559,9 +559,9 @@ class Analyzer:
                 compute_request(r, self.p)
                 if r.cost is not None:
                     self.total_cost += r.cost
-        if self.source == "rob":
-            # Il logbook di Rob ha i numeri di ogni chiamata ma non i risultati dei tool ne' le istruzioni
-            # (le conversazioni sono cifrate): valgono solo le regole su cache e contesto.
+        if self.source != "claude-code":
+            # Sorgenti esterne (logbook di Rob, sessioni di Agno): numeri di ogni chiamata, ma non le
+            # istruzioni ne' i file letti come li vede Claude Code: valgono solo le regole su cache e contesto.
             for th in self.threads:
                 if not th.requests or th.meta.get("salta_rotture"):
                     continue
@@ -1470,13 +1470,19 @@ def main(argv=None):
     ap.add_argument("--no-extracts", action="store_true", help="non esportare estratti di testo ne' prompt utente")
     ap.add_argument("--rob", help="cartella di Rob: analizza il suo logbook (modelli non Claude) invece delle "
                                   "trascrizioni di Claude Code; --session accetta il file o il nome del logbook")
+    ap.add_argument("--agno", help="database SQLite delle sessioni di un agente Agno/AgentOS (es. un agente "
+                                   "agentify: data/agent_memory.db); --session accetta l'id della sessione")
     a = ap.parse_args(argv)
 
     with open(a.config, "rb") as fh:
         cfg = tomllib.load(fh)
     claude_dir = Path(a.claude_dir)
+    if a.rob and a.agno:
+        ap.error("--rob e --agno sono alternativi")
     if a.rob:
         return main_rob(a, cfg)
+    if a.agno:
+        return main_agno(a, cfg)
     if a.list or a.latest:
         if not a.project:
             ap.error("--list e --latest richiedono --project")
@@ -1553,6 +1559,30 @@ def main_rob(a, cfg: dict) -> int:
         path = sr.resolve(rob, a.session)
     t0 = time.time()
     return write_out(a, sr.analyze_rob(path, cfg, with_extracts=not a.no_extracts), t0)
+
+
+def main_agno(a, cfg: dict) -> int:
+    """Sorgente Agno: una riga di agno_sessions per sessione, nel database dell'agente."""
+    import sorgente_agno as sa
+    db = Path(a.agno)
+    now = time.time()
+    if a.list or a.latest:
+        rows = [r for r in sa.list_sessions(db, limit=max(a.limit, 50)) if r["session_id"] not in a.exclude]
+        if a.list:
+            sys.stdout.reconfigure(encoding="utf-8")
+            for r in rows[: a.limit]:
+                flag = "  [in corso?]" if a.active_window > 0 and now - (r["aggiornata"] or 0) < a.active_window else ""
+                print(f"{datetime.fromtimestamp(r['aggiornata'] or 0):%Y-%m-%d %H:%M}  {r['dimensione_kb']:8.1f} KB  "
+                      f"{r['session_id']}  ({r['tipo']} {r['agente']}){flag}")
+            return 0
+        rows = [r for r in rows if not (a.active_window > 0 and now - (r["aggiornata"] or 0) < a.active_window)]
+        if not rows:
+            sys.exit("Nessuna sessione conclusa nel database di Agno")
+        session_id = rows[0]["session_id"]
+    else:
+        session_id = a.session
+    t0 = time.time()
+    return write_out(a, sa.analyze_agno(db, session_id, cfg, with_extracts=not a.no_extracts), t0)
 
 
 def write_out(a, res: dict, t0: float) -> int:

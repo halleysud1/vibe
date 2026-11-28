@@ -68,6 +68,10 @@ def build_team() -> Team:
     team_mode = manifest["models"].get("team_mode", "coordinate")
 
     return Team(
+        # id ESPLICITO: e' il {team_id} di POST /teams/{team_id}/runs, usato
+        # dal client Telegram e dalle GUI di guify. Senza, Agno non lo fissa
+        # e i client non sanno a che URL parlare.
+        id="{{ identity.name | lower | replace(' ', '-') }}",
         name="{{ identity.name }}",
         model=orchestrator_model,
         members=[{% for r in models.roles.keys() %}{% if r != 'orchestrator' %}{{ r }}{% if not loop.last %}, {% endif %}{% endif %}{% endfor %}],

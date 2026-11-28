@@ -1,6 +1,6 @@
 # Vibecoding — SDD toolkit per Claude Code
 
-> Versione corrente: **5.2.0** — vedi [CHANGELOG](CHANGELOG.md) e [Releases](https://github.com/halleysud1/vibe/releases).
+> Versione corrente: **5.3.0** — vedi [CHANGELOG](CHANGELOG.md) e [Releases](https://github.com/halleysud1/vibe/releases).
 
 ## A cosa serve
 
@@ -28,7 +28,7 @@ scaffold.
 | La lavorazione va consegnata a chi non usa Claude Code | `guify`: la distribuisci come **interfaccia grafica** — console di controllo, dashboard, form, chat — invece che come cartella con le skill |
 | Una ricerca va consegnata a un terzo che deve poterla verificare riga per riga | `deep-research`: funnel ricorsivo, ogni claim arbitrato sulla fonte primaria, sinottico auditabile |
 | Una spec va consegnata come documento presentabile | `md-to-pdf`: Markdown → PDF impaginato |
-| Le sessioni consumano tanta quota e non si sa perché, o non si sa se un agente è ottimizzato | `token-audit`: report su costo, cache e contesto di una sessione o di un agente in un periodo, con le correzioni del codice in ordine di risparmio |
+| Le sessioni consumano tanta quota e non si sa perché, o non si sa se un agente è ottimizzato | `token-audit`: report su costo, cache e contesto di una sessione o di un agente in un periodo — Claude Code, Agent SDK o un agente agentify — con le correzioni del codice in ordine di risparmio |
 | Un docente ha i materiali di un corso e vuole che le persone lo seguano da sole | `learnify`: legge la cartella dei contenuti, propone unità e obiettivi, chiede al docente solo ciò che la cartella non dice e costruisce un **corso con un tutor agente**, una unità provata prima di tutte le altre |
 
 Il criterio che regge tutto: **specifica dove serve, libertà dove giova.**
@@ -44,12 +44,12 @@ al modello.
 | **Skill `methodology`** | Filosofia 3 livelli (business / ecosistema / tecnico), regola anti-overfit, gestione del contesto |
 | **Skill `skill-bootstrap`** | Intervista di inizio progetto: routing 3-vie delle desiderata in CLAUDE.md / PROJECT_SPEC / SKILL, scaffolding, chiusura |
 | **Skill `change-request`** | Protocollo a 5 fasi per change non banali. Anti bias additivo, no parallel flows, propagazione della documentazione |
-| **Skill `validation-strategies`** | Checklist di scenari di validazione per tipo di app (web, API, bot, CLI, pipeline, IoT); la meccanica è delegata ai tool nativi (`/verify`, `/run`, Claude Preview) |
+| **Skill `validation-strategies`** | Checklist di scenari di validazione per tipo di app (web, API, bot, CLI, pipeline, IoT); la meccanica è delegata ai tool nativi (skill `run`, browser integrato, `code-review`) |
 | **Skill `agentify`** | Trasforma un progetto Claude Code in agente Agno standalone. Ruoli tool-empowered con harness completo: **coding-agent** (tool edit/shell/LSP derivati da [opencode](https://github.com/anomalyco/opencode) + verify loop sulla definition-of-done, checkpoint/rollback git, **scout** a contesto separato, repo map, eval su golden task), **high-level-ops** (run schedulate) — governati da tool-guard con autonomy gates L0-L5, gate anti-degrado, audit trail e propose-and-confirm sul diff |
-| **Skill `guify`** | Distribuisce una lavorazione come **GUI collegata alla sessione o all'agente**. Gate multi-superficie: widget in-chat (`sendPrompt`), artifact con capabilities (per colleghi con account Claude), app standalone self-hosted — FastAPI sopra **Agent SDK** (abbonamento a prezzo fisso) o **AgentOS** (agentify) — con RBAC default-deny, form→prompt strutturati per i terzi, approvazioni sul diff reale, audit |
-| **Skill `deep-research`** | Cicli di ricerca profonda **ricorsivi** con Google Deep Research come motore: inquadramento → chiusura dei dubbi → focalizzazione, controllo delle fonti dopo ogni round, arbitraggio sulla fonte primaria (mai a maggioranza fra LLM), sinottico con traccia della ricorsione. Include blueprint di state machine per il full-auto |
-| **Skill `md-to-pdf`** | Converte Markdown in PDF formattati (Chromium ad alta fedeltà o pure-python), con sintesi AI opzionale |
-| **Skill `token-audit`** | Audit a posteriori di una sessione Claude Code (o del logbook di Rob, per i modelli non Claude): un parser deterministico calcola costo, cache hit rate, rotture di cache, contesto, sprechi di tool e sub-agenti; un sub-agente Sonnet conferma o scarta i candidati e scrive il report con le azioni in ordine di risparmio |
+| **Skill `guify`** | Distribuisce una lavorazione come **GUI collegata alla sessione o all'agente**. Gate multi-superficie: widget in-chat (`sendPrompt`), artifact con capabilities (per colleghi con account Claude), pannello accanto alla chat (mod), app standalone self-hosted — FastAPI sopra **Agent SDK** (con chiave API) o **AgentOS** (agentify) — con RBAC default-deny, form→prompt strutturati per i terzi, approvazioni sul diff reale, audit |
+| **Skill `deep-research`** | Cicli di ricerca profonda **ricorsivi** con Google Deep Research come motore, per quando una sintesi singola non basta: inquadramento → chiusura dei dubbi → focalizzazione, controllo delle fonti dopo ogni round, arbitraggio sulla fonte primaria (mai a maggioranza fra LLM), sinottico con traccia della ricorsione. Include blueprint di state machine per il full-auto |
+| **Skill `md-to-pdf`** | Impagina in PDF un Markdown che esiste già (Chromium ad alta fedeltà o pure-python), con tema e sintesi AI opzionale; i documenti nuovi da scrivere e condividere restano alle skill native |
+| **Skill `token-audit`** | Audit a posteriori di una sessione Claude Code o Agent SDK, di un agente Agno/AgentOS (quelli scaffoldati da agentify, con qualunque modello) o di un'altra sorgente con il suo lettore: un parser deterministico calcola costo, cache hit rate, rotture di cache, contesto, sprechi di tool e sub-agenti; un sub-agente Sonnet conferma o scarta i candidati e scrive il report con le azioni in ordine di risparmio |
 | **Skill `learnify`** | Trasforma la cartella di contenuti di un docente (documenti, slide, video, domande) in un **corso agentico**: la pagina mostra i contenuti e risponde subito, gli strumenti scelgono le domande, correggono e tengono il registro, il tutor interviene dove serve giudizio. Inventario della cartella con uno script, proposta di corso, schizzo approvato, una unità provata con il tutor vero, poi le altre. Regole L1–L11; riferimenti sulla lingua per chi impara e sul banco di prova |
 | **Comando `/vibecoding:init`** | Entry point per bootstrappare un progetto: richiama `skill-bootstrap` |
 | **Templates** | Scaffold pronti per "modulo software" e "cartella di lavorazione Claude" |
@@ -168,6 +168,7 @@ vibe/
 │   │       ├── gui.yaml.template    # manifesto della GUI
 │   │       ├── standalone/          # FastAPI + engine sdk/agentos + RBAC + frontend + test
 │   │       ├── artifact/PATTERNS.md # GUI come pagina pubblicata (colleghi con account)
+│   │       ├── mod/PATTERNS.md      # pannello accanto alla chat (mod di Claude Code)
 │   │       └── widget/PATTERNS.md   # GUI in-chat (sendPrompt)
 │   ├── md-to-pdf/
 │   │   ├── SKILL.md
@@ -180,6 +181,7 @@ vibe/
 │   └── token-audit/
 │       ├── SKILL.md                 # flusso parser → sub-agente revisore → report
 │       ├── scripts/audit_parser.py  # parser deterministico (solo libreria standard)
+│       ├── scripts/sorgente_agno.py # lettore delle sessioni di un agente Agno/AgentOS (agentify)
 │       ├── scripts/sorgente_rob.py  # lettore del logbook di Rob (modelli non Claude)
 │       ├── scripts/controllo_agente.py # controllo di un agente su un periodo, con storico
 │       ├── scripts/correzioni.py    # registro delle correzioni approvate e verifica del loro effetto
@@ -191,9 +193,8 @@ vibe/
 ├── templates/
 │   ├── modulo/                      # scaffold "modulo software"
 │   ├── cartella/                    # scaffold "cartella di lavorazione"
-│   ├── skill-stub/SKILL.md          # template per le skill scritte dal bootstrap
-│   └── scripts/quality-gate.sh      # quality gate composito, opzionale
-└── docs/
+│   └── skill-stub/SKILL.md          # template per le skill scritte dal bootstrap
+└── tests/contract/                  # i template contro la versione di Agno fissata (CI)
 ```
 
 Gli script delle skill si invocano sempre via `${CLAUDE_PLUGIN_ROOT}`: vivono
@@ -207,7 +208,7 @@ nella directory del plugin installato, non nel progetto.
 - Per `agentify`: Python 3.10+ con `agno`, `pyyaml`, `python-dotenv` se usi il default Agno
 - Per `deep-research`: Python 3.10+ con `google-genai>=2.0.0` e `GEMINI_API_KEY` in ambiente o `.env`
 - Per `md-to-pdf`: `playwright` + Chromium per l'alta fedeltà, oppure `markdown-pdf` come fallback offline
-- Per `guify` (superficie standalone): Python 3.10+ con `fastapi`, `uvicorn`, `pyyaml`; engine sdk: `claude-agent-sdk` (o la CLI `claude`); engine agentos: `httpx`
+- Per `guify` (superficie standalone): Python 3.10+ con `fastapi`, `uvicorn`, `pyyaml`; engine sdk: `claude-agent-sdk` (o la CLI `claude`) e `ANTHROPIC_API_KEY` se la GUI la usano altre persone; engine agentos: `httpx`
 - Per `token-audit`: Python 3.11+ (solo libreria standard, nessun `pip install`)
 - Per `learnify`: Python 3.9+ per l'inventario della cartella (solo libreria standard, nessun `pip install`)
 

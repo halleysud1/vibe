@@ -5,17 +5,23 @@ Recognized prefixes: claude-, gpt-, gemini-, deepseek-, glm-.
 Reasoning: `resolve_model(id, reasoning=...)` accetta "low" | "medium" | "high".
 Il livello NON e' fissato per ruolo: lo decide l'Orchestrator task per task
 (vedi ORCHESTRATOR_INSTRUCTIONS e models.reasoning_policy nel manifesto).
-Traduzione per provider: effort per Claude 5-family (high -> xhigh; niente
-budget_tokens, rimosso dall'API), reasoning_effort per GPT, thinking budget
-per Gemini, thinking on/off per DeepSeek/GLM.
-I kwargs provider-specifici sono best-effort: se la versione di Agno/provider
-non li supporta, il factory ripiega sul modello senza parametro (verifica col
-bench, Fase 5.4).
+Traduzione per provider: thinking adattivo + output_config.effort per Claude
+5-family (high -> xhigh; niente budget_tokens, rimosso dall'API),
+reasoning_effort per GPT, thinking budget per Gemini, thinking on/off via
+extra_body per DeepSeek/GLM.
+Nomi dei parametri verificati su Agno 2.6.4 (test di contratto in CI). Se una
+versione di Agno non li accetta, il factory ripiega sul modello senza
+parametro MA lo dice nel log: un ragionamento ignorato in silenzio e' un
+costo/qualita' diversi da quelli scelti, senza che nessuno lo sappia.
 
 NOTA: questo file è generico — non contiene placeholder. Copialo as-is nel target.
 """
 
 from __future__ import annotations
+
+import logging
+
+_log = logging.getLogger(__name__)
 
 # Budget di thinking per i provider che ragionano a token (Gemini)
 _THINKING_TOKENS = {"low": 1024, "medium": 8192, "high": 24576}
@@ -89,13 +95,18 @@ def _reasoning_kwargs(model_id: str, reasoning: str) -> dict:
     if model_id.startswith("claude-"):
         # NON usare {"type": "enabled", "budget_tokens": N}: rimosso
         # dall'API sui modelli correnti, risponde 400.
+        # L'effort NON e' un argomento di Claude(...) in Agno: va dentro
+        # output_config, che Agno inoltra tale e quale alla Messages API.
         return {"thinking": {"type": "adaptive"},
-                "effort": _CLAUDE_EFFORT[reasoning]}
+                "output_config": {"effort": _CLAUDE_EFFORT[reasoning]}}
     if model_id.startswith("gemini-"):
         return {"thinking_budget": _THINKING_TOKENS[reasoning]}
     if model_id.startswith(("deepseek-", "glm-")):
-        # deepseek-v4-* e glm-5.x: thinking on/off (niente budget graduato)
-        return {"thinking": reasoning != "low"}
+        # deepseek-v4-* e glm-5.x: thinking on/off (niente budget graduato).
+        # Le classi Agno non hanno un campo `thinking`: il flag passa nel
+        # corpo della richiesta OpenAI-compatible.
+        mode = "disabled" if reasoning == "low" else "enabled"
+        return {"extra_body": {"thinking": {"type": mode}}}
     return {}
 
 
@@ -109,6 +120,9 @@ def resolve_model(model_id: str, reasoning: str | None = None):
     if reasoning:
         try:
             return cls(id=model_id, **_reasoning_kwargs(model_id, reasoning))
-        except TypeError:
-            pass  # provider/versione senza il parametro: fallback pulito
+        except TypeError as exc:
+            _log.warning(
+                "reasoning=%s ignorato per %s: questa versione di Agno non "
+                "accetta i parametri (%s). Il modello gira senza.",
+                reasoning, model_id, exc)
     return cls(id=model_id)

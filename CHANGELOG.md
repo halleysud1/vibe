@@ -1,5 +1,62 @@
 # Changelog
 
+## [5.3.0] - 2026-11-28
+
+### Fixed — comportamenti sbagliati
+
+- **agentify, livello di ragionamento.** `_models.py` passava `effort` come
+  argomento di `Claude(...)`, che Agno non accetta: l'errore cadeva in silenzio
+  nel modello senza parametri e il livello scelto dall'Orchestrator non aveva
+  effetto. Ora va in `output_config={"effort": ...}` insieme a
+  `thinking={"type": "adaptive"}`; DeepSeek e GLM ricevono il thinking in
+  `extra_body`. Se una versione di Agno rifiuta un parametro, il log lo dice.
+- **guify, motore AgentOS.** `engine_agentos` mandava JSON a
+  `/teams/default/runs`: AgentOS vuole campi di form e risponde 422. Ora invia
+  il form con `stream=false` all'id del team letto da `gui.yaml`
+  (`agentos.team_id`); il Team di agentify ha un `id` esplicito
+  (`identity.name` in minuscolo, spazi → trattini).
+- **guify, chi paga i modelli.** Una GUI usata da colleghi o terzi gira con una
+  chiave API, non con l'accesso di un abbonamento claude.ai, che Anthropic non
+  consente di offrire ad altri senza approvazione. Corretti gate, manifesto,
+  `engine_sdk` e checklist.
+- **Comandi che non esistono.** `/verify` e "Claude Preview" sostituiti dalla
+  skill nativa `run` e dal browser integrato (validation-strategies, guify,
+  learnify, README); in methodology `/review` diventa `/code-review`, con
+  `/simplify`.
+- **token-audit, riferimenti a file assenti.** Tolti i rimandi a
+  `docs/PROJECT_SPEC.md` e a una bibliografia che il plugin non contiene.
+
+### Added
+
+- **token-audit legge gli agenti Agno/AgentOS** (`scripts/sorgente_agno.py`,
+  `--agno <database>`): le sessioni salvate da un agente agentify, con
+  qualunque modello, diventano lo stesso `metrics.json` delle sessioni Claude
+  Code. Thread per membro del team, storia rimandata al modello esclusa, token
+  in ingresso riportati alla stessa forma per Claude e per i provider
+  OpenAI-compatible. Anche il controllo periodico di un agente li legge
+  (`agno = "data/agent_memory.db"` in `agenti.toml`). Rob resta una delle
+  sorgenti esterne, non l'unica.
+- **guify, superficie "pannello"** (`templates/mod/PATTERNS.md`): una vista
+  sempre aperta accanto alla chat, che si aggiorna dagli eventi della sessione
+  e rimanda comandi con `$.prompt.submit` / `$.prompt.fill`. Si costruisce con
+  la skill nativa `plugin-authoring`.
+- **Test di contratto in CI** (`tests/contract/`): i template di agentify e
+  guify e il lettore Agno di token-audit girano contro Agno 2.6.4 fissato.
+  Avrebbero fermato i due errori corretti sopra.
+
+### Changed
+
+- **Description più corte e separate dalle skill native**: token-audit rimanda
+  a `explain-usage` per il riepilogo veloce, deep-research alla
+  `deep-research` nativa per la sintesi singola, md-to-pdf a `docs`/`pdf` per i
+  documenti nuovi. Le description sempre in contesto passano da circa 4.700 a
+  circa 4.000 caratteri.
+
+### Removed
+
+- `docs/MIGRATION_2.1_to_3.0.md` e `templates/scripts/quality-gate.sh`, non
+  più usati da nessuna skill; la CI non sorveglia più il branch `v3.0`.
+
 ## [5.2.0] - 2026-11-28
 
 ### Added — nuova skill `learnify`: dalla cartella del docente a un corso con un tutor

@@ -22,6 +22,9 @@ from .rbac import MANIFEST
 
 _CFG = MANIFEST.get("agentos", {})
 BASE_URL = _CFG.get("base_url", "http://localhost:7777")
+# L'id del Team fissato in agent/main.py di agentify (identity.name in
+# minuscolo, spazi -> trattini). Nessun default: un id indovinato da' 404.
+TEAM_ID = _CFG.get("team_id") or ""
 OPS_DIR = Path(MANIFEST["gui"].get("workspace", ".")) / _CFG.get("ops_dir", "docs/ops")
 OUTBOX = OPS_DIR / "OUTBOX.md"
 STATE = OPS_DIR / "STATE.md"
@@ -30,9 +33,19 @@ _ENTRY_RE = re.compile(r"^## (?P<ts>\S+) — proposta[^\n]*$", re.M)
 
 
 async def run_task(prompt: str, session_id: str | None = None) -> dict:
+    """POST /teams/{team_id}/runs di AgentOS.
+
+    L'endpoint vuole campi di FORM (non JSON) e di default risponde in
+    streaming SSE: qui serve la risposta intera, quindi stream=false.
+    """
+    if not TEAM_ID:
+        raise RuntimeError("agentos.team_id mancante in gui.yaml "
+                           "(e' l'id del Team in agent/main.py di agentify)")
+    form = {"message": prompt, "stream": "false", "monitor": "false"}
+    if session_id:
+        form["session_id"] = session_id
     async with httpx.AsyncClient(base_url=BASE_URL, timeout=300) as client:
-        r = await client.post("/teams/default/runs",
-                              json={"message": prompt, "session_id": session_id})
+        r = await client.post(f"/teams/{TEAM_ID}/runs", data=form)
         r.raise_for_status()
         return r.json()
 

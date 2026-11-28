@@ -1,6 +1,6 @@
 ---
 name: deep-research
-description: "Conduce cicli di ricerca profonda multi-round con Google Deep Research come motore: funnel ricorsivo, gate umano prima di ogni round, verifica di ogni claim sulla fonte primaria, sinottico auditabile. Usala quando l'utente chiede esplicitamente una deep research, una ricerca multi-round o long-running, una due diligence documentale, un'analisi normativa o un benchmark con fonti ufficiali citabili. NON usarla per domande a risposta breve: un round costa 10-40 minuti e chiamate a pagamento, li' bastano WebSearch/WebFetch."
+description: "Ricerca profonda multi-round con Google Deep Research (Gemini) come motore: funnel ricorsivo, gate umano prima di ogni round, ogni claim verificato sulla fonte primaria, sinottico auditabile. Usala quando l'utente chiede Gemini Deep Research, una ricerca multi-round o long-running, una due diligence, un'analisi normativa o un benchmark con fonti ufficiali citabili. Per una ricerca a sintesi singola basta la deep-research nativa; per domande brevi WebSearch."
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, WebFetch, WebSearch, AskUserQuestion
 ---
 
@@ -29,6 +29,10 @@ verifica sulla fonte primaria.
 
 ## Quando NON usare
 
+- **Una ricerca da chiudere in un report solo**, senza round arbitrati né chiave
+  Gemini: basta la skill nativa `deep-research` di Anthropic (subagent di
+  ricerca, sintesi narrativa). Questa serve quando contano il funnel a più giri,
+  il gate umano e la verifica di ogni claim sulla fonte primaria.
 - **Una domanda secca con risposta breve**: usa `WebSearch`/`WebFetch` diretti.
   Deep Research ha un floor di ~10 minuti anche su prompt banali.
 - **Ricerca dentro il codice o i file del progetto**: sono `Grep`/`Glob`/subagent.

@@ -1,6 +1,6 @@
 ---
 name: md-to-pdf
-description: "Converte Markdown in PDF con una veste grafica curata: motore Chromium ad alta fedelta' (tabelle, callout, syntax highlighting, diagrammi mermaid renderizzati, numeri di pagina) con fallback pure-python offline. Supporta CSS personalizzato, conversione batch e una sintesi AI opzionale in coda al PDF senza alterare il sorgente .md. Usala quando l'utente vuole esportare in PDF una spec, un report, una skill, una brochure o un documento markdown."
+description: "Impagina un file Markdown che esiste già in un PDF con tema grafico: motore Chromium (tabelle, callout, syntax highlighting, mermaid, numeri di pagina) con fallback offline, CSS personalizzato, batch, sintesi AI opzionale in coda. Usala quando c'è un .md da esportare in PDF. Per scrivere un documento nuovo da condividere o modificare valgono le skill native docs e pdf."
 ---
 
 # /md-to-pdf — Markdown -> PDF (alta fedelta' + sintesi AI opzionale)
@@ -23,6 +23,10 @@ La sintesi AI e' opzionale, dietro flag esplicito, e **non modifica mai il sorge
 
 ## Quando NON usare
 
+- Un **documento nuovo** da scrivere, condividere, commentare o modificare insieme:
+  è la skill nativa `docs` (esporta anche in PDF). Questa skill parte da un `.md`
+  che c'è già, tipicamente una spec o un report del progetto
+- Leggere, unire, dividere o compilare PDF esistenti: skill nativa `pdf`
 - Conversione **PDF → Markdown** (verso opposto): non e' questa la skill
 - Tipografia editoriale estrema (impaginazione su griglia, riviste, libri con leading/kerning fine): valutare InDesign / `pandoc + LaTeX`
 - Ambiente senza Chromium **e** senza `markdown-pdf` installati (manca ogni backend)
