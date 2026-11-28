@@ -1,5 +1,52 @@
 # Changelog
 
+## [5.1.0] - 2026-11-23
+
+### Added — nuova skill `token-audit`: dove una sessione di Claude Code spreca token
+
+Analizza a posteriori una sessione di Claude Code (trascrizione JSONL e sub-agenti)
+e consegna un report con costo (o consumo equivalente di quota in abbonamento),
+cache hit rate, rotture di cache con la causa, contesto troppo pieno, letture e
+output dei tool sprecati, sub-agenti sotto il pareggio, CLAUDE.md sovradimensionato,
+e le azioni correttive in ordine di risparmio.
+
+- **I conti li fa il codice, il giudizio il modello.** `scripts/audit_parser.py`
+  (solo libreria standard, Python ≥ 3.11, lettura in streaming: 181 MB in circa
+  1,5 s) produce un `metrics.json` compatto (sotto i 15K token) con numeri, candidati
+  ed estratti. Un sub-agente Sonnet lo legge con `prompts/auditor_system.md`,
+  conferma o scarta i candidati e scrive il report; non legge mai la trascrizione
+  grezza e non ricalcola i numeri.
+- **Prezzi e soglie in `config/soglie.toml`**, ognuna con natura (documentata,
+  community, da verificare) e fonte, così il report dice quanto è solida ogni
+  conclusione.
+- **Catalogo regole** AUD-CACHE-01…05, AUD-CTX-01…04, AUD-TOOL-01…05,
+  AUD-SUB-01…02, incluse le riprese dopo pause oltre il TTL della cache e la
+  base fissa di contesto che resta dopo ogni compattazione.
+- **Anche Rob con modelli non Claude** (`--rob <cartella di Rob>`, `scripts/sorgente_rob.py`): legge
+  le righe `chiamata_modello` del logbook (soli numeri, le conversazioni restano cifrate) con cache
+  automatica (niente costo di scrittura, durata del fornitore) e prezzi dal listino di Rob. Valgono
+  le regole su cache e contesto; le chat sul motore Claude restano sessioni Claude Code.
+- **Controllo di un agente** (`scripts/controllo_agente.py`): somma tutte le sessioni di un periodo
+  di un agente dell'elenco `~/.claude/token-audit/agenti.toml` (trascrizioni Claude Code / Agent SDK
+  e logbook di Rob), le confronta con il controllo precedente (storico in
+  `~/.claude/token-audit/storico/`) e decide se avvisare con le soglie di `[controllo_agente]`. Un
+  sub-agente Sonnet con `prompts/checkup_system.md` e `references/checklist-codice.md` legge anche
+  il codice dell'agente e lega ogni spreco misurato a file e riga, con le correzioni da approvare.
+  Pensato per un'attività settimanale dell'app Claude; le correzioni non si applicano mai da sole.
+- **Correzione di un agente** (`scripts/correzioni.py`, `references/ricette/`): le correzioni approvate
+  dall'utente si applicano con una procedura fissa (causa confermata sui dati, lavoro in un worktree su un
+  ramo dedicato e mai nella cartella viva, un commit con il suo test) e si scrivono in un registro per
+  agente. A ogni controllo `controllo_agente.py` misura la metrica di ogni correzione attiva sulle sole
+  sessioni cominciate dopo il riavvio e ne scrive l'esito (confermata, parziale, inefficace, peggiorata);
+  una correzione che non ha funzionato fa scattare l'avviso. Opzione `--dal` per misurare a mano. Prime
+  ricette: durata della cache, compattazione, ripresa dopo una pausa.
+- **Validazione**: costi del parser confrontati con il cost-state di Claude Code
+  su 33 sessioni reali (32 entro −1,8%); 44 test su sessioni e logbook sintetici con
+  valori attesi esatti, mantenuti nel progetto di sviluppo. Controllo di un agente provato
+  su tre agenti reali (127 sessioni in una settimana, meno di un secondo per agente).
+
+---
+
 ## [5.0.1] - 2026-09-02
 
 ### Added — principio 8 in `methodology`: linguaggio chiaro con l'essere umano

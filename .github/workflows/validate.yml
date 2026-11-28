@@ -87,6 +87,16 @@ jobs:
             "skills/guify/templates/standalone/test_rbac.py.template" \
             "skills/guify/templates/artifact/PATTERNS.md" \
             "skills/guify/templates/widget/PATTERNS.md" \
+            "skills/token-audit/SKILL.md" \
+            "skills/token-audit/scripts/audit_parser.py" \
+            "skills/token-audit/scripts/sorgente_rob.py" \
+            "skills/token-audit/scripts/controllo_agente.py" \
+            "skills/token-audit/scripts/correzioni.py" \
+            "skills/token-audit/references/ricette/durata-cache.md" \
+            "skills/token-audit/prompts/checkup_system.md" \
+            "skills/token-audit/references/checklist-codice.md" \
+            "skills/token-audit/config/soglie.toml" \
+            "skills/token-audit/prompts/auditor_system.md" \
             "templates/modulo/CLAUDE.md" \
             "templates/modulo/PROJECT_SPEC.md" \
             "templates/modulo/PLAN.md" \

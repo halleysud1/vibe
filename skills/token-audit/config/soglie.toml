@@ -1,0 +1,309 @@
+# token-audit — prezzi, moltiplicatori e soglie
+# Unica sede dei valori numerici: il parser legge questo file, il prompt dell'auditor non contiene listini.
+#
+# natura:  "ufficiale"     = documentazione o listino del provider
+#          "community"     = stima empirica da blog, forum, repository (euristica da calibrare)
+#          "da_verificare" = valore plausibile non confermato, oppure scelta di progetto da tarare
+# fonte:   "ricerca[n]"    = nota n della bibliografia in "Ottimizzazione Token Sistemi Agentici.md"
+#          "anthropic-docs" = documentazione ufficiale Anthropic (prompt caching / pricing)
+
+[meta]
+versione = 2
+verificato_il = 2026-11-23
+valuta = "USD"
+unita_prezzi = "$ per milione di token (MTok)"
+
+# ---------------------------------------------------------------------------
+# Meccaniche comuni Anthropic
+# ---------------------------------------------------------------------------
+[anthropic_cache]
+write_5m = { valore = 1.25, natura = "ufficiale", fonte = "anthropic-docs" }
+write_1h = { valore = 2.0, natura = "ufficiale", fonte = "anthropic-docs" }
+read_default = { valore = 0.1, natura = "ufficiale", fonte = "anthropic-docs" }
+max_breakpoint = { valore = 4, natura = "ufficiale", fonte = "anthropic-docs" }
+lookback_posizioni = { valore = 20, natura = "ufficiale", fonte = "anthropic-docs", nota = "sequenze contigue di tool_use o di tool_result contano come una posizione" }
+ttl_5m_s = 300
+ttl_1h_s = 3600
+note = [
+  "Il TTL decorre dall'INIZIO della richiesta che scrive o legge (include generazione e streaming).",
+  "Ogni lettura rinnova il TTL senza costo.",
+  "Cache isolata per workspace (API) e per modello.",
+  "Gli strumenti lato server (web search/fetch) inseriscono scritture 5m automatiche: comportamento previsto, non anomalia.",
+  "Su Opus 5/5.5, Opus 4.8, Fable/Mythos 5-5.2, Sonnet 5.5, Haiku 5.5 i messaggi di sistema a meta' conversazione e l'effort per-messaggio (beta) non invalidano la cache.",
+]
+
+# ---------------------------------------------------------------------------
+# Modelli Anthropic. Prezzi in $/MTok.
+# read_mult = moltiplicatore di lettura cache; soglia_minima = prefisso minimo cachabile.
+# ---------------------------------------------------------------------------
+[modelli."claude-fable-5-2"]
+input = 8.00
+output = 40.00
+read_mult = 0.025
+soglia_minima = 512
+finestra = 1_000_000
+fast = { input = 16.00, output = 80.00 }
+natura = "ufficiale"
+fonte = "anthropic-docs"
+nota = "su 5.1/5.2 il keep-alive con max_tokens:0 e' di solito piu' conveniente del TTL 1h"
+
+[modelli."claude-mythos-5-2"]
+input = 8.00
+output = 40.00
+read_mult = 0.025
+soglia_minima = 512
+finestra = 1_000_000
+fast = { input = 16.00, output = 80.00 }
+natura = "ufficiale"
+fonte = "anthropic-docs"
+
+[modelli."claude-fable-5-1"]
+input = 10.00
+output = 50.00
+read_mult = 0.025
+soglia_minima = 512
+finestra = 1_000_000
+natura = "ufficiale"
+fonte = "anthropic-docs"
+
+[modelli."claude-mythos-5-1"]
+input = 10.00
+output = 50.00
+read_mult = 0.025
+soglia_minima = 512
+finestra = 1_000_000
+natura = "ufficiale"
+fonte = "anthropic-docs"
+
+[modelli."claude-fable-5"]
+input = 10.00
+output = 50.00
+read_mult = 0.1
+soglia_minima = 512
+finestra = 1_000_000
+natura = "ufficiale"
+fonte = "anthropic-docs"
+
+[modelli."claude-mythos-5"]
+input = 10.00
+output = 50.00
+read_mult = 0.1
+soglia_minima = 512
+finestra = 1_000_000
+natura = "da_verificare"
+fonte = "assunto uguale a Fable 5"
+
+[modelli."claude-opus-5-5"]
+input = 4.00
+output = 20.00
+read_mult = 0.05
+soglia_minima = 512
+finestra = 1_000_000
+fast = { input = 8.00, output = 40.00 }
+natura = "ufficiale"
+fonte = "anthropic-docs"
+
+[modelli."claude-opus-5"]
+input = 5.00
+output = 25.00
+read_mult = 0.1
+soglia_minima = 512
+finestra = 1_000_000
+fast = { input = 10.00, output = 50.00 }
+natura = "ufficiale"
+fonte = "anthropic-docs"
+
+[modelli."claude-opus-4-8"]
+input = 5.00
+output = 25.00
+read_mult = 0.1
+soglia_minima = 1024
+finestra = 1_000_000
+fast = { input = 10.00, output = 50.00 }
+natura = "ufficiale"
+fonte = "anthropic-docs"
+
+[modelli."claude-opus-4-7"]
+input = 5.00
+output = 25.00
+read_mult = 0.1
+soglia_minima = 2048
+finestra = 1_000_000
+natura = "ufficiale"
+fonte = "anthropic-docs"
+
+[modelli."claude-opus-4-6"]
+input = 5.00
+output = 25.00
+read_mult = 0.1
+soglia_minima = 4096
+finestra = 1_000_000
+natura = "ufficiale"
+fonte = "anthropic-docs"
+
+[modelli."claude-sonnet-5-5"]
+input = 2.00
+output = 10.00
+read_mult = 0.05
+soglia_minima = 512
+finestra = 1_000_000
+natura = "ufficiale"
+fonte = "anthropic-docs"
+
+[modelli."claude-sonnet-5"]
+input = 2.00
+output = 10.00
+read_mult = 0.1
+soglia_minima = 1024
+finestra = 1_000_000
+natura = "ufficiale"
+fonte = "anthropic-docs"
+
+[modelli."claude-sonnet-4-6"]
+input = 3.00
+output = 15.00
+read_mult = 0.1
+soglia_minima = 1024
+finestra = 1_000_000
+natura = "ufficiale"
+fonte = "anthropic-docs"
+
+[modelli."claude-haiku-5-5"]
+input = 0.10
+output = 0.50
+read_mult = 0.1
+soglia_minima = 512
+finestra = 1_000_000
+fasce = [{ oltre_token_prompt = 100_000, input = 0.50, output = 2.50 }]
+natura = "ufficiale"
+fonte = "anthropic-docs"
+da_verificare = ["read_mult (non indicato esplicitamente)"]
+
+[modelli."claude-haiku-4-5"]
+input = 1.00
+output = 5.00
+read_mult = 0.1
+soglia_minima = 4096
+finestra = 200_000
+natura = "ufficiale"
+fonte = "anthropic-docs"
+
+# Modelli fuori dal listino corrente: solo la soglia minima (per AUD-CACHE-01 su log storici).
+[modelli."claude-opus-4-5"]
+soglia_minima = 4096
+natura = "ufficiale"
+fonte = "anthropic-docs"
+
+[modelli."claude-sonnet-4-5"]
+soglia_minima = 1024
+natura = "ufficiale"
+fonte = "anthropic-docs"
+
+# Un modello senza prezzi: il parser calcola i token, mette il costo a null e lo segnala in "limitazioni".
+[normalizzazione_id]
+rimuovi_suffissi = ["[1m]", "-fast"]
+rimuovi_data_finale = true   # claude-haiku-4-5-20251001 -> claude-haiku-4-5
+ignora_modelli = ["<synthetic>"]
+
+# ---------------------------------------------------------------------------
+# Soglie delle regole di audit (catalogo regole: SKILL.md e prompts/auditor_system.md)
+# ---------------------------------------------------------------------------
+[regole.AUD-CACHE-01]
+richieste_consecutive_senza_cache = { valore = 5, natura = "community", fonte = "ricerca[1,10]" }
+
+[regole.AUD-CACHE-02]
+calo_lettura_pct = { valore = 0.5, natura = "da_verificare", fonte = "scelta di progetto: cache_read < 50% del contesto precedente" }
+picco_scrittura_pct = { valore = 0.5, natura = "da_verificare", fonte = "scelta di progetto" }
+contesto_min_token = { valore = 5000, natura = "da_verificare", fonte = "scelta di progetto: sotto questa dimensione una rottura non e' rilevante" }
+
+[regole.AUD-CACHE-03]
+campi_monitorati = ["model", "effort", "speed"]
+
+[regole.AUD-CACHE-04]
+gap_min_s = { valore = 300, natura = "ufficiale", fonte = "anthropic-docs" }
+gap_max_s = { valore = 3600, natura = "ufficiale", fonte = "anthropic-docs" }
+richieste_min_per_ttl_1h = { valore = 3, natura = "ufficiale", fonte = "anthropic-docs", nota = "pareggio 1h vs nessuna cache" }
+ripresa_contesto_min_token = { valore = 50_000, natura = "da_verificare", fonte = "scelta di progetto: sotto questa dimensione riprendere dopo una pausa lunga costa poco" }
+contesto_dopo_compattazione_token = { valore = 90_000, natura = "da_verificare", fonte = "usato solo se la sessione non ha compattazioni; sulle sessioni reali il contesto dopo una compattazione riparte da 90-115K (riassunto ~20K + prefisso fisso ~45K + file riallegati)" }
+
+[regole.AUD-CACHE-05]
+contesto_max_pct_per_compact_prematuro = { valore = 0.40, natura = "community", fonte = "ricerca[11]" }
+
+[regole.AUD-CTX-01]
+claude_md_righe_max = { valore = 200, natura = "community", fonte = "ricerca[11,26]" }
+direttive_max = { valore = 150, natura = "community", fonte = "ricerca[11]", nota = "~150-200 istruzioni totali, ~50 gia' occupate dal system prompt di Claude Code" }
+profondita_import_max = { valore = 1, natura = "community", fonte = "ricerca[11,35]" }
+
+[regole.AUD-CTX-02]
+riempimento_alert_pct = { valore = 0.60, natura = "community", fonte = "ricerca[11]" }
+riempimento_compact_consigliato_pct = { valore = [0.40, 0.60], natura = "community", fonte = "ricerca[11]" }
+token_alert_assoluto = { valore = 100_000, natura = "ufficiale", fonte = "ricerca[31]", nota = "benchmark Anthropic: trigger a 90K invece di 150K = -70% costo/richiesta su turni da 10K" }
+
+[regole.AUD-CTX-04]
+tool_max_senza_defer = { valore = 10, natura = "ufficiale", fonte = "ricerca[36]" }
+token_schemi_max = { valore = 10_000, natura = "ufficiale", fonte = "ricerca[36]" }
+
+[regole.AUD-TOOL-01]
+token_edit_base = { valore = 50, natura = "community", fonte = "ricerca[11]" }
+
+[regole.AUD-TOOL-02]
+righe_file_lungo = { valore = 300, natura = "community", fonte = "ricerca[11]" }
+righe_lettura_mirata = { valore = 100, natura = "da_verificare", fonte = "scelta di progetto: finestra che una lettura mirata avrebbe caricato" }
+
+[regole.AUD-TOOL-03]
+token_output_alert = { valore = 5000, natura = "community", fonte = "ricerca[11]" }
+token_output_filtrato = { valore = 1000, natura = "da_verificare", fonte = "scelta di progetto: dimensione di un output filtrato" }
+caratteri_bash_max = { valore = 20_000, natura = "community", fonte = "ricerca[11]" }
+cap_risultato_mcp_token = { valore = 25_000, natura = "ufficiale", fonte = "documentazione Claude Code (MAX_MCP_OUTPUT_TOKENS); ricerca[41]" }
+
+[regole.AUD-TOOL-04]
+pattern_scrittura = ['''(?<![0-9&=<>-])>>?\s*["'A-Za-z0-9_./\\~$]''','\btee\b', 'sed\s+-i', 'cat\s+<<', 'Set-Content', 'Out-File', 'Add-Content']
+percorsi_esclusi = ['/tmp/', 'scratchpad', 'Temp', '/dev/null', '$null', 'NUL']
+
+[regole.AUD-SUB-01]
+pareggio_token = { valore = 10_000, natura = "community", fonte = "ricerca[11]" }
+overhead_init_token = { valore = [1400, 10_000], natura = "community", fonte = "ricerca[8]" }
+esplorazione_min_chiamate = { valore = 3, natura = "da_verificare", fonte = "scelta di progetto" }
+riassunto_subagente_token = { valore = 1500, natura = "da_verificare", fonte = "scelta di progetto: dimensione tipica del resoconto di un sub-agente" }
+descrizioni_subagenti_max_token = { valore = 15_000, natura = "community", fonte = "ricerca[8]", nota = "avviso di avvio di Claude Code secondo un blog: da confermare" }
+
+# ---------------------------------------------------------------------------
+# Classificazione
+# ---------------------------------------------------------------------------
+[classificazione.cache_hit_rate]
+ottimale_min = 0.80
+subottimale_min = 0.50
+nota = "In Claude Code una sessione sana sta tipicamente sopra il 90%: sotto l'80% c'e' quasi sempre una causa identificabile."
+
+[classificazione.severita]   # quota dello spreco della singola anomalia sul costo totale della sessione
+alta_min = 0.10
+media_min = 0.03
+
+[classificazione.verdetto]   # spreco recuperabile totale / costo totale
+efficiente_max = 0.10
+migliorabile_max = 0.30
+
+[controllo_agente]   # controllo periodico di un agente (scripts/controllo_agente.py, spec §12.2): quando avvisare
+prompt_minimi = 5                 # sotto, troppo pochi dati: niente confronto ne' avviso
+aumento_costo_per_prompt = 0.25   # costo per prompt oltre +25% rispetto al controllo precedente
+calo_hit_rate_punti = 5           # hit rate della cache giu' di oltre 5 punti
+regola_nuova_usd = 1.0            # una regola che prima non c'era, con spreco sopra 1 $
+spreco_minimo_usd = 2.0           # risparmio da prendere: spreco stimato del periodo sopra 2 $ ...
+spreco_minima_quota = 0.10        # ... e sopra il 10% del costo del periodo
+
+# Giudizio dell'effetto di una correzione attiva (scripts/correzioni.py, spec §13.4). Natura: scelta di
+# progetto, da tarare sui primi esiti reali.
+[verifica_correzioni]
+prompt_minimi = 5                 # prompt dopo la correzione sotto i quali non si giudica
+frazione_confermata = 0.5         # almeno meta' dell'effetto atteso: confermata
+frazione_parziale = 0.1           # tra il 10% e meta': parziale; sotto: inefficace; oltre -10%: peggiorata
+
+[stima_token]
+caratteri_per_token = 3.5
+
+[output]
+max_candidati_per_regola = 8
+max_candidati_totali = 40
+max_estratti = 20
+lunghezza_estratto = 300
+max_prompt_utente = 30

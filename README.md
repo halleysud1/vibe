@@ -1,6 +1,6 @@
 # Vibecoding — SDD toolkit per Claude Code
 
-> Versione corrente: **5.0.1** — vedi [CHANGELOG](CHANGELOG.md) e [Releases](https://github.com/halleysud1/vibe/releases).
+> Versione corrente: **5.1.0** — vedi [CHANGELOG](CHANGELOG.md) e [Releases](https://github.com/halleysud1/vibe/releases).
 
 ## A cosa serve
 
@@ -28,6 +28,7 @@ scaffold.
 | La lavorazione va consegnata a chi non usa Claude Code | `guify`: la distribuisci come **interfaccia grafica** — console di controllo, dashboard, form, chat — invece che come cartella con le skill |
 | Una ricerca va consegnata a un terzo che deve poterla verificare riga per riga | `deep-research`: funnel ricorsivo, ogni claim arbitrato sulla fonte primaria, sinottico auditabile |
 | Una spec va consegnata come documento presentabile | `md-to-pdf`: Markdown → PDF impaginato |
+| Le sessioni consumano tanta quota e non si sa perché, o non si sa se un agente è ottimizzato | `token-audit`: report su costo, cache e contesto di una sessione o di un agente in un periodo, con le correzioni del codice in ordine di risparmio |
 
 Il criterio che regge tutto: **specifica dove serve, libertà dove giova.**
 L'utente è autoritativo sul dominio e sui vincoli; le decisioni tecniche restano
@@ -47,6 +48,7 @@ al modello.
 | **Skill `guify`** | Distribuisce una lavorazione come **GUI collegata alla sessione o all'agente**. Gate multi-superficie: widget in-chat (`sendPrompt`), artifact con capabilities (per colleghi con account Claude), app standalone self-hosted — FastAPI sopra **Agent SDK** (abbonamento a prezzo fisso) o **AgentOS** (agentify) — con RBAC default-deny, form→prompt strutturati per i terzi, approvazioni sul diff reale, audit |
 | **Skill `deep-research`** | Cicli di ricerca profonda **ricorsivi** con Google Deep Research come motore: inquadramento → chiusura dei dubbi → focalizzazione, controllo delle fonti dopo ogni round, arbitraggio sulla fonte primaria (mai a maggioranza fra LLM), sinottico con traccia della ricorsione. Include blueprint di state machine per il full-auto |
 | **Skill `md-to-pdf`** | Converte Markdown in PDF formattati (Chromium ad alta fedeltà o pure-python), con sintesi AI opzionale |
+| **Skill `token-audit`** | Audit a posteriori di una sessione Claude Code (o del logbook di Rob, per i modelli non Claude): un parser deterministico calcola costo, cache hit rate, rotture di cache, contesto, sprechi di tool e sub-agenti; un sub-agente Sonnet conferma o scarta i candidati e scrive il report con le azioni in ordine di risparmio |
 | **Comando `/vibecoding:init`** | Entry point per bootstrappare un progetto: richiama `skill-bootstrap` |
 | **Templates** | Scaffold pronti per "modulo software" e "cartella di lavorazione Claude" |
 
@@ -165,10 +167,21 @@ vibe/
 │   │       ├── standalone/          # FastAPI + engine sdk/agentos + RBAC + frontend + test
 │   │       ├── artifact/PATTERNS.md # GUI come pagina pubblicata (colleghi con account)
 │   │       └── widget/PATTERNS.md   # GUI in-chat (sendPrompt)
-│   └── md-to-pdf/
-│       ├── SKILL.md
-│       ├── scripts/
-│       └── styles/
+│   ├── md-to-pdf/
+│   │   ├── SKILL.md
+│   │   ├── scripts/
+│   │   └── styles/
+│   └── token-audit/
+│       ├── SKILL.md                 # flusso parser → sub-agente revisore → report
+│       ├── scripts/audit_parser.py  # parser deterministico (solo libreria standard)
+│       ├── scripts/sorgente_rob.py  # lettore del logbook di Rob (modelli non Claude)
+│       ├── scripts/controllo_agente.py # controllo di un agente su un periodo, con storico
+│       ├── scripts/correzioni.py    # registro delle correzioni approvate e verifica del loro effetto
+│       ├── config/soglie.toml       # prezzi e soglie, con natura e fonte di ogni valore
+│       ├── prompts/auditor_system.md # system prompt del revisore di una sessione
+│       ├── prompts/checkup_system.md # system prompt del revisore di un agente (dati + codice)
+│       ├── references/checklist-codice.md # difetti di codice che sprecano token
+│       └── references/ricette/      # come correggere i difetti noti
 ├── templates/
 │   ├── modulo/                      # scaffold "modulo software"
 │   ├── cartella/                    # scaffold "cartella di lavorazione"
@@ -189,6 +202,7 @@ nella directory del plugin installato, non nel progetto.
 - Per `deep-research`: Python 3.10+ con `google-genai>=2.0.0` e `GEMINI_API_KEY` in ambiente o `.env`
 - Per `md-to-pdf`: `playwright` + Chromium per l'alta fedeltà, oppure `markdown-pdf` come fallback offline
 - Per `guify` (superficie standalone): Python 3.10+ con `fastapi`, `uvicorn`, `pyyaml`; engine sdk: `claude-agent-sdk` (o la CLI `claude`); engine agentos: `httpx`
+- Per `token-audit`: Python 3.11+ (solo libreria standard, nessun `pip install`)
 
 ---
 
