@@ -6,15 +6,15 @@
     "url": "https://github.com/halleysud1"
   },
   "metadata": {
-    "description": "Il metodo spec-driven development per Claude Code: intervista di dominio prima di costruire, routing 3-vie delle regole di progetto, change request che migrano invece di affiancare, agenti standalone governati, ricerche verificate sulla fonte primaria",
-    "version": "5.0.1"
+    "description": "Il metodo spec-driven development per Claude Code: intervista di dominio prima di costruire, routing 3-vie delle regole di progetto, change request che migrano invece di affiancare, agenti standalone governati, ricerche verificate sulla fonte primaria, audit dei token delle sessioni, corsi con un tutor agente dai contenuti di un docente",
+    "version": "5.2.0"
   },
   "plugins": [
     {
       "name": "vibecoding",
       "source": "./",
-      "description": "Tiene insieme un progetto nel tempo, che è la parte che un modello forte non fa da solo. /vibecoding:init intervista il dominio e i vincoli prima che si scriva codice, poi instrada ogni desideratum nella sede dove verrà davvero riletto: CLAUDE.md per i vincoli sempre attivi, PROJECT_SPEC per visione e requisiti, una SKILL dedicata per le regole operative ricorrenti. change-request impedisce il bias additivo (si migra, non si affianca) e chiude il loop sulla documentazione nella stessa change. agentify scaffolda un agente standalone per quando serve girare senza Claude Code: ruoli multi-modello, coding-agent con verify loop e checkpoint git, tool-guard con autonomy gates L0-L5 e propose-and-confirm sul diff. guify distribuisce una lavorazione come interfaccia grafica — widget in-chat, artifact condivisibile o app standalone self-hosted sopra Agent SDK/AgentOS, con RBAC default-deny e approvazioni sul diff — per chi non usa Claude Code. deep-research conduce cicli di ricerca profonda dove ogni claim è arbitrato sulla fonte primaria, mai a maggioranza fra LLM. md-to-pdf consegna il risultato come documento impaginato.",
-      "version": "5.0.1",
+      "description": "Tiene insieme un progetto nel tempo, che è la parte che un modello forte non fa da solo. /vibecoding:init intervista il dominio e i vincoli prima che si scriva codice, poi instrada ogni desideratum nella sede dove verrà davvero riletto: CLAUDE.md per i vincoli sempre attivi, PROJECT_SPEC per visione e requisiti, una SKILL dedicata per le regole operative ricorrenti. change-request impedisce il bias additivo (si migra, non si affianca) e chiude il loop sulla documentazione nella stessa change. agentify scaffolda un agente standalone per quando serve girare senza Claude Code: ruoli multi-modello, coding-agent con verify loop e checkpoint git, tool-guard con autonomy gates L0-L5 e propose-and-confirm sul diff. guify distribuisce una lavorazione come interfaccia grafica — widget in-chat, artifact condivisibile o app standalone self-hosted sopra Agent SDK/AgentOS, con RBAC default-deny e approvazioni sul diff — per chi non usa Claude Code. deep-research conduce cicli di ricerca profonda dove ogni claim è arbitrato sulla fonte primaria, mai a maggioranza fra LLM. md-to-pdf consegna il risultato come documento impaginato. token-audit analizza a posteriori una sessione di Claude Code: un parser deterministico fa i conti di costo, cache e contesto, un sub-agente scrive il report con le azioni in ordine di risparmio. learnify trasforma la cartella di contenuti di un docente in un corso agentico: la pagina mostra i contenuti e risponde subito, gli strumenti scelgono le domande, correggono e tengono il registro, il tutor interviene dove serve giudizio.",
+      "version": "5.2.0",
       "author": {
         "name": "Gianluigi — Halley Sud SRL"
       },
@@ -34,6 +34,12 @@
         "tool-guard",
         "opencode-harvest",
         "agentic-ops",
+        "token-audit",
+        "prompt-caching",
+        "cost-optimization",
+        "learnify",
+        "agentic-course",
+        "tutor-agent",
         "claude-code"
       ],
       "category": "development-workflow"

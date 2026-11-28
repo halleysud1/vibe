@@ -1,5 +1,95 @@
 # Changelog
 
+## [5.2.0] - 2026-11-28
+
+### Added — nuova skill `learnify`: dalla cartella del docente a un corso con un tutor
+
+Parte dalla cartella di contenuti che un docente fornisce (documenti, slide,
+video, domande) e la trasforma in un **corso agentico**: un corso che una
+persona segue da sola, con un tutor che è un agente. Il principio che la
+regge: **l'agente dove serve giudizio, il codice dove serve certezza, la
+pagina dove serve velocità.**
+
+- **Prima si legge, poi si chiede.** `scripts/inventario.py` (solo libreria
+  standard, Python ≥ 3.9) elenca ogni file della cartella con tipo, peso e
+  misura (parole, slide, pagine, durata dei video) e segnala ciò che va
+  chiarito con il docente: file vuoti, copie, formati da convertire, video
+  senza trascrizione, nessun file di domande. La skill legge tutto, propone
+  unità e obiettivi in una tabella che dice da quali file viene ogni unità, e
+  solo dopo fa le domande, su ciò che la cartella non dice.
+- **La materia viene dalla cartella.** La cartella non si tocca. Ciò che manca
+  si chiede al docente, oppure si scrive e resta segnato «da confermare» fino
+  alla consegna.
+- **Fasi 0–8**: cartella del docente, domande al docente, scheda del corso
+  (obiettivi, errori tipici con la lacuna che rivelano, glossario, confini),
+  schizzo della finestra approvato, **una unità sola provata con il tutor
+  vero**, istruzioni del tutor corte, tutte le unità, rilettura della lingua,
+  validazione e consegna con l'elenco di ciò che non è stato provato.
+- **Regole L1–L11 e anti-pattern L-A1–L-A10**, più i punti in cui ci si ferma
+  ad aspettare il docente.
+- **Due riferimenti**: `references/lingua.md` (come si scrive per chi impara,
+  che cosa fa il tutor quando il discente non capisce, come si rileggono i
+  testi) e `references/banco-di-prova.md` (come si prova il corso con un tutor
+  vero prima di installarlo su una piattaforma).
+- **Da dove viene e che cosa non è provato.** La skill nasce da un corso solo,
+  di dodici unità, provato su un banco di prova e non ancora su una
+  piattaforma con discenti veri. Una versione precedente della skill è stata
+  letta a freddo su due casi inventati; la versione che parte dalla cartella
+  non è stata riprovata. Lo script di inventario è provato su una cartella
+  costruita apposta e sulle cartelle del corso d'origine, non su una cartella
+  di un altro docente. Delle tre strade per far girare il corso, due («nessuna
+  piattaforma» con `guify` e «sola conversazione») non sono provate: la skill
+  lo dice.
+
+---
+
+## [5.1.0] - 2026-11-23
+
+### Added — nuova skill `token-audit`: dove una sessione di Claude Code spreca token
+
+Analizza a posteriori una sessione di Claude Code (trascrizione JSONL e sub-agenti)
+e consegna un report con costo (o consumo equivalente di quota in abbonamento),
+cache hit rate, rotture di cache con la causa, contesto troppo pieno, letture e
+output dei tool sprecati, sub-agenti sotto il pareggio, CLAUDE.md sovradimensionato,
+e le azioni correttive in ordine di risparmio.
+
+- **I conti li fa il codice, il giudizio il modello.** `scripts/audit_parser.py`
+  (solo libreria standard, Python ≥ 3.11, lettura in streaming: 181 MB in circa
+  1,5 s) produce un `metrics.json` compatto (sotto i 15K token) con numeri, candidati
+  ed estratti. Un sub-agente Sonnet lo legge con `prompts/auditor_system.md`,
+  conferma o scarta i candidati e scrive il report; non legge mai la trascrizione
+  grezza e non ricalcola i numeri.
+- **Prezzi e soglie in `config/soglie.toml`**, ognuna con natura (documentata,
+  community, da verificare) e fonte, così il report dice quanto è solida ogni
+  conclusione.
+- **Catalogo regole** AUD-CACHE-01…05, AUD-CTX-01…04, AUD-TOOL-01…05,
+  AUD-SUB-01…02, incluse le riprese dopo pause oltre il TTL della cache e la
+  base fissa di contesto che resta dopo ogni compattazione.
+- **Anche Rob con modelli non Claude** (`--rob <cartella di Rob>`, `scripts/sorgente_rob.py`): legge
+  le righe `chiamata_modello` del logbook (soli numeri, le conversazioni restano cifrate) con cache
+  automatica (niente costo di scrittura, durata del fornitore) e prezzi dal listino di Rob. Valgono
+  le regole su cache e contesto; le chat sul motore Claude restano sessioni Claude Code.
+- **Controllo di un agente** (`scripts/controllo_agente.py`): somma tutte le sessioni di un periodo
+  di un agente dell'elenco `~/.claude/token-audit/agenti.toml` (trascrizioni Claude Code / Agent SDK
+  e logbook di Rob), le confronta con il controllo precedente (storico in
+  `~/.claude/token-audit/storico/`) e decide se avvisare con le soglie di `[controllo_agente]`. Un
+  sub-agente Sonnet con `prompts/checkup_system.md` e `references/checklist-codice.md` legge anche
+  il codice dell'agente e lega ogni spreco misurato a file e riga, con le correzioni da approvare.
+  Pensato per un'attività settimanale dell'app Claude; le correzioni non si applicano mai da sole.
+- **Correzione di un agente** (`scripts/correzioni.py`, `references/ricette/`): le correzioni approvate
+  dall'utente si applicano con una procedura fissa (causa confermata sui dati, lavoro in un worktree su un
+  ramo dedicato e mai nella cartella viva, un commit con il suo test) e si scrivono in un registro per
+  agente. A ogni controllo `controllo_agente.py` misura la metrica di ogni correzione attiva sulle sole
+  sessioni cominciate dopo il riavvio e ne scrive l'esito (confermata, parziale, inefficace, peggiorata);
+  una correzione che non ha funzionato fa scattare l'avviso. Opzione `--dal` per misurare a mano. Prime
+  ricette: durata della cache, compattazione, ripresa dopo una pausa.
+- **Validazione**: costi del parser confrontati con il cost-state di Claude Code
+  su 33 sessioni reali (32 entro −1,8%); 44 test su sessioni e logbook sintetici con
+  valori attesi esatti, mantenuti nel progetto di sviluppo. Controllo di un agente provato
+  su tre agenti reali (127 sessioni in una settimana, meno di un secondo per agente).
+
+---
+
 ## [5.0.1] - 2026-09-02
 
 ### Added — principio 8 in `methodology`: linguaggio chiaro con l'essere umano
