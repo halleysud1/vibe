@@ -1,5 +1,48 @@
 # Changelog
 
+## [5.2.0] - 2026-11-28
+
+### Added — nuova skill `learnify`: dalla cartella del docente a un corso con un tutor
+
+Parte dalla cartella di contenuti che un docente fornisce (documenti, slide,
+video, domande) e la trasforma in un **corso agentico**: un corso che una
+persona segue da sola, con un tutor che è un agente. Il principio che la
+regge: **l'agente dove serve giudizio, il codice dove serve certezza, la
+pagina dove serve velocità.**
+
+- **Prima si legge, poi si chiede.** `scripts/inventario.py` (solo libreria
+  standard, Python ≥ 3.9) elenca ogni file della cartella con tipo, peso e
+  misura (parole, slide, pagine, durata dei video) e segnala ciò che va
+  chiarito con il docente: file vuoti, copie, formati da convertire, video
+  senza trascrizione, nessun file di domande. La skill legge tutto, propone
+  unità e obiettivi in una tabella che dice da quali file viene ogni unità, e
+  solo dopo fa le domande, su ciò che la cartella non dice.
+- **La materia viene dalla cartella.** La cartella non si tocca. Ciò che manca
+  si chiede al docente, oppure si scrive e resta segnato «da confermare» fino
+  alla consegna.
+- **Fasi 0–8**: cartella del docente, domande al docente, scheda del corso
+  (obiettivi, errori tipici con la lacuna che rivelano, glossario, confini),
+  schizzo della finestra approvato, **una unità sola provata con il tutor
+  vero**, istruzioni del tutor corte, tutte le unità, rilettura della lingua,
+  validazione e consegna con l'elenco di ciò che non è stato provato.
+- **Regole L1–L11 e anti-pattern L-A1–L-A10**, più i punti in cui ci si ferma
+  ad aspettare il docente.
+- **Due riferimenti**: `references/lingua.md` (come si scrive per chi impara,
+  che cosa fa il tutor quando il discente non capisce, come si rileggono i
+  testi) e `references/banco-di-prova.md` (come si prova il corso con un tutor
+  vero prima di installarlo su una piattaforma).
+- **Da dove viene e che cosa non è provato.** La skill nasce da un corso solo,
+  di dodici unità, provato su un banco di prova e non ancora su una
+  piattaforma con discenti veri. Una versione precedente della skill è stata
+  letta a freddo su due casi inventati; la versione che parte dalla cartella
+  non è stata riprovata. Lo script di inventario è provato su una cartella
+  costruita apposta e sulle cartelle del corso d'origine, non su una cartella
+  di un altro docente. Delle tre strade per far girare il corso, due («nessuna
+  piattaforma» con `guify` e «sola conversazione») non sono provate: la skill
+  lo dice.
+
+---
+
 ## [5.1.0] - 2026-11-23
 
 ### Added — nuova skill `token-audit`: dove una sessione di Claude Code spreca token
