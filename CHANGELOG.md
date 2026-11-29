@@ -1,5 +1,44 @@
 # Changelog
 
+## [5.4.0] - 2026-11-29
+
+### Changed — learnify prende da DataCamp ciò che aiuta a imparare
+
+Le regole nuove vengono dalle linee guida pubbliche di DataCamp per gli autori
+e sono segnate «(da DataCamp)» nella skill: **non sono ancora provate in un
+corso vero**. Le regole del corso d'origine restano e restano provate.
+
+- **Sezione «Che cosa si prende da DataCamp, e che cosa no»**, con il perché
+  di ogni scelta e le guide da cui viene.
+- **La forma dell'unità**: «concetti piccoli, spiegazioni intere». Per ogni
+  concetto ciò che lo mostra, la spiegazione intera, poi subito 2-4 esercizi;
+  al più una domanda a scelta per concetto. Un video, un concetto.
+- **Gli esercizi**: undici tipi, con i limiti da cui partire e il segno di
+  quali il corso d'origine ha provato. Nuovi «Classifica», «Completa il
+  modello» ed «Esplora».
+- **Il riscontro nella pagina**: ogni risposta sbagliata ha il suo messaggio,
+  ricavato dagli errori tipici; si riprova senza limite; la risposta giusta
+  chiude con il concetto. Indizio e soluzione sono due pulsanti, scritti
+  prima, senza penalità. Nella verifica e nel test niente aiuti.
+- **Il ripasso**: cinque esercizi alla fine di ogni modulo (o prima del test),
+  scelti da uno strumento sui concetti sbagliati, con varianti.
+- **Saltare ciò che si sa**: facoltativo, con due o tre domande senza tempo.
+- **Quando il corso è in uso** si guardano i riscontri che compaiono più
+  spesso, per sapere quali esercizi rifare.
+- Regole **L12–L14**, anti-pattern **L-A11–L-A13**, checklist 16-18; il giro
+  automatico e il controllo dei dati provano riscontri, indizi e soluzioni
+  (`references/banco-di-prova.md`); la scala degli aiuti divide i gradi fra
+  pagina e tutor (`references/lingua.md`).
+
+**Non si prende**: punti, giorni di fila e classifiche; il test d'ingresso a
+tempo; la penalità per l'indizio; la spiegazione ridotta all'osso; la finestra
+divisa in due come regola fissa.
+
+**Non provato**: le regole da DataCamp in un corso vero; la skill corretta
+riletta a freddo una seconda volta. Una prima prova a freddo ha trovato 18
+punti deboli, 17 corretti; resta aperto che cosa cambia nella pagina con i tre
+ritmi.
+
 ## [5.3.0] - 2026-11-28
 
 ### Fixed — comportamenti sbagliati

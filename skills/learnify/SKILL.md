@@ -24,15 +24,21 @@ scrive per il discente e come si rileggono i testi) e `banco-di-prova.md`
 (come si prova il corso con un tutor vero). Si leggono quando servono, non
 prima.
 
-> **Da dove viene.** La skill nasce da un corso solo, di dodici unità,
-> costruito a partire da una cartella di materiali già pronti e rifatto da
-> capo dopo un primo tentativo che a chi lo aveva chiesto non era piaciuto.
-> Quel corso è stato provato su un banco di prova, non ancora su una
-> piattaforma con discenti veri. Le regole di metodo vengono da difetti
-> trovati davvero. La forma dell'unità (Fase 3) è un **punto di partenza**,
-> non una regola. La skill è stata poi letta a freddo su due casi inventati,
-> molto diversi dal corso d'origine: ciò che lì è mancato sta scritto in «Che
-> cosa la skill non copre».
+> **Da dove viene.** La skill ha due fonti.
+>
+> - **Un corso costruito da noi**, di dodici unità, nato da una cartella di
+>   materiali già pronti. È stato rifatto da capo dopo un primo tentativo che
+>   a chi lo aveva chiesto non era piaciuto. È stato provato su un banco di
+>   prova, non ancora su una piattaforma con discenti veri. Le regole di
+>   metodo vengono da difetti trovati davvero.
+> - **Le linee guida pubbliche di DataCamp per chi scrive i corsi.** Da
+>   DataCamp si prende solo ciò che serve a imparare: la sezione «Che cosa si
+>   prende da DataCamp» dice che cosa e perché. Queste regole sono segnate
+>   «(da DataCamp)»: nei nostri corsi **non sono ancora provate**.
+>
+> La forma dell'unità (Fase 3) è un **punto di partenza**, non una regola.
+> Una versione precedente della skill è stata letta a freddo su due casi
+> inventati: ciò che lì è mancato sta in «Che cosa la skill non copre».
 
 ## Le parole
 
@@ -45,7 +51,12 @@ Ogni parola ha un significato solo, qui e nel corso che costruisci.
 | obiettivo | una cosa che il discente deve saper fare alla fine |
 | unità | la parte del corso che insegna un obiettivo. Di norma: una unità per obiettivo |
 | modulo | un gruppo di unità, quando sono tante |
-| domande subito | le domande dentro i contenuti. La soluzione sta nella pagina, che risponde subito. Servono a imparare e non contano per l'esito |
+| concetto | una idea sola dentro una unità. Una unità ne ha di solito da due a quattro |
+| esercizio | ogni cosa che il discente fa nella pagina mentre impara: sceglie, classifica, mette in ordine, completa. La soluzione sta nella pagina, che corregge subito. Gli esercizi non contano per l'esito |
+| domande subito | gli esercizi in cui si sceglie una o più risposte giuste fra alcune frasi |
+| caso aperto | una situazione a cui il discente risponde scrivendo. Non ha una soluzione nella pagina: lo commenta il tutor. Non conta per l'esito |
+| riscontro | il messaggio che la pagina dà dopo una risposta a un esercizio |
+| ripasso | gli esercizi alla fine di un modulo, sui concetti in cui il discente ha sbagliato |
 | verifica | le domande alla fine di una unità. Contano per l'esito dell'unità |
 | test finale | le domande su tutto il corso, alla fine |
 | banca delle domande | il file con le domande della verifica e del test, ognuna con la sua risposta giusta |
@@ -81,8 +92,8 @@ decidete insieme.
 
 - **Abilità pratiche** (un gesto, una procedura su un programma vero). Una
   domanda a crocette non dimostra che il discente sa fare. Serve una
-  simulazione dentro la pagina, oppure una prova in presenza che resta fuori
-  dal corso. In quel caso il registro dice che la prova pratica manca.
+  simulazione dentro la pagina (l'esercizio «Esplora» o «Completa il
+  modello», Fase 3), oppure una prova in presenza che resta fuori dal corso. In quel caso il registro dice che la prova pratica manca.
 - **Materie in cui una risposta sbagliata fa danno** (salute, sicurezza). Il
   tutor non aggiunge niente di suo: usa solo testi confermati dal docente. Se
   il discente racconta un'emergenza in corso, il tutor dice subito chi
@@ -103,7 +114,7 @@ serve velocità.** Ogni cosa del corso sta in uno solo di questi tre posti.
 |---|---|---|
 | L'agente (il tutor) | legge ciò che il discente scrive, capisce che cosa non ha capito, spiega in un altro modo | commento a una risposta aperta, risposta a un dubbio, «non mi è chiaro» |
 | Il codice (gli strumenti) | tutto ciò che deve essere giusto e uguale per tutti | scelta e correzione delle domande di verifica e di test, punteggio, registro, consegna dei risultati |
-| La pagina | tutto ciò che deve rispondere subito | giusto o sbagliato sulle domande subito, avanti e indietro, video, esercizi |
+| La pagina | tutto ciò che deve rispondere subito | gli esercizi con il loro riscontro, l'indizio e la soluzione, avanti e indietro, video |
 
 Le **domande subito** hanno la soluzione nella pagina. Le domande di
 **verifica** e di **test** no: la risposta giusta resta nella banca. Né la
@@ -114,6 +125,48 @@ secondo, e va bene: ha consegnato una prova, non ha fatto un clic.
 Una cosa nel posto sbagliato si riconosce così: il tutor inventa un punteggio;
 il discente aspetta dieci secondi per sapere se una crocetta è giusta; la
 pagina decide da sola che cosa insegnare.
+
+## Che cosa si prende da DataCamp, e che cosa no
+
+DataCamp scrive regole precise per chi prepara i suoi corsi, e le ricava dai
+dati di chi li segue. Qui si prende ciò che aiuta a imparare. Si lascia ciò
+che spinge a fare in fretta.
+
+| Da DataCamp | Perché vale | Dove sta qui |
+|---|---|---|
+| Un concetto alla volta: il contenuto, poi subito da due a quattro esercizi su quel concetto | Si ricorda ciò che si usa subito | Fase 3, la forma dell'unità |
+| Il riscontro parte dall'errore preciso e dice dove guardare | L'errore diventa una lezione, non solo un «no» | Fase 3; regola L12 |
+| Un indizio, poi la soluzione: nessun esercizio blocca | Chi resta bloccato lascia il corso | Fase 3; regola L13 |
+| Poche domande a scelta mentre si impara: al più una per lezione (in DataCamp una lezione è un video con i suoi esercizi, cioè un concetto) | Scegliere fra quattro frasi è riconoscere, non fare | Fase 3; regola L14 |
+| Esercizi in cui si agisce: classificare, mettere in ordine, completare un modello, provare una simulazione | Il discente fa la cosa che deve imparare | Fase 3, gli esercizi |
+| Il perché e il che cosa fare stanno separati | Il discente sa a che cosa serve e che cosa deve fare | Fase 3 |
+| Una risposta giusta chiude con il concetto in una frase, non con «Bravo» | Il concetto si fissa nel momento in cui è stato usato | Fase 3 |
+| Il ripasso sui concetti sbagliati | Ciò che si è sbagliato si fissa solo se si riprova | Fase 3, il ripasso |
+| Quando il corso è in uso si contano i riscontri: quello che compare più spesso indica l'esercizio da rifare | Il corso migliora con i dati di chi lo segue | Fase 8 |
+
+**Che cosa non si prende, e perché:**
+
+- **Punti, giorni di fila, classifiche fra colleghi.** Spingono a fare in
+  fretta e mettono in fondo chi va piano: è il contrario della regola L10. A
+  chi organizza il corso basta il registro.
+- **Il test d'ingresso a tempo.** Il tempo misura la fretta, non ciò che il
+  discente sa. Se il docente vuole un test d'ingresso, è senza tempo (Fase 1).
+- **La penalità per chi chiede un indizio.** Un aiuto chiesto dice al tutor
+  dove il discente fa fatica: si registra, non si punisce.
+- **La spiegazione ridotta all'osso.** DataCamp spiega poco e fa fare molto.
+  Nel corso d'origine il contenuto troppo magro era il primo difetto
+  segnalato. Qui la regola è: **concetti piccoli, spiegazioni intere.** Un
+  concetto si può spiegare in un paragrafo o in una pagina, ma non si
+  riassume.
+- **La finestra divisa in due come regola fissa.** La forma della finestra la
+  decide lo schizzo (Fase 3). Nel corso d'origine il tutor dentro il
+  contenuto ha risolto lo smarrimento del discente.
+
+I numeri di DataCamp cambiano da un tipo di corso all'altro e da una pagina
+all'altra delle sue guide. Qui sono **valori di partenza**, da confermare con
+il docente, non soglie. Le guide stanno su `instructor-support.datacamp.com`
+(per esempio gli articoli «What is a lesson», «Content guidelines», «Course
+drag and drop exercises»).
 
 ## Fase 0 — La cartella del docente
 
@@ -199,6 +252,11 @@ e il docente la conferma.
   finiscono nel registro.
 - **Quando il corso è superato** — la soglia del test, e che cosa succede a
   chi non la raggiunge.
+- **Se si può saltare ciò che si sa già** — all'inizio di ogni unità, due o
+  tre domande senza tempo: chi risponde bene passa all'unità dopo, e il
+  registro segna che la sapeva già (da DataCamp). Le domande vengono dalla
+  banca e le corregge lo strumento, come quelle della verifica. Se il corso copre un
+  obbligo, chi ne risponde dice se saltare è ammesso.
 - **Se c'è già stato un corso** — che cosa è piaciuto e che cosa no. Scrivi
   le **parole del docente** fra virgolette, con la data. Quando due
   indicazioni si contraddicono, vale la più recente.
@@ -216,7 +274,7 @@ che è ciò che legge il tutor: `PROJECT_SPEC.md` li cita, non li ripete.
 | Non c'è una piattaforma | Va costruita una superficie: la sceglie `guify`. Prima servono tre risposte: chi ospita il tutor, chi lo paga, come si riconosce il discente. Il banco non serve: si prova la superficie vera | Non provata |
 | Basta una conversazione, senza pagina | Una skill di progetto che fa da tutor. Ogni domanda passa dall'agente, quindi il discente aspetta ogni volta: dillo al docente | Non provata |
 
-Il contratto della piattaforma è un vincolo (in `methodology`, Livello 2): si
+Il contratto della piattaforma è un vincolo, cioè si rispetta e non si sceglie: si
 legge dalla documentazione della piattaforma o dal suo kit, cioè gli strumenti
 che la piattaforma dà a chi costruisce. Non si indovina. Se mancano tutti e
 due, ci si ferma prima della Fase 4 e si chiedono. Se il kit ha un controllo
@@ -241,8 +299,10 @@ Sede: una skill nel pacchetto del corso (per esempio `skill/corso/SKILL.md`).
 
 - **Gli obiettivi**: ognuno con ciò che il discente deve saper fare.
 - **Gli errori tipici**: per ogni obiettivo, l'errore che le persone fanno
-  davvero e **la lacuna che rivela**. È il pezzo che vale di più: con questa
-  tabella il tutor non ripete la spiegazione, cambia strada.
+  davvero e **la lacuna che rivela**. È il pezzo che vale di più, e serve due
+  volte. Al tutor, che con questa tabella non ripete la spiegazione ma cambia
+  strada. Alla pagina, che ne ricava il riscontro di ogni risposta sbagliata
+  (Fase 3).
 - **Il glossario**: ogni termine tecnico con la sua spiegazione in parole
   comuni, presa dai contenuti del docente.
 - **I confini**: gli argomenti fuori dal corso, e che cosa fa il tutor se il
@@ -254,9 +314,9 @@ Sede: una skill nel pacchetto del corso (per esempio `skill/corso/SKILL.md`).
 
 Una riga della tabella degli errori, per mostrare la forma (esempio inventato):
 
-| Obiettivo | Errore tipico | Lacuna che rivela |
-|---|---|---|
-| Riconosce un pagamento parziale | Segna l'avviso come pagato perché un pagamento c'è | Non sa che conta l'importo, non la presenza del pagamento |
+| Obiettivo | Errore tipico | Lacuna che rivela | Riscontro nella pagina |
+|---|---|---|---|
+| Riconosce un pagamento parziale | Segna l'avviso come pagato perché un pagamento c'è | Non sa che conta l'importo, non la presenza del pagamento | «Un pagamento c'è. Ora guarda l'importo: copre tutto l'avviso?» |
 
 Gli errori tipici si cercano prima nella cartella: domande d'esame con le
 risposte sbagliate più scelte, appunti del docente, casi discussi in aula. Un
@@ -300,22 +360,103 @@ Regole di interazione, tutte nate da critiche vere:
   video parte da solo o con un tocco lo decide il docente, secondo il luogo
   in cui si segue il corso.
 
-Forma dell'unità da cui partire (da confermare con il docente):
+### La forma dell'unità
 
-1. il contenuto che mostra la cosa da imparare: un video, una schermata con i
-   passi numerati, una figura;
-2. la spiegazione piena, con domande subito in mezzo e un «Non mi è chiaro»
-   per ogni punto;
-3. un esercizio interattivo;
-4. un caso aperto, che il tutor commenta;
-5. la verifica.
+Forma da cui partire, da confermare con il docente. **Concetti piccoli,
+spiegazioni intere.**
 
-**I video**, se ci sono e sono buoni, sono il primo contenuto: corti e chiari
-(nel corso d'origine, meno di un minuto l'uno). Un video lungo o con l'audio
-cattivo non si usa così com'è: si taglia, si sottotitola o si rifà. Lo decide
-il docente.
+1. Per ogni concetto dell'unità:
+   - ciò che lo mostra: un video, una schermata con i passi numerati, una
+     figura;
+   - la spiegazione intera, con un «Non mi è chiaro» per ogni paragrafo;
+   - subito dopo, da due a quattro esercizi che usano solo quel concetto (da
+     DataCamp).
+2. Un caso aperto, che il tutor commenta.
+3. La verifica.
+
+Nel corso d'origine la forma era più semplice: un video, la spiegazione con
+domande subito in mezzo, uno o due esercizi, il caso aperto, la verifica.
+Quella forma è provata; i concetti con i loro esercizi non ancora.
+
+**I video**, se ci sono e sono buoni, sono il primo contenuto: corti, un
+concetto per video (nel corso d'origine, meno di un minuto l'uno). Se c'è un
+video per unità, apre l'unità. Un video lungo o con l'audio cattivo non si usa
+così com'è: si taglia, si sottotitola o si rifà. Lo decide il docente.
 
 Tutte le unità hanno la stessa forma: cambiarla da una all'altra disorienta.
+È uguale la successione dei passi; i tipi di esercizio cambiano secondo il
+concetto.
+
+### Gli esercizi
+
+Si sceglie il tipo che fa fare al discente la cosa da imparare. Una procedura
+si mette in ordine; dei casi si classificano; un documento si completa. Ogni
+esercizio sta tutto nella finestra, senza scorrere.
+
+| Tipo | Come funziona | Limiti da cui partire | Provato nel corso d'origine |
+|---|---|---|---|
+| Domanda subito | sceglie una o più risposte fra alcune opzioni | al più una per concetto; da 3 a 4 opzioni (da DataCamp) | sì |
+| Giusto o no | giudica un caso o una nota: va bene o non va bene | — | sì |
+| Abbina | collega ogni voce alla sua coppia | al più 6 coppie (da DataCamp, come le voci da trascinare) | sì |
+| Classifica | trascina ogni voce nel gruppo giusto | 2 o 3 gruppi, al più 6 voci, al più 150 caratteri per voce (da DataCamp) | no |
+| Metti in ordine | ordina i passi di una procedura | al più 6 passi (da DataCamp) | sì, una volta |
+| Completa il modello | riceve un testo o un documento da compilare già scritto, con da 1 a 3 spazi vuoti; le scelte stanno dentro lo spazio | il testo si legge senza scorrere (da DataCamp) | no |
+| Schema da completare | sceglie la parola giusta dentro i riquadri di uno schema | al più 4 riquadri da completare | sì |
+| Storia a bivi | ogni scelta porta a un seguito diverso, fino a una fine | ogni strada arriva a una fine | sì |
+| Esempio svolto | scopre i passi di una soluzione uno alla volta | — | sì |
+| Esplora | cambia un valore in una piccola simulazione, vede l'effetto, poi risponde | solo se la materia ha qualcosa da far variare (da DataCamp) | no |
+
+Ogni esercizio ha due righe separate: **perché** serve (una frase) e **che
+cosa fare** (una frase). Le domande a scelta si usano poco mentre si impara:
+servono soprattutto nella verifica e nel test, dove si misura. Nel limite di
+una per concetto contano solo le domande subito.
+
+Il **caso aperto** non è un esercizio: non ha una soluzione nella pagina. Ce
+n'è uno per unità, il discente scrive la risposta e il tutor la commenta con
+criteri fissi (Fase 6).
+
+### Il riscontro e gli aiuti, nella pagina (da DataCamp)
+
+- **Ogni risposta sbagliata ha il suo riscontro.** Il riscontro parte dalla
+  scelta del discente: dice che cosa porta fuori strada e dove guardare, senza
+  dare la soluzione. Si scrive dagli errori tipici della scheda del corso
+  (Fase 2). Poi il discente riprova, quante volte vuole. «Non è così» da solo
+  non basta.
+  - Nella domanda subito: un riscontro per ogni opzione sbagliata.
+  - Nella classifica: un riscontro per ogni voce messa nel gruppo sbagliato.
+  - Nel metti in ordine: un riscontro per il primo passo fuori posto.
+  - Dove le opzioni sono due (giusto o no), il riscontro dice per forza anche
+    la soluzione: allora spiega il perché.
+- **Una risposta giusta chiude con il concetto**, in una frase: «Giusto: conta
+  l'importo, non il fatto che un pagamento ci sia». Niente «Ottimo lavoro!».
+- **Indizio e soluzione sono scritti prima** e stanno in due pulsanti
+  dell'esercizio, visibili da subito. «Un indizio» porta a metà strada: serve
+  a chi non sa da dove cominciare, mentre il riscontro parla della risposta
+  già data. «Mostra la soluzione» la mostra spiegata, e si va avanti. Nessun
+  esercizio blocca.
+- **«Non mi è chiaro» resta**, e porta al tutor: serve a chi non capisce
+  nemmeno con la soluzione davanti.
+- **La pagina non sveglia il tutor a ogni clic.** Lo chiama solo per ciò che
+  ha bisogno di lui: l'inizio di una unità (per preparare la verifica), «Non
+  mi è chiaro», un messaggio scritto, il caso aperto, una consegna. Ciò che il
+  discente ha fatto negli esercizi (errori, indizi, soluzioni) lo raccoglie,
+  e lo manda insieme al prossimo di questi messaggi. Il tutor ne tiene conto
+  per il ritmo e per il ripasso.
+
+Durante la verifica e il test non ci sono indizi né soluzioni: la risposta
+giusta e la spiegazione si vedono dopo la consegna.
+
+### Il ripasso (da DataCamp)
+
+Alla fine di ogni modulo, un ripasso di cinque esercizi sui concetti in cui
+il discente ha sbagliato o ha chiesto la soluzione. Se il corso non ha
+moduli, il ripasso viene prima del test finale. Li sceglie uno strumento,
+dal registro. Non sono gli stessi esercizi: sono **varianti**, con un altro
+caso e la stessa idea; ne serve almeno una per esercizio. La pagina propone
+sempre il ripasso, e il discente può saltarlo.
+
+Un ripasso a giorni di distanza dipende dalla piattaforma. Se la sessione
+finisce con il corso, non si può fare: va detto al docente.
 
 ## Fase 4 — Una unità sola, con il tutor vero
 
@@ -331,6 +472,9 @@ cinque minuti.
 Il tutor della prova segue una **bozza** delle istruzioni, di poche righe: chi
 fa che cosa, che cosa arriva dalla pagina, i limiti di ogni ciclo.
 
+La prima unità usa i tipi di esercizio che il corso userà più spesso, almeno
+due: ciò che si prova qui vale per tutte le altre.
+
 Gli strumenti minimi, da scrivere e provare qui:
 
 | Strumento | Che cosa fa | Regola |
@@ -340,16 +484,28 @@ Gli strumenti minimi, da scrivere e provare qui:
 | registro | scrive e legge lo stato del discente | ogni esito dice se è «verificato» (le risposte le ha corrette lo strumento) o «dichiarato» (lo dice il discente) |
 | riepilogo finale | produce il documento che il corso consegna | il tutor lo consegna così com'è |
 
+Se il corso ha il ripasso, serve anche uno strumento che sceglie le varianti
+dal registro. Si scrive quando si costruisce il primo modulo, non prima: con
+una unità sola non c'è niente da ripassare.
+
 I nomi dei campi del registro si decidono qui e non cambiano più: le
-istruzioni del tutor usano le parole degli strumenti, non il contrario.
+istruzioni del tutor usano le parole degli strumenti, non il contrario. Fra
+i campi c'è anche ciò che il discente ha fatto negli esercizi: quali
+riscontri ha visto, quali indizi e quali soluzioni ha chiesto. Servono al
+ripasso e al conteggio della Fase 8.
 
 **La banca delle domande** parte dalle domande che sono nella cartella. Se
 non bastano, si scrivono le altre. Per ogni obiettivo servono almeno: le
-domande di un giro di verifica, per il numero di giri ammessi, più quelle del
+domande di un giro di verifica moltiplicate per il numero di giri, più quelle del
 test. Con meno domande il secondo giro ripete il primo, e non misura niente.
 Le domande seguono le regole di `references/lingua.md`. La risposta giusta di
 ogni domanda nuova la conferma il docente: fino ad allora la domanda è «da
 confermare».
+
+Ogni esercizio con una risposta da dare si scrive con quattro pezzi: il
+riscontro di ogni risposta sbagliata, il riscontro della risposta giusta,
+l'indizio e la soluzione spiegata. Senza uno di questi pezzi l'esercizio non
+è finito. L'esempio svolto non ne ha bisogno: è già una soluzione.
 
 ## Fase 5 — Le istruzioni del tutor, corte
 
@@ -377,8 +533,10 @@ Le sezioni che sono servite nel corso d'origine:
   esiste, un esercizio senza soluzione). La pagina non si corregge a mano.
 - **Ogni unità dice da quali file della cartella viene.** Così il docente può
   controllare, e quando un suo file cambia si sa che cosa rifare.
-- **Pochi materiali, ognuno ricco.** Meglio un esercizio interattivo fatto
-  bene per unità che cinque pezzi magri che dicono la stessa cosa.
+- **Ogni esercizio fa lavorare su una cosa diversa.** Due esercizi che
+  chiedono la stessa cosa in forma diversa sono uno di troppo. Nel corso
+  d'origine le carte da girare (domanda da una parte, risposta dall'altra)
+  ripetevano il contenuto e non servivano a niente.
 - **I criteri delle risposte aperte si scrivono insieme al caso.** La pagina
   li manda al tutor con la risposta; il discente non li vede. Così il tutor
   commenta con criteri uguali per tutti.
@@ -397,14 +555,16 @@ non trova più il suo testo.
 
 ## Fase 8 — Validazione e consegna
 
-1. **Un giro automatico su tutti i contenuti**, nel browser: ogni domanda
-   subito con la sua risposta, ogni esercizio fino in fondo. Nessun errore
-   nella console. Un caso guardato a occhio non basta: nel corso d'origine un
-   difetto di disegno compariva solo quando nella pagina c'era più di un
-   esercizio dello stesso tipo.
+1. **Un giro automatico su tutti i contenuti**, nel browser: ogni esercizio
+   fino in fondo, ogni risposta sbagliata almeno una volta, l'indizio e la
+   soluzione. Nessun errore nella console. Un caso guardato a occhio non
+   basta: nel corso d'origine un difetto di disegno compariva solo quando
+   nella pagina c'era più di un esercizio dello stesso tipo.
 2. **Un controllo dei dati**, con un programma: ogni percorso di un esercizio
    arriva a una fine, nessun elemento è irraggiungibile, nessun rimando va
-   verso qualcosa che non esiste.
+   verso qualcosa che non esiste. Ogni risposta sbagliata ha il suo
+   riscontro, ogni esercizio ha indizio e soluzione, i limiti degli esercizi
+   (Fase 3) sono rispettati.
 3. **Un ciclo completo con il tutor vero**, compresi il secondo giro di
    verifica, il test e la chiusura, anche quella di chi smette a metà.
 4. **La parte browser** con la checklist «Web application» di
@@ -414,6 +574,10 @@ non trova più il suo testo.
    decisione presa senza il docente ha il suo motivo e «dove si cambia». In
    fondo, tre elenchi: che cosa è stato provato, **che cosa no**, e che cosa
    è ancora «da confermare».
+6. **Che cosa guardare quando il corso è in uso** (da DataCamp), scritto nelle note: quali
+   riscontri compaiono più spesso. Un riscontro che compare spesso dice che
+   l'esercizio, o il contenuto che lo precede, va rifatto. Se la piattaforma
+   non dà questi numeri, li conta il registro.
 
 ## Regole
 
@@ -450,6 +614,13 @@ non trova più il suo testo.
 - **L11 — La materia viene dalla cartella.** Il corso non insegna fatti che
   nei contenuti del docente non ci sono. Ciò che manca si chiede al docente,
   oppure si scrive e resta «da confermare» finché lui non lo conferma.
+- **L12 — Ogni errore ha il suo riscontro** (da DataCamp). La pagina dice
+  dove guardare, a partire dalla risposta scelta, e fa riprovare.
+- **L13 — Nessun esercizio blocca** (da DataCamp). Indizio e soluzione sono
+  nella pagina, scritti prima. Chi li usa va avanti, e il registro lo segna.
+- **L14 — Mentre si impara, si fa** (da DataCamp). Al più una domanda subito
+  per concetto; gli altri esercizi fanno fare la cosa da imparare. Le domande
+  a scelta servono soprattutto a misurare.
 
 ## Anti-pattern
 
@@ -480,8 +651,9 @@ di interagire si decide prima, con lo schizzo.
 
 ### L-A7. Fissare in un corso la forma di un altro
 La forma dell'unità, i tipi di esercizio e i nomi usati nel corso d'origine
-sono un esempio. Un esempio non diventa una regola (in `methodology` è la
-regola contro l'overfit). Si riusa il metodo; la forma si conferma con il
+sono un esempio. Un esempio non diventa una regola (lo dice anche
+`methodology`). Lo stesso vale per i numeri presi da DataCamp. Si riusa il
+metodo; la forma si conferma con il
 docente.
 
 ### L-A8. Due agenti che scrivono lo stesso materiale
@@ -494,6 +666,19 @@ sono stati provati, sta scritto.
 ### L-A10. Consegnare come confermato ciò che nessuno ha confermato
 Errori tipici, domande e testi scritti da zero restano «da confermare» finché
 il docente non li ha letti.
+
+### L-A11. «Sbagliato» e basta
+Un riscontro uguale per ogni risposta sbagliata non dice dove guardare. Il
+discente tira a indovinare fino alla risposta giusta, e non impara niente.
+
+### L-A12. Il corso che diventa un quiz
+Una domanda a scelta dopo l'altra fa riconoscere la risposta, non fa usare il
+concetto. Nel corso d'origine c'erano circa ottanta domande subito: per le
+regole di DataCamp, troppe.
+
+### L-A13. Spingere con punti, giorni di fila e classifiche
+Funzionano per chi è già veloce. Chi va piano si vede in fondo e smette. Se
+il docente li chiede, gli si dice che vanno contro la regola L10, e decide lui.
 
 ## Checklist auto-verifica
 
@@ -512,3 +697,6 @@ il docente non li ha letti.
 13. Ogni testo per il discente è stato riletto per intero con le regole di `references/lingua.md`?
 14. Giro automatico su tutti i contenuti, controllo dei dati e ciclo completo con il tutor vero: fatti?
 15. `DECISIONI.md` ha motivo e «dove si cambia» per ogni decisione, e gli elenchi del non provato e del «da confermare»?
+16. Ogni concetto ha subito i suoi esercizi, e ogni esercizio con una risposta da dare ha il riscontro di ogni risposta sbagliata, l'indizio e la soluzione?
+17. Mentre si impara, le domande subito sono al più una per concetto, e gli esercizi rispettano i loro limiti?
+18. Le regole prese da DataCamp sono segnate come non provate nelle note di consegna, finché un corso non le ha provate?

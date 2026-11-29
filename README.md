@@ -1,6 +1,6 @@
 # Vibecoding — SDD toolkit per Claude Code
 
-> Versione corrente: **5.3.0** — vedi [CHANGELOG](CHANGELOG.md) e [Releases](https://github.com/halleysud1/vibe/releases).
+> Versione corrente: **5.4.0** — vedi [CHANGELOG](CHANGELOG.md) e [Releases](https://github.com/halleysud1/vibe/releases).
 
 ## A cosa serve
 
@@ -50,7 +50,7 @@ al modello.
 | **Skill `deep-research`** | Cicli di ricerca profonda **ricorsivi** con Google Deep Research come motore, per quando una sintesi singola non basta: inquadramento → chiusura dei dubbi → focalizzazione, controllo delle fonti dopo ogni round, arbitraggio sulla fonte primaria (mai a maggioranza fra LLM), sinottico con traccia della ricorsione. Include blueprint di state machine per il full-auto |
 | **Skill `md-to-pdf`** | Impagina in PDF un Markdown che esiste già (Chromium ad alta fedeltà o pure-python), con tema e sintesi AI opzionale; i documenti nuovi da scrivere e condividere restano alle skill native |
 | **Skill `token-audit`** | Audit a posteriori di una sessione Claude Code o Agent SDK, di un agente Agno/AgentOS (quelli scaffoldati da agentify, con qualunque modello) o di un'altra sorgente con il suo lettore: un parser deterministico calcola costo, cache hit rate, rotture di cache, contesto, sprechi di tool e sub-agenti; un sub-agente Sonnet conferma o scarta i candidati e scrive il report con le azioni in ordine di risparmio |
-| **Skill `learnify`** | Trasforma la cartella di contenuti di un docente (documenti, slide, video, domande) in un **corso agentico**: la pagina mostra i contenuti e risponde subito, gli strumenti scelgono le domande, correggono e tengono il registro, il tutor interviene dove serve giudizio. Inventario della cartella con uno script, proposta di corso, schizzo approvato, una unità provata con il tutor vero, poi le altre. Regole L1–L11; riferimenti sulla lingua per chi impara e sul banco di prova |
+| **Skill `learnify`** | Trasforma la cartella di contenuti di un docente (documenti, slide, video, domande) in un **corso agentico**: la pagina mostra i contenuti e risponde subito, gli strumenti scelgono le domande, correggono e tengono il registro, il tutor interviene dove serve giudizio. Inventario della cartella con uno script, proposta di corso, schizzo approvato, una unità provata con il tutor vero, poi le altre. Ogni concetto ha subito 2-4 esercizi con riscontro sull'errore, indizio e soluzione nella pagina, e un ripasso sui concetti sbagliati. Regole L1–L14; riferimenti sulla lingua per chi impara e sul banco di prova |
 | **Comando `/vibecoding:init`** | Entry point per bootstrappare un progetto: richiama `skill-bootstrap` |
 | **Templates** | Scaffold pronti per "modulo software" e "cartella di lavorazione Claude" |
 
