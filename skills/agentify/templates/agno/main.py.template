@@ -101,7 +101,8 @@ def build_agentos() -> AgentOS:
     telegram_token = os.getenv("TELEGRAM_BOT_TOKEN")
     if telegram_token:
         from agno.os.interfaces.telegram import Telegram
-        interfaces.append(Telegram(team=team, token=telegram_token, streaming=False))
+        # streaming=True: la risposta compare nella chat mentre l'agente la scrive
+        interfaces.append(Telegram(team=team, token=telegram_token, streaming=True))
         print(f"[telegram] interface attivata (token: ...{telegram_token[-8:]})")
 
     return AgentOS(
