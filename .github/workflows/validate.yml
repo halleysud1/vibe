@@ -284,11 +284,7 @@ jobs:
           # I template parlano con Agno/AgentOS per nomi di parametri e formati: una versione che li
           # cambia non da' errore, ignora un parametro o risponde 422. Aggiornare il pin = rieseguire
           # questi test e aggiornare i template se falliscono.
-<<<<<<< HEAD
-          python3 -m pip install -q "agno[os]==2.6.4" anthropic openai google-genai sqlalchemy fastapi httpx python-multipart requests pytest
-=======
-          python3 -m pip install -q "agno[os]==2.6.4" anthropic openai google-genai "sqlalchemy[asyncio]" fastapi httpx python-multipart pytest
->>>>>>> feat/5.4.0-learnify-datacamp
+          python3 -m pip install -q "agno[os]==2.6.4" anthropic openai google-genai "sqlalchemy[asyncio]" fastapi httpx python-multipart requests pytest
           python3 -m pytest tests/contract -q
 
       - name: Summary
