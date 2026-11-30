@@ -2,15 +2,20 @@ name: Validate Plugin
 
 on:
   push:
-    branches: [main, v3.0]
+    branches: [main]
   pull_request:
-    branches: [main, v3.0]
+    branches: [main]
 
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # Python gestito dall'azione: sul python di sistema di ubuntu-24.04 pip install e' bloccato (PEP 668)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - name: Validate plugin.json
         run: |
@@ -87,9 +92,11 @@ jobs:
             "skills/guify/templates/standalone/test_rbac.py.template" \
             "skills/guify/templates/artifact/PATTERNS.md" \
             "skills/guify/templates/widget/PATTERNS.md" \
+            "skills/guify/templates/mod/PATTERNS.md" \
             "skills/token-audit/SKILL.md" \
             "skills/token-audit/scripts/audit_parser.py" \
             "skills/token-audit/scripts/sorgente_rob.py" \
+            "skills/token-audit/scripts/sorgente_agno.py" \
             "skills/token-audit/scripts/controllo_agente.py" \
             "skills/token-audit/scripts/correzioni.py" \
             "skills/token-audit/references/ricette/durata-cache.md" \
@@ -107,7 +114,7 @@ jobs:
             "templates/cartella/CLAUDE.md" \
             "templates/cartella/PROJECT_SPEC.md" \
             "templates/skill-stub/SKILL.md" \
-            "docs/MIGRATION_2.1_to_3.0.md"
+            "tests/contract/test_agno_contract.py"
           do
             if [ ! -f "$f" ]; then
               echo "  Missing: $f"
@@ -271,6 +278,14 @@ jobs:
               print("\n".join("  " + b for b in bad))
               sys.exit(1)
           EOF
+
+      - name: Contract tests against pinned Agno
+        run: |
+          # I template parlano con Agno/AgentOS per nomi di parametri e formati: una versione che li
+          # cambia non da' errore, ignora un parametro o risponde 422. Aggiornare il pin = rieseguire
+          # questi test e aggiornare i template se falliscono.
+          python3 -m pip install -q "agno[os]==2.6.4" anthropic openai google-genai "sqlalchemy[asyncio]" fastapi httpx python-multipart pytest
+          python3 -m pytest tests/contract -q
 
       - name: Summary
         run: |

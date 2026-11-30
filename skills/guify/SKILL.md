@@ -1,6 +1,6 @@
 ---
 name: guify
-description: "Trasforma una lavorazione Claude Code in un'interfaccia grafica collegata alla sessione o all'agente — invece di consegnare la cartella con le skill, consegni una GUI. Gate multi-superficie: widget in-chat, artifact condivisibile, app standalone self-hosted sopra Agent SDK (abbonamento a prezzo fisso) o AgentOS (agentify). Console di controllo, dashboard, form→prompt, chat custom, con RBAC a livello endpoint e approvazioni sul diff. Usala quando l'utente vuole una GUI collegata a Claude Code o distribuire una lavorazione a chi non usa Claude."
+description: "Trasforma una lavorazione Claude Code in un'interfaccia grafica collegata alla sessione o a un agente: widget in-chat, pannello accanto alla chat, artifact condivisibile o app standalone self-hosted (Agent SDK con chiave API, oppure AgentOS di agentify) con RBAC default-deny e approvazioni sul diff. Usala per distribuire una lavorazione come GUI a chi non usa Claude Code, o per una console di controllo sopra un flusso esistente."
 ---
 
 # /guify — Distribuisci una lavorazione come interfaccia grafica
@@ -27,7 +27,7 @@ agentify. L'output tipico è uno di questi, o una combinazione:
 - Vuole pannelli di approvazione, dashboard o form sopra un flusso già esistente
 
 **NON usarla quando:**
-- La GUI **è il prodotto** del progetto (una web app da sviluppare) → è sviluppo normale: `/run`, `/verify`, Claude Preview
+- La GUI **è il prodotto** del progetto (una web app da sviluppare) → è sviluppo normale: skill nativa `run` e browser integrato per provarla
 - Serve solo una chat via Telegram sopra un agente agentify → agentify la scaffolda già (SKILL agentify § Interfaces)
 - Serve un grafico una tantum dentro la conversazione → widget diretto, senza scaffolding
 
@@ -37,7 +37,7 @@ Come per agentify: la superficie giusta dipende dai casi d'uso, e assumerli è
 il modo tipico di costruire la GUI sbagliata. Via `AskUserQuestion`, un batch:
 
 1. **Casi d'uso concreti** — quali pannelli servono, uno per uno (console/dashboard/form/chat), con esempi reali
-2. **Chi la usa** — solo l'utente / colleghi CON account Claude / colleghi o terzi SENZA account
+2. **Chi la usa** — solo l'utente (in chat o in un pannello sempre visibile) / colleghi CON account Claude / colleghi o terzi SENZA account
 3. **Cosa c'è sotto** — una sessione Claude Code viva / sessioni headless da aprire su richiesta (Agent SDK) / un agente agentify già scaffoldato (AgentOS)
 4. **Direzione** — osservare / comandare / bidirezionale; e per i terzi: bastano form strutturati o serve chat libera? (vedi regola G1)
 
@@ -46,8 +46,9 @@ il modo tipico di costruire la GUI sbagliata. Via `AskUserQuestion`, un batch:
 | Chi la usa | Superficie | Collegamento | Costo/infra |
 |---|---|---|---|
 | Solo l'utente, dentro la sessione | **Widget in-chat** (`templates/widget/PATTERNS.md`) | `sendPrompt()` rimanda l'input alla sessione | zero |
+| Solo l'utente (o chi installa il plugin), **sempre visibile** accanto alla chat mentre si lavora | **Pannello (mod)** (`templates/mod/PATTERNS.md`) | si aggiorna dagli eventi della sessione; i bottoni rimandano input con `$.prompt.submit` | zero; si distribuisce come plugin |
 | Colleghi CON account Claude, zero infra | **Artifact con capabilities** (`templates/artifact/PATTERNS.md`) | stato condiviso fra viewer; commenti e salvataggi svegliano la sessione (watch) | zero; gira su claude.ai |
-| Colleghi/terzi SENZA account | **App standalone** (`templates/standalone/`) su **Agent SDK** — abbonamento a prezzo fisso, self-hosted | backend FastAPI che apre/riprende sessioni Claude headless | tua (PC/server/cloud) |
+| Colleghi/terzi SENZA account | **App standalone** (`templates/standalone/`) su **Agent SDK con chiave API** — self-hosted | backend FastAPI che apre/riprende sessioni Claude headless | tua (PC/server/cloud) + token a consumo |
 | Progetto già agentificato | **App standalone** con engine `agentos` | REST dell'agente Agno + file ops (OUTBOX) | tua |
 
 La superficie standalone è **una sola app con due engine intercambiabili**
@@ -85,10 +86,12 @@ istruzioni nel prompt.
 - **G6 — Audit append-only.** Ogni azione (chi, cosa, quando, esito) in
   `logs/gui_audit.log`.
 
-Limite onesto da dichiarare (ereditato dal gate di agentify): con engine `sdk`
-la quota è quella dell'abbonamento, condivisa con l'uso interattivo; per
-servizi esposti a terzi verificare che i termini dell'abbonamento coprano
-quell'uso — in dubbio, engine `agentos` o API a token.
+**Chi paga, con engine `sdk`.** Una GUI usata da altre persone gira con una
+**chiave API** (`ANTHROPIC_API_KEY` nel backend, Commercial Terms): Anthropic
+non consente di offrire ad altri il login o i limiti di un abbonamento
+claude.ai, Agent SDK compreso, salvo approvazione. L'accesso
+dell'abbonamento vale solo per una GUI che usa l'utente stesso, sulla sua
+macchina. Il costo a token va dichiarato prima di scaffoldare.
 
 ## Scaffolding (superficie standalone)
 
@@ -100,7 +103,7 @@ gui/
 ├── gui.yaml                # manifesto (output dell'intervista)
 ├── server/
 │   ├── app.py              # FastAPI: auth, RBAC, task, outbox, form, chat WS, dashboard
-│   ├── engine_sdk.py       # adapter: sessioni Claude headless via Agent SDK (abbonamento)
+│   ├── engine_sdk.py       # adapter: sessioni Claude headless via Agent SDK (chiave API)
 │   ├── engine_agentos.py   # adapter: REST AgentOS + file ops di agentify
 │   ├── rbac.py             # ruoli → capabilities, default-deny
 │   └── prompts.py          # form → prompt strutturati (template dichiarati, input validato)
@@ -126,6 +129,10 @@ engine agentos: `httpx`. Aggiungile a `requirements.txt` del progetto.
 - **Artifact** (`templates/artifact/PATTERNS.md`): pagina pubblicata con stato
   condiviso e risveglio della sessione. Prima di costruire, carica la skill
   `artifact-capabilities` se disponibile: è l'autorità sul runtime.
+- **Pannello (mod)** (`templates/mod/PATTERNS.md`): vista sempre aperta
+  accanto alla chat, in terminale, app desktop, VS Code e mobile. Si
+  costruisce con la skill nativa `plugin-authoring`, che è l'autorità
+  sull'API.
 
 ## Validazione
 
@@ -173,4 +180,4 @@ esiste per questo — rispettalo anche quando "tanto ormai".
 5. RBAC default-deny testato (`test_rbac.py` verde) e token solo server-side?
 6. Le approvazioni mostrano il diff reale e finiscono nell'audit?
 7. Nessun `{{ placeholder }}` né `TODO durante scaffolding` nei file finali?
-8. Ho dichiarato il limite di quota dell'abbonamento (engine sdk) o il costo a token (engine agentos)?
+8. Ho dichiarato chi paga i modelli: chiave API per chi non è l'utente (engine sdk), costo a token dei modelli scelti (engine agentos)?

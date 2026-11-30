@@ -1,6 +1,6 @@
 ---
 name: learnify
-description: "Trasforma la cartella di contenuti che un docente fornisce (documenti, slide, video, domande) in un corso agentico: una pagina con i contenuti, un tutor che interviene dove serve giudizio, strumenti che scelgono le domande, correggono e tengono il registro. Inventario e lettura della cartella, proposta di unità e obiettivi, domande al docente solo su ciò che la cartella non dice, schizzo approvato, una unità provata con il tutor vero, poi le altre. Usala quando l'utente ha i materiali di un corso e vuole farne un corso da seguire in autonomia, con un tutor che si adatta a chi impara."
+description: "Trasforma la cartella di contenuti di un docente (documenti, slide, video, domande) in un corso agentico da seguire in autonomia: una pagina con i contenuti, un tutor agente che interviene dove serve giudizio, strumenti che scelgono le domande, correggono e tengono il registro. Usala quando l'utente ha i materiali di un corso e vuole farne un corso con un tutor."
 ---
 
 # /learnify — Dalla cartella del docente a un corso con un tutor
@@ -69,7 +69,7 @@ lancia la skill non risponde al suo posto.
   prepara la cartella. Se la materia è ancora da studiare, prima
   `deep-research`, e il docente conferma ciò che la ricerca ha trovato;
 - serve un documento, una dispensa o una presentazione → è scrittura normale;
-- serve un quiz senza tutor → è una pagina normale: `/run`, `/verify`, Claude Preview;
+- serve un quiz senza tutor → è una pagina normale: skill nativa `run` e browser integrato;
 - serve un agente che **fa** un lavoro, non che lo insegna → `agentify`.
 
 ## Che cosa la skill non copre

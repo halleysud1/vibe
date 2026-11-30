@@ -1,10 +1,11 @@
 """token-audit — controllo di un agente: tutte le sue sessioni di un periodo, in un riepilogo.
 
 Legge l'elenco degli agenti (`~/.claude/token-audit/agenti.toml`), analizza con le funzioni del parser
-ogni sessione del periodo (trascrizioni Claude Code / Agent SDK e, per Rob, i logbook), somma i risultati
+ogni sessione del periodo (trascrizioni Claude Code / Agent SDK, sessioni di un agente Agno, logbook di Rob),
+somma i risultati
 in un `riepilogo.json` compatto, lo confronta con il controllo precedente dello storico, misura l'effetto
 delle correzioni attive del registro (`correzioni.py`) e decide se c'e' da avvisare. Solo libreria standard.
-Specifica: docs/PROJECT_SPEC.md §12 e §13.
+Procedura d'uso: SKILL.md della skill, § Controllo di un agente.
 """
 from __future__ import annotations
 
@@ -70,6 +71,12 @@ def sorgenti(agente: dict, claude_dir: Path, da_ts: float, ora: float, attive_s:
             if not (s.get("chiamate") or s.get("costo_altri")):
                 continue                    # solo totali Claude: le sessioni Claude si leggono dalle trascrizioni
             (attive if ora - mt < attive_s else trovate).append(("rob", f))
+    if agente.get("agno"):
+        import sorgente_agno as sa
+        db = Path(agente["agno"])
+        db = db if db.is_absolute() else Path(agente["cartella"]) / db
+        for v in sa.voci(db, da_ts):
+            (attive if ora - v.stat().st_mtime < attive_s else trovate).append(("agno", v))
     trovate.sort(key=lambda x: x[1].stat().st_mtime)
     return trovate, attive
 
@@ -78,6 +85,9 @@ def analizza(tipo: str, f: Path, cfg: dict) -> dict:
     if tipo == "rob":
         import sorgente_rob as sr
         return sr.analyze_rob(f, cfg, with_extracts=False)
+    if tipo == "agno":
+        import sorgente_agno as sa
+        return sa.analyze_agno(f.db, f.stem, cfg, with_extracts=False)
     return analyze(f, cfg, Path.home(), with_extracts=False)
 
 
@@ -196,7 +206,8 @@ def riepilogo(nome: str, agente: dict, giorni: int, cfg: dict, claude_dir: Path,
         "schema_version": SCHEMA,
         "agente": {"nome": nome, "cartella": agente["cartella"], "codice": agente.get("codice") or [],
                    "note": agente.get("note") or "", "sorgenti": {"sessioni": agente.get("sessioni") or [],
-                                                                    "rob": bool(agente.get("rob"))}},
+                                                                    "rob": bool(agente.get("rob")),
+                                                                    "agno": agente.get("agno") or ""}},
         "periodo": {"da": iso(da_ts), "a": iso(ora),
                     "giorni": round((ora - da_ts) / 86400, 1) if dal_ts is not None else giorni,
                     **({"solo_cominciate_dal": iso(dal_ts), "cominciate_prima": prima_del_dal}

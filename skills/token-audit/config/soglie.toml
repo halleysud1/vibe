@@ -4,7 +4,8 @@
 # natura:  "ufficiale"     = documentazione o listino del provider
 #          "community"     = stima empirica da blog, forum, repository (euristica da calibrare)
 #          "da_verificare" = valore plausibile non confermato, oppure scelta di progetto da tarare
-# fonte:   "ricerca[n]"    = nota n della bibliografia in "Ottimizzazione Token Sistemi Agentici.md"
+# fonte:   "ricerca[n]"    = fonte n della ricerca di partenza (non distribuita col plugin): vale come
+#                            etichetta, il peso del valore lo dice "natura", non la fonte
 #          "anthropic-docs" = documentazione ufficiale Anthropic (prompt caching / pricing)
 
 [meta]

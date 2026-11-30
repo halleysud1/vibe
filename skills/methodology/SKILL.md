@@ -11,9 +11,9 @@ Il vibecoding è uno **stile di spec-driven development** in cui l'utente fornis
 visione e contesto di dominio, Claude prende le decisioni tecniche e produce gli
 artefatti. La chiave è sapere **dove servono specifiche ricche** e **dove serve libertà**.
 
-In v3.0 il vibecoding non è più un "team multi-agente autonomo": è un **toolkit di skill**
-che codifica il metodo. Gli agenti dedicati (architect, reviewer, ecc.) sono stati rimossi
-in favore dei **subagent nativi** di Claude Code e dei comandi `/review`, `/security-review`.
+Il vibecoding è un **toolkit di skill** che codifica il metodo, non un team di agenti:
+review, sicurezza e lavoro in parallelo li fanno i **subagent nativi** di Claude Code e
+le skill `/code-review`, `/simplify`, `/security-review`.
 
 ---
 
@@ -215,7 +215,8 @@ Per ogni task in `PLAN.md`:
 ### Fase 3: Review e sicurezza
 
 Usa i comandi nativi:
-- **`/review`** — code review della branch corrente
+- **`/code-review`** — cerca i bug nel diff della branch corrente (livello di sforzo a scelta)
+- **`/simplify`** — pulizia: riuso, semplificazione, efficienza
 - **`/security-review`** — security audit dei pending change
 
 Per progetti grandi: lancia entrambi in parallelo (più Agent call in un messaggio).

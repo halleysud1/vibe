@@ -1,14 +1,14 @@
 ---
 name: token-audit
-description: "Audit dei token di un agente: una sessione di Claude Code o di Rob, oppure il controllo di un agente su un periodo (sessioni più codice, a confronto col controllo precedente). Dice costo, cache hit rate, rotture di cache, contesto troppo pieno, tool e sub-agenti che sprecano, e le correzioni in ordine di risparmio, fino al file e alla riga. Usala quando l'utente chiede quanto costa una sessione o un agente, dove spreca token, se un agente è ottimizzato, un controllo periodico, oppure quando approva o rifiuta una correzione, ha riavviato un agente o chiede se una correzione ha funzionato."
+description: "Audit approfondito dei token di un agente: una sessione di Claude Code o dell'Agent SDK, un agente Agno (agentify), o il controllo periodico di un agente. Costo, cache, contesto, tool che sprecano e correzioni in ordine di risparmio fino al file e alla riga. Per un riepilogo veloce della sessione in corso basta la skill nativa explain-usage."
 ---
 
-# /token-audit — audit dei token di una sessione
+# /token-audit — audit dei token di una sessione o di un agente
 
 Due passi, sempre in quest'ordine:
 
 1. **Parser** (`scripts/audit_parser.py`, solo libreria standard, Python ≥ 3.11): legge la trascrizione
-   JSONL di Claude Code (o il logbook di Rob, con `scripts/sorgente_rob.py`) in streaming, deduplica le richieste API, calcola token e costi con i listini di
+   JSONL di Claude Code (o una sorgente esterna: vedi «Sorgenti esterne») in streaming, deduplica le richieste API, calcola token e costi con i listini di
    `config/soglie.toml`, trova le anomalie candidate e scrive un `metrics.json` compatto (≤ ~10K token
    anche per sessioni da centinaia di MB).
 2. **Revisore** (sub-agente con `prompts/auditor_system.md`): conferma o scarta le anomalie, assegna la
@@ -25,7 +25,9 @@ quello che serve sta in `metrics.json`. E non ricalcolare i numeri del parser.
 
 ## Quando non usarla
 
-- Costi di un'applicazione propria sull'API Anthropic (non e' una trascrizione Claude Code ne' un logbook di Rob): fuori ambito per ora.
+- "Quanto ho consumato finora in questa sessione?", un grafico veloce dei consumi → skill nativa
+  `explain-usage`: costa meno e non serve un parser
+- Costi di un'applicazione propria sull'API Anthropic che non salva le sessioni in un formato letto qui: fuori ambito per ora.
   Un'app sull'Agent SDK invece scrive le stesse trascrizioni di Claude Code e si analizza come una sessione normale
 - Sessioni Cursor o LangGraph: non supportate
 - Domande sul consumo dell'intero account: la skill analizza una sessione, o un agente dell'elenco
@@ -51,10 +53,30 @@ python "${CLAUDE_PLUGIN_ROOT}/skills/token-audit/scripts/audit_parser.py" <opzio
   Claude Code salva separatamente. La sessione marcata `[in corso?]` e' probabilmente questa: non
   analizzarla, e' incompleta. Con `--latest` il parser la salta da solo.
 
-#### Rob (modelli non Claude)
+#### Sorgenti esterne (agenti che non scrivono trascrizioni di Claude Code)
 
-Se l'utente chiede l'audit di Rob, o di chat di Rob con DeepSeek, ChatGPT, Mistral e simili, la sorgente
-e' il logbook di Rob: aggiungi `--rob "<cartella di Rob>"` a tutti i comandi.
+Ogni sorgente ha un lettore in `scripts/sorgente_<nome>.py` che porta i suoi dati nella stessa forma del
+`metrics.json`: il revisore legge sempre lo stesso file. Valgono le regole su cache e contesto; per tool e
+sub-agenti contano i campi che il lettore riesce a ricavare. Per una sorgente nuova si scrive un lettore
+nuovo sul modello di questi due.
+
+**Agente Agno / AgentOS** (per esempio un agente scaffoldato con `agentify`): la sorgente e' il database
+SQLite delle sessioni, di default `data/agent_memory.db` nella cartella dell'agente. Aggiungi
+`--agno "<database>"` a tutti i comandi.
+
+```bash
+python ".../audit_parser.py" --agno "<cartella dell'agente>/data/agent_memory.db" --list --limit 8
+python ".../audit_parser.py" --agno "<database>" --session <session_id> --out "<...>.json"
+```
+
+- Ogni membro del team e' un thread `membro:<agente>`; la storia rimandata al modello (`from_history`)
+  non conta come chiamata nuova.
+- I modelli non Claude (DeepSeek, GPT, Gemini, GLM, ...) hanno cache automatica; il costo si calcola solo
+  per i modelli che hanno un listino in `config/soglie.toml`: gli altri sono elencati nelle limitazioni.
+- Solo SQLite. Per un agente su Postgres serve una copia della tabella `agno_sessions` in SQLite.
+
+**Rob** (robotic operated browser, con modelli non Claude): la sorgente e' il logbook di Rob.
+Aggiungi `--rob "<cartella di Rob>"` a tutti i comandi.
 
 ```bash
 python ".../audit_parser.py" --rob "<cartella di Rob>" --list --limit 8
@@ -110,7 +132,7 @@ Se il report contiene un numero che non compare in `metrics.json`, segnalalo inv
 
 Quando l'utente chiede se un agente è ottimizzato, un controllo di un agente o dei suoi agenti, o quando lo
 lancia l'attività settimanale. Unisce tutte le sessioni di un periodo, il codice dell'agente e il confronto
-col controllo precedente. Specifica: `docs/PROJECT_SPEC.md` §12 del progetto di sviluppo.
+col controllo precedente.
 
 **Elenco degli agenti**: `~/.claude/token-audit/agenti.toml`. Se manca o l'agente non c'è, chiedi
 all'utente cartella dell'agente, cartelle delle sessioni dell'agente *al lavoro* (non quelle in cui lo si
@@ -124,6 +146,7 @@ giorni = 7
 [agenti.<Nome>]
 cartella = "<cartella dell'agente>"
 sessioni = ["<cartella in ~/.claude/projects, anche con *>"]
+agno = ""                        # database delle sessioni di un agente Agno (relativo alla cartella), es. "data/agent_memory.db"
 rob = false                      # true: anche il logbook di Rob (modelli non Claude)
 codice = ["<file del motore>", "..."]
 note = "<cosa sapere per leggere i dati>"

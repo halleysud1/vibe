@@ -1,7 +1,9 @@
 """Engine 'sdk': sessioni Claude headless sotto la GUI, via Claude Agent SDK.
 
-Auth: la stessa dell'abbonamento (token OAuth di Claude Code, gia' presente
-sulla macchina dopo il login) -> prezzo fisso, nessun costo a token. Il token
+Auth: se la GUI la usano altre persone, il backend gira con ANTHROPIC_API_KEY
+(Commercial Terms, costo a token): Anthropic non consente di offrire ad altri
+il login o i limiti di un abbonamento claude.ai, salvo approvazione. Il login
+dell'abbonamento va bene solo se la GUI la usa l'utente stesso. La chiave
 resta server-side (regola G3): questo modulo gira nel backend, mai nel browser.
 
 Permessi: la sessione monta SEMPRE allowed_tools/permission_mode dal manifesto
