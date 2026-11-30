@@ -544,7 +544,7 @@ I template sono in `${CLAUDE_PLUGIN_ROOT}/skills/agentify/templates/`. Hanno pla
 | `agno/workflow_*.py.template` | ALTA — molto specifico al dominio |
 | `agno/Dockerfile.agent.template` | BASSA — può essere copia identica |
 | `agno/runbook.md.template` | MEDIA — cambiano comandi specifici |
-| `agno/telegram_polling.py.template` | BASSA — quasi-copia, parametrizza solo team_id e env vars |
+| `agno/telegram_polling.py.template` | BASSA — quasi-copia (passi dell'agente in diretta), parametrizza solo team_id e env vars |
 | `agno/telegram_setup.md` | BASSA — copia diretta come guida nel progetto target |
 | `agno/startagent.bat.template` / `stopagent.bat.template` | BASSA — parametrizza solo il nome agente |
 | `agno/role_scout.py.template` | BASSA — quasi-copia; modello dal manifesto |
@@ -571,6 +571,14 @@ chat consumer-facing. Pattern raccomandato: **Telegram**.
 
 Pattern Agno: `agno.os.interfaces.{telegram, slack, whatsapp, a2a, agui}`. Lo scaffolding copre
 Telegram; le altre interface seguono lo stesso schema (sostituibili dall'utente).
+
+**Chi scrive vede l'agente lavorare.** Una richiesta può durare minuti: senza segnali
+la persona pensa che il bot sia bloccato. Il polling bot chiede ad AgentOS la risposta in
+streaming e aggiorna **un solo messaggio di stato** con i passi mentre accadono
+(`⏳ read_file src/app.py` → `✓`, `affidato a coder`, `✗` se un tool fallisce), al
+massimo una volta al secondo per i limiti di Telegram; alla fine manda la risposta.
+L'interface nativa usa `streaming=True`: la risposta compare mentre l'agente la scrive.
+I nomi degli eventi di AgentOS sono fissati nei test di contratto del plugin.
 
 Per una **GUI web** sopra l'agente (console di controllo, dashboard, form,
 approvazioni OUTBOX) → skill `guify` con engine `agentos`: non duplicare qui.
@@ -695,8 +703,10 @@ Esegui il workflow su environment di staging (mai produzione al primo run). Veri
 python -m agent.interfaces.telegram_polling
 ```
 
-Da Telegram: cerca il bot per username, manda `/start`. Verifica risposta. Se hai
-settato `TELEGRAM_ALLOWED_USERS`, prova da un account non in whitelist → deve rifiutare.
+Da Telegram: cerca il bot per username, manda `/start`. Poi una richiesta che usa
+almeno un tool: il messaggio di stato deve mostrare i passi mentre l'agente lavora e
+chiudersi con "Fatto (N passi)", seguito dalla risposta. Se hai settato
+`TELEGRAM_ALLOWED_USERS`, prova da un account non in whitelist → deve rifiutare.
 
 ---
 

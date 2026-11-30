@@ -1,5 +1,27 @@
 # Changelog
 
+## [5.5.0] - 2026-11-29
+
+### Changed — agentify: su Telegram si vede l'agente lavorare
+
+Una richiesta all'agente può durare minuti. Prima il bot mostrava solo
+«sta scrivendo…» e poi la risposta intera: chi scriveva non sapeva se
+l'agente stava lavorando o si era bloccato.
+
+- **Il polling bot mostra i passi in diretta.** Chiede ad AgentOS la risposta
+  in streaming e aggiorna un solo messaggio di stato mentre l'agente lavora:
+  i tool chiamati (`⏳` → `✓`, `✗` se falliscono), a quale membro del team ha
+  affidato il lavoro, i tool dei membri con il loro nome. Al massimo un
+  aggiornamento al secondo, per i limiti di Telegram, e in testo semplice,
+  così argomenti con `_` o `*` non fanno rifiutare l'aggiornamento. Alla fine
+  «Fatto (N passi)» e la risposta; un errore dell'agente o una connessione
+  caduta si vedono nel messaggio di stato.
+- **L'interfaccia Telegram nativa** usa `streaming=True`: la risposta compare
+  mentre l'agente la scrive.
+- **Test di contratto**: il bot riceve lo stream vero di AgentOS 2.6.4, con un
+  modello finto che chiama un tool, e deve mostrare il passo e la risposta. Se
+  Agno cambia i nomi degli eventi, la CI lo dice prima del rilascio.
+
 ## [5.4.0] - 2026-11-29
 
 ### Changed — learnify prende da DataCamp ciò che aiuta a imparare
