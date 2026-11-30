@@ -1,6 +1,6 @@
 {
   "name": "vibecoding",
-  "version": "5.3.0",
+  "version": "5.4.0",
   "description": "Tiene insieme un progetto nel tempo, che e' la parte che un modello forte non fa da solo: intervista il dominio prima di costruirci sopra, instrada ogni regola nella sede dove verra' riletta (CLAUDE.md / PROJECT_SPEC / SKILL), migra invece di affiancare e lascia la documentazione allineata al codice a fine change. In piu': agentify per agenti standalone con tool-guard e autonomy gates, guify per distribuire una lavorazione come interfaccia grafica (widget, pannello accanto alla chat, artifact o app standalone con RBAC), deep-research per ricerche arbitrate sulla fonte primaria, md-to-pdf per la consegna, token-audit per scoprire dove una sessione di Claude Code o un agente agentify spreca token e cache, learnify per trasformare la cartella di contenuti di un docente in un corso con un tutor agente.",
   "author": {
     "name": "Gianluigi — Halley Sud SRL",

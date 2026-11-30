@@ -35,6 +35,12 @@ risposte a scelta. Il corso d'origine non l'ha provato, e va detto al docente.
   domanda sul bonifico», «le domande di prima», non «il giro 2» o «U3».
 - **L'errore non pesa.** Niente «è semplice», «come già detto», «attenzione».
   Prima si dice che cosa è giusto nella risposta, poi che cosa manca.
+- **Il riscontro di un esercizio parte dalla scelta del discente.** Per una
+  risposta sbagliata dice che cosa porta fuori strada e dove guardare, non la
+  soluzione: «Un pagamento c'è. Ora guarda l'importo». Per una risposta
+  giusta dice il concetto in una frase, non «Bravo».
+- **L'indizio porta a metà strada**: indica il punto da guardare, non la
+  risposta. La soluzione è spiegata: dice la risposta e perché.
 
 ## Quando il discente non capisce
 
@@ -77,10 +83,20 @@ messaggi.
 Cinque gradi: 0 nessun aiuto; 1 una domanda che riorienta; 2 un indizio sul
 punto da guardare; 3 un caso simile già risolto; 4 la soluzione spiegata.
 
+Due gradi stanno già nella pagina, scritti prima, in ogni esercizio:
+l'indizio (grado 2) e la soluzione spiegata (grado 4). Arrivano subito, senza
+il tutor. Il tutor dà la domanda che riorienta (grado 1) e il caso simile
+(grado 3), e interviene quando il discente non capisce nemmeno con la
+soluzione davanti.
+
 Ogni momento del corso ha un massimo: quando si impara fino a 4; durante una
-verifica o un test, niente risposte prima della consegna. Dopo una soluzione
-spiegata il tutor propone sempre un caso nuovo, così il discente può mostrare
-di aver capito.
+verifica o un test, niente aiuti prima della consegna, né dalla pagina né dal
+tutor. Dopo una soluzione spiegata viene sempre un caso nuovo, così il
+discente può mostrare di aver capito: il prossimo esercizio della pagina, o
+una domanda del tutor.
+
+Chiedere un aiuto non costa niente al discente. La pagina lo segna, e il
+tutor ne tiene conto per il ritmo e per il ripasso.
 
 ## La rilettura
 

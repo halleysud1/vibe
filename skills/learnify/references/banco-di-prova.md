@@ -54,14 +54,19 @@ Il banco prova il dialogo con il tutor. Per i contenuti servono altre due
 prove, che non hanno bisogno del tutor:
 
 - **il giro automatico**: uno script nel browser apre ogni unità e fa ogni
-  cosa che la pagina sa fare da sola: ogni domanda subito, ogni esercizio fino
-  al messaggio finale. Se un esercizio è una storia a bivi, in cui ogni scelta
+  cosa che la pagina sa fare da sola: ogni esercizio fino al messaggio
+  finale, ogni risposta sbagliata almeno una volta (deve comparire il suo
+  riscontro), l'indizio e la soluzione. Se un esercizio è una storia a bivi, in cui ogni scelta
   porta a un seguito diverso, lo script la percorre su almeno due strade. Alla
   fine conta ciò che ha fatto e legge la console: nessun errore;
 - **il controllo dei dati**: un programma legge i contenuti e verifica la loro
-  forma. Ogni strada di una storia a bivi arriva a una fine; nessun elemento è
-  irraggiungibile; nessun rimando va verso qualcosa che non esiste; ogni
-  domanda citata è nella banca.
+  forma:
+  - ogni strada di una storia a bivi arriva a una fine;
+  - nessun elemento è irraggiungibile, nessun rimando va verso qualcosa che
+    non esiste;
+  - ogni domanda citata è nella banca;
+  - ogni risposta sbagliata ha il suo riscontro;
+  - ogni esercizio ha indizio e soluzione, e rispetta i suoi limiti.
 
 Il giro automatico trova i difetti che dipendono dal singolo contenuto. A
 occhio si guarda un caso solo, e i difetti degli altri restano da scoprire.
