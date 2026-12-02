@@ -7,6 +7,7 @@ refresh dati idempotenti, report, memo, proposte. Tool layer ridotto.
 from agno.agent import Agent
 from agent._models import resolve_model
 from agent.tools import HIGH_LEVEL_OPS_TOOLS
+from agent.runtime.utente import con_utente
 
 # Placeholder da renderizzare (NON lasciarli: finiscono nel system prompt).
 # {{ ops_profiles }}: profili (es. nightly, weekly-research), task ammessi per
@@ -48,6 +49,7 @@ Se non sai classificare un'azione, trattala come L4.
 
 def build_high_level_ops(cfg: dict, base_instructions: str, common_tools: list) -> Agent:
     return Agent(
+        tool_hooks=[con_utente],  # il guard sa per quale utente lavora la run
         name="HighLevelOps",
         role=cfg["description"],
         model=resolve_model(cfg["default"]),

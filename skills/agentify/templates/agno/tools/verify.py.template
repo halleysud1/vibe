@@ -22,7 +22,7 @@ import json
 import re
 import subprocess
 
-from agent.tools.guard import GUARD, OPS_DIR, PROJECT_ROOT
+from agent.tools.guard import GUARD, OPS_DIR, PROJECT_ROOT, ambiente_figlio
 
 # CUSTOMIZE dal manifesto. Ogni check: name, command, required
 # (+ opzionale "metric": "non_decreasing" con "metric_pattern", una regex con UN
@@ -66,7 +66,7 @@ def verify(only: str = "") -> str:
         try:
             r = subprocess.run(
                 c["command"], shell=True, capture_output=True, text=True,
-                timeout=_TIMEOUT, cwd=str(PROJECT_ROOT),
+                timeout=_TIMEOUT, cwd=str(PROJECT_ROOT), env=ambiente_figlio(),
                 encoding="utf-8", errors="replace",
             )
             passed = r.returncode == 0

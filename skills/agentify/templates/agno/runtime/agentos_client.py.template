@@ -1,0 +1,119 @@
+"""Client di AgentOS per il worker: una run in streaming e i passi dell'agente mentre lavora.
+
+POST /teams/{team_id}/runs e' un form (non JSON). Con stream=true la risposta e' SSE: blocchi
+`event: <Nome>` + `data: {json}`. Eventi del team col prefisso `Team` (TeamToolCallStarted,
+TeamRunContent, TeamRunCompleted, TeamRunError); quelli dei membri senza prefisso e con
+`agent_name`. Un tool fallito arriva come ToolCallCompleted con `tool.tool_call_error`.
+Formato verificato su Agno 2.6.4 dai test di contratto del plugin.
+
+File generico: copialo as-is in agent/runtime/agentos_client.py.
+"""
+from __future__ import annotations
+
+import json
+import os
+
+import httpx
+
+AGENTOS_URL = os.getenv("AGENTOS_URL", f"http://{os.getenv('AGENTOS_HOST', 'localhost')}:{os.getenv('AGENTOS_PORT', '7777')}")
+PASSI_VISIBILI = 8
+
+
+def eventi_sse(righe):
+    """Da righe SSE a coppie (nome_evento, dati). Una riga vuota chiude il blocco."""
+    nome = None
+    for riga in righe:
+        riga = (riga or "").strip()
+        if not riga:
+            nome = None
+        elif riga.startswith("event:"):
+            nome = riga[6:].strip()
+        elif riga.startswith("data:"):
+            try:
+                dati = json.loads(riga[5:])
+            except ValueError:
+                continue
+            yield (nome or dati.get("event") or "message"), dati
+
+
+async def stream_run(team_id: str, message: str, session_id: str, user_id: str,
+                     base_url: str | None = None, timeout: float = 900, transport=None):
+    """Una run in streaming. Produce (nome_evento, dati); un errore di trasporto o HTTP arriva
+    come ("TeamRunError", {"content": ...}), come un errore dell'agente."""
+    form = {"message": message, "stream": "true", "monitor": "false",
+            "session_id": session_id, "user_id": user_id}
+    try:
+        async with httpx.AsyncClient(base_url=base_url or AGENTOS_URL, timeout=timeout,
+                                     transport=transport) as client:
+            async with client.stream("POST", f"/teams/{team_id}/runs", data=form) as resp:
+                if resp.status_code != 200:
+                    corpo = (await resp.aread()).decode("utf-8", "replace")
+                    yield "TeamRunError", {"content": f"AgentOS HTTP {resp.status_code}: {corpo[:300]}"}
+                    return
+                buf = []
+                async for riga in resp.aiter_lines():
+                    buf.append(riga)
+                    if not riga.strip():          # fine di un blocco: lo consegno subito
+                        for ev in eventi_sse(buf):
+                            yield ev
+                        buf = []
+                for ev in eventi_sse(buf):
+                    yield ev
+    except httpx.HTTPError as e:
+        yield "TeamRunError", {"content": f"AgentOS irraggiungibile: {e}"}
+
+
+class Avanzamento:
+    """Lo stato di una run mentre l'agente lavora: i passi da mostrare, il testo della risposta,
+    l'eventuale errore. Non sa nulla dei canali: riceve eventi, restituisce testo."""
+
+    def __init__(self):
+        self.passi: list[str] = []
+        self.aperti: dict[str, int] = {}     # tool_call_id -> indice del passo in corso
+        self.testo: list[str] = []           # TeamRunContent: la risposta del team, a pezzi
+        self.finale = ""                     # TeamRunCompleted: la risposta intera
+        self.errore = ""
+
+    @staticmethod
+    def _etichetta(nome_evento: str, dati: dict) -> str:
+        tool = dati.get("tool") or {}
+        nome = tool.get("tool_name") or "tool"
+        args = tool.get("tool_args") or {}
+        if nome == "delegate_task_to_member":
+            return f"affidato a {args.get('member_id', '?')}"
+        if nome == "delegate_task_to_members":
+            return "affidato a tutti i membri"
+        chi = "" if nome_evento.startswith("Team") else \
+            f"[{dati.get('agent_name') or dati.get('agent_id') or 'membro'}] "
+        primo = str(next(iter(args.values()))).replace("\n", " ")[:60] if args else ""
+        return f"{chi}{nome} {primo}".strip()
+
+    def evento(self, nome: str, dati: dict) -> bool:
+        """Applica un evento. True se i passi sono cambiati (vale la pena aggiornare lo stato)."""
+        tool = dati.get("tool") or {}
+        tid = str(tool.get("tool_call_id") or "")
+        if nome.endswith("ToolCallStarted"):
+            self.aperti[tid] = len(self.passi)
+            self.passi.append("⏳ " + self._etichetta(nome, dati))
+            return True
+        if nome.endswith("ToolCallCompleted") or nome.endswith("ToolCallError"):
+            i = self.aperti.pop(tid, None)
+            segno = "✗ " if tool.get("tool_call_error") or nome.endswith("Error") else "✓ "
+            if i is not None:
+                self.passi[i] = segno + self.passi[i][2:]
+            return True
+        if nome == "TeamRunContent" and isinstance(dati.get("content"), str):
+            self.testo.append(dati["content"])
+        elif nome == "TeamRunCompleted" and isinstance(dati.get("content"), str):
+            self.finale = dati["content"]
+        elif nome in ("TeamRunError", "TeamRunCancelled"):
+            self.errore = str(dati.get("content") or nome)
+        return False
+
+    def stato(self) -> str:
+        nascosti = len(self.passi) - PASSI_VISIBILI
+        righe = ([f"... altri {nascosti} passi"] if nascosti > 0 else []) + self.passi[-PASSI_VISIBILI:]
+        return "Sto lavorando...\n" + ("\n".join(righe) if righe else "avvio")
+
+    def risposta(self) -> str:
+        return (self.finale or "".join(self.testo)).strip()

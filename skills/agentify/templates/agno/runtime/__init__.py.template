@@ -1,0 +1,8 @@
+"""Runtime dell'agente sempre attivo: coda di eventi, timer, approvazioni, memoria, worker unico.
+
+- store.py           coda (inbox), timer, approvazioni, sessioni, turno del worker — SQLite
+- worker.py          il worker unico che svuota la coda e fa girare l'agente
+- agentos_client.py  la run in streaming verso AgentOS e i passi mostrati all'utente
+- memoria.py         la memoria per utente come cartella di file, caricata a ogni run
+- utente.py          l'utente della run, visibile al tool-guard e ai tool
+"""

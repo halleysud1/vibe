@@ -12,7 +12,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from agent.tools.guard import GUARD, PROJECT_ROOT
+from agent.tools.guard import GUARD, PROJECT_ROOT, ambiente_figlio
 
 MAX_LINES = 2000
 MAX_LINE_LEN = 2000
@@ -86,7 +86,7 @@ def grep_search(pattern: str, path: str = ".", include: str = "") -> str:
         if include:
             cmd[1:1] = ["--glob", include]
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=60,
-                           encoding="utf-8", errors="replace")
+                           env=ambiente_figlio(), encoding="utf-8", errors="replace")
         if r.returncode in (0, 1):
             return r.stdout[:30000] or "(nessun match)"
     except (FileNotFoundError, subprocess.TimeoutExpired):

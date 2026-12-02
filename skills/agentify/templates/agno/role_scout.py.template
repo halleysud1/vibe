@@ -8,6 +8,7 @@ task di opencode (task.txt @ eb6ff0c1, MIT) — vedi docs/OPENCODE_HARVEST.md.
 from agno.agent import Agent
 from agent._models import resolve_model
 from agent.tools import SCOUT_TOOLS
+from agent.runtime.utente import con_utente
 
 SCOUT_INSTRUCTIONS = """
 ## Ruolo: Scout (ricognizione codebase)
@@ -31,6 +32,7 @@ restituisci UNA SOLA risposta finale, compatta e completa.
 
 def build_scout(cfg: dict, base_instructions: str, common_tools: list) -> Agent:
     return Agent(
+        tool_hooks=[con_utente],  # il guard sa per quale utente lavora la run
         name="Scout",
         role=cfg["description"],
         model=resolve_model(cfg["default"]),

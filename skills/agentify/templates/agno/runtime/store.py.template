@@ -1,0 +1,364 @@
+"""Lo stato durevole dell'agente sempre attivo: coda di eventi, timer, approvazioni.
+
+L'agente non e' "sempre acceso": dorme e si sveglia quando arriva un evento. Tutto cio' che lo
+sveglia passa da qui, in un database SQLite (default data/agent_runtime.db):
+
+- **eventi** — la coda (inbox). Chi riceve qualcosa (bot Telegram, webhook, timer, risposta a
+  un'approvazione) scrive una riga e risponde subito; il worker unico la elabora. La coda e' la
+  fonte di verita': se il worker cade, al riavvio riprende gli eventi rimasti a meta'. Un evento
+  con la stessa (fonte, id_fonte) di uno gia' scritto e' un duplicato e viene scartato.
+- **timer** — promemoria che l'agente si fissa (una volta) e attivita' ricorrenti (ogni N
+  secondi). Quando scadono diventano eventi: la coda contiene solo cose pronte da fare.
+- **approvazioni** — le azioni `propose` del tool-guard in una run per un utente. L'utente
+  risponde in chat; la risposta torna come evento e la stessa identica azione passa UNA volta.
+- **turno** — il lease del worker: uno solo alla volta per database, con scadenza, cosi' un
+  worker morto non blocca il successivo.
+
+Solo libreria standard. File generico: copialo as-is in agent/runtime/store.py.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import sqlite3
+import time
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from pathlib import Path
+
+DB_DEFAULT = "data/agent_runtime.db"
+TENTATIVI_MAX = 3          # poi l'evento resta 'fallito' e l'utente viene avvisato
+ATTESA_RIPROVA_S = 30      # attesa prima di riprovare: 30s, 60s, 90s...
+EVENTI_PER_RUN = 20        # eventi di un utente riuniti al massimo in una run
+TIMER_PER_UTENTE = 50      # tetto ai promemoria attivi: un agente in loop non riempie il db
+
+SCHEMA = """
+create table if not exists eventi (
+    id integer primary key autoincrement,
+    utente text not null,
+    tipo text not null,             -- messaggio | promemoria | approvazione | webhook | revisione_memoria
+    testo text not null default '',
+    fonte text not null,
+    id_fonte text,
+    rispondi_a text,                -- json: {"canale": "telegram", ...} o null
+    dati text,                      -- json libero della fonte
+    stato text not null default 'in_attesa',   -- in_attesa | in_corso | fatto | fallito
+    tentativi integer not null default 0,
+    errore text,
+    creato real not null,
+    dopo real not null,             -- non prima di questo istante (attesa fra i tentativi)
+    chiuso real,
+    unique (fonte, id_fonte)
+);
+create index if not exists eventi_coda on eventi (stato, dopo, id);
+create table if not exists timer (
+    id integer primary key autoincrement,
+    utente text not null,
+    nome text,                      -- per i ricorrenti di sistema (uno per utente con quel nome)
+    nota text not null,
+    scade real not null,
+    ogni_s real,                    -- null = una volta sola
+    rispondi_a text,
+    attivo integer not null default 1,
+    creato real not null,
+    unique (utente, nome)
+);
+create index if not exists timer_scadenza on timer (attivo, scade);
+create table if not exists approvazioni (
+    id integer primary key autoincrement,
+    utente text not null,
+    tool text not null,
+    dettaglio text not null,        -- json dell'azione, per mostrarla all'utente
+    impronta text not null,         -- hash di tool + dettaglio (senza 'reason')
+    stato text not null default 'in_attesa',   -- in_attesa | approvata | rifiutata | usata
+    notificata integer not null default 0,
+    deciso_da text,
+    creato real not null,
+    deciso real
+);
+create index if not exists approvazioni_utente on approvazioni (utente, impronta, stato);
+create table if not exists sessioni (
+    utente text primary key,
+    sessione text,
+    rispondi_a text                 -- l'ultimo canale da cui l'utente ha scritto
+);
+create table if not exists turno (
+    nome text primary key,
+    titolare text not null,
+    scade real not null
+);
+"""
+
+
+def _json(x):
+    return None if x is None else json.dumps(x, ensure_ascii=False, default=str)
+
+
+def _carica(x):
+    return None if x is None else json.loads(x)
+
+
+def impronta(tool: str, dettaglio: dict) -> str:
+    """La stessa azione ha la stessa impronta; la motivazione non conta."""
+    d = {k: v for k, v in (dettaglio or {}).items() if k not in ("reason", "summary")}
+    return hashlib.sha256((tool + "\x00" + json.dumps(d, sort_keys=True, default=str)).encode()).hexdigest()
+
+
+@dataclass
+class Evento:
+    id: int
+    utente: str
+    tipo: str
+    testo: str
+    fonte: str
+    rispondi_a: dict | None
+    dati: dict | None
+    tentativi: int
+    creato: float
+    extra: dict = field(default_factory=dict)
+
+
+class Store:
+    def __init__(self, path: str | os.PathLike | None = None):
+        self.path = Path(path or os.getenv("AGENT_RUNTIME_DB", DB_DEFAULT))
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self._con() as c:
+            c.executescript(SCHEMA)
+
+    @contextmanager
+    def _con(self):
+        """Una connessione per operazione, sempre chiusa; rollback se qualcosa va storto."""
+        c = sqlite3.connect(self.path, timeout=30, isolation_level=None)
+        c.row_factory = sqlite3.Row
+        c.execute("pragma journal_mode=wal")
+        try:
+            yield c
+        except BaseException:
+            if c.in_transaction:
+                c.execute("rollback")
+            raise
+        finally:
+            c.close()
+
+    # ------------------------------------------------------------------ eventi
+    def aggiungi_evento(self, utente: str, tipo: str, testo: str, fonte: str, id_fonte: str | None = None,
+                        rispondi_a: dict | None = None, dati: dict | None = None) -> int | None:
+        """Scrive un evento in coda. None se e' un duplicato (stessa fonte e id_fonte)."""
+        ora = time.time()
+        with self._con() as c:
+            cur = c.execute(
+                "insert or ignore into eventi (utente, tipo, testo, fonte, id_fonte, rispondi_a, dati, creato, dopo) "
+                "values (?,?,?,?,?,?,?,?,?)",
+                (utente, tipo, testo, fonte, id_fonte, _json(rispondi_a), _json(dati), ora, ora))
+            return cur.lastrowid if cur.rowcount else None
+
+    def recupera(self) -> int:
+        """Al riavvio del worker: gli eventi rimasti 'in_corso' tornano in coda."""
+        with self._con() as c:
+            return c.execute("update eventi set stato='in_attesa' where stato='in_corso'").rowcount
+
+    def prossimo_gruppo(self, ora: float | None = None) -> list[Evento]:
+        """Gli eventi in attesa dell'utente con l'evento pronto piu' vecchio, segnati 'in_corso'.
+        Piu' messaggi arrivati di seguito diventano una sola run."""
+        ora = ora or time.time()
+        with self._con() as c:
+            c.execute("begin immediate")
+            r = c.execute("select utente from eventi where stato='in_attesa' and dopo<=? order by id limit 1",
+                          (ora,)).fetchone()
+            if r is None:
+                c.execute("commit")
+                return []
+            righe = c.execute(
+                "select * from eventi where stato='in_attesa' and dopo<=? and utente=? order by id limit ?",
+                (ora, r["utente"], EVENTI_PER_RUN)).fetchall()
+            c.executemany("update eventi set stato='in_corso', tentativi=tentativi+1 where id=?",
+                          [(x["id"],) for x in righe])
+            c.execute("commit")
+        return [Evento(id=x["id"], utente=x["utente"], tipo=x["tipo"], testo=x["testo"], fonte=x["fonte"],
+                       rispondi_a=_carica(x["rispondi_a"]), dati=_carica(x["dati"]),
+                       tentativi=x["tentativi"] + 1, creato=x["creato"]) for x in righe]
+
+    def fatto(self, ids: list[int]) -> None:
+        with self._con() as c:
+            c.executemany("update eventi set stato='fatto', chiuso=?, errore=null where id=?",
+                          [(time.time(), i) for i in ids])
+
+    def fallito(self, eventi: list[Evento], errore: str) -> bool:
+        """Riprova piu' tardi; dopo TENTATIVI_MAX l'evento resta 'fallito'. True se e' definitivo."""
+        ora, definitivo = time.time(), False
+        with self._con() as c:
+            for e in eventi:
+                if e.tentativi >= TENTATIVI_MAX:
+                    definitivo = True
+                    c.execute("update eventi set stato='fallito', errore=?, chiuso=? where id=?",
+                              (errore[:2000], ora, e.id))
+                else:
+                    c.execute("update eventi set stato='in_attesa', errore=?, dopo=? where id=?",
+                              (errore[:2000], ora + ATTESA_RIPROVA_S * e.tentativi, e.id))
+        return definitivo
+
+    def conta(self) -> dict:
+        with self._con() as c:
+            return dict(c.execute("select stato, count(*) from eventi group by stato").fetchall())
+
+    # ------------------------------------------------------------------- timer
+    def aggiungi_timer(self, utente: str, nota: str, scade: float, ogni_s: float | None = None,
+                       rispondi_a: dict | None = None, nome: str | None = None) -> int:
+        with self._con() as c:
+            attivi = c.execute("select count(*) from timer where utente=? and attivo=1", (utente,)).fetchone()[0]
+            if nome is None and attivi >= TIMER_PER_UTENTE:
+                raise ValueError(f"troppi promemoria attivi ({attivi}): annullane qualcuno prima")
+            if nome is not None:
+                r = c.execute("select id from timer where utente=? and nome=?", (utente, nome)).fetchone()
+                if r is not None:
+                    return r[0]
+            return c.execute(
+                "insert into timer (utente, nome, nota, scade, ogni_s, rispondi_a, creato) values (?,?,?,?,?,?,?)",
+                (utente, nome, nota, scade, ogni_s, _json(rispondi_a), time.time())).lastrowid
+
+    def timer_attivi(self, utente: str) -> list[dict]:
+        with self._con() as c:
+            return [dict(r) for r in c.execute(
+                "select id, nome, nota, scade, ogni_s from timer where utente=? and attivo=1 order by scade",
+                (utente,)).fetchall()]
+
+    def annulla_timer(self, utente: str, timer_id: int) -> bool:
+        with self._con() as c:
+            return c.execute("update timer set attivo=0 where id=? and utente=?", (timer_id, utente)).rowcount > 0
+
+    def scatta_timer(self, ora: float | None = None) -> int:
+        """I timer scaduti diventano eventi. Idempotente: l'id_fonte e' timer + scadenza, quindi
+        due giri sullo stesso timer non creano due eventi. I ricorrenti passano alla prossima volta."""
+        ora = ora or time.time()
+        n = 0
+        with self._con() as c:
+            c.execute("begin immediate")
+            for t in c.execute("select * from timer where attivo=1 and scade<=?", (ora,)).fetchall():
+                tipo = "revisione_memoria" if t["nome"] == "revisione-memoria" else "promemoria"
+                cur = c.execute(
+                    "insert or ignore into eventi (utente, tipo, testo, fonte, id_fonte, rispondi_a, dati, creato, dopo) "
+                    "values (?,?,?,?,?,?,?,?,?)",
+                    (t["utente"], tipo, t["nota"], "timer", f"{t['id']}@{t['scade']:.0f}", t["rispondi_a"],
+                     _json({"timer": t["id"], "fissato": t["creato"]}), ora, min(ora, t["scade"])))
+                n += cur.rowcount
+                if t["ogni_s"]:
+                    prossima = t["scade"]
+                    while prossima <= ora:
+                        prossima += t["ogni_s"]
+                    c.execute("update timer set scade=? where id=?", (prossima, t["id"]))
+                else:
+                    c.execute("update timer set attivo=0 where id=?", (t["id"],))
+            c.execute("commit")
+        return n
+
+    # ------------------------------------------------------------- approvazioni
+    def proponi(self, utente: str, tool: str, dettaglio: dict) -> int:
+        """Una proposta in attesa per la stessa azione non si duplica."""
+        imp = impronta(tool, dettaglio)
+        with self._con() as c:
+            r = c.execute("select id from approvazioni where utente=? and impronta=? and stato='in_attesa'",
+                          (utente, imp)).fetchone()
+            if r is not None:
+                return r[0]
+            return c.execute(
+                "insert into approvazioni (utente, tool, dettaglio, impronta, creato) values (?,?,?,?,?)",
+                (utente, tool, _json(dettaglio), imp, time.time())).lastrowid
+
+    def usa_approvazione(self, utente: str, tool: str, dettaglio: dict) -> dict | None:
+        """Se l'utente ha approvato questa azione e non e' ancora stata usata: la consuma e la
+        restituisce ('approvata'). Se l'ha rifiutata: la restituisce ('rifiutata'). Altrimenti None."""
+        imp = impronta(tool, dettaglio)
+        with self._con() as c:
+            c.execute("begin immediate")
+            r = c.execute("select * from approvazioni where utente=? and impronta=? and stato in "
+                          "('approvata','rifiutata') order by id desc limit 1", (utente, imp)).fetchone()
+            if r is not None and r["stato"] == "approvata":
+                c.execute("update approvazioni set stato='usata' where id=?", (r["id"],))
+            c.execute("commit")
+        return dict(r) if r is not None else None
+
+    def da_notificare(self, utente: str) -> list[dict]:
+        with self._con() as c:
+            righe = c.execute("select * from approvazioni where utente=? and stato='in_attesa' and notificata=0 "
+                              "order by id", (utente,)).fetchall()
+        return [{**dict(r), "dettaglio": _carica(r["dettaglio"])} for r in righe]
+
+    def approvazioni_in_attesa(self, utente: str) -> set[int]:
+        with self._con() as c:
+            return {r[0] for r in c.execute(
+                "select id from approvazioni where utente=? and stato='in_attesa'", (utente,)).fetchall()}
+
+    def notificata(self, approvazione_id: int) -> None:
+        with self._con() as c:
+            c.execute("update approvazioni set notificata=1 where id=?", (approvazione_id,))
+
+    def decidi(self, approvazione_id: int, approvata: bool, chi: str, rispondi_a: dict | None = None) -> dict | None:
+        """La risposta dell'utente: aggiorna l'approvazione e mette in coda l'evento che riprende
+        la sessione. None se l'approvazione non e' piu' in attesa (doppio clic, gia' decisa)."""
+        with self._con() as c:
+            c.execute("begin immediate")
+            r = c.execute("select * from approvazioni where id=? and stato='in_attesa'", (approvazione_id,)).fetchone()
+            if r is None:
+                c.execute("commit")
+                return None
+            stato = "approvata" if approvata else "rifiutata"
+            ora = time.time()
+            c.execute("update approvazioni set stato=?, deciso_da=?, deciso=? where id=?",
+                      (stato, chi, ora, approvazione_id))
+            c.execute(
+                "insert or ignore into eventi (utente, tipo, testo, fonte, id_fonte, rispondi_a, dati, creato, dopo) "
+                "values (?,?,?,?,?,?,?,?,?)",
+                (r["utente"], "approvazione", stato, "approvazione", str(approvazione_id), _json(rispondi_a),
+                 _json({"approvazione": approvazione_id, "tool": r["tool"], "dettaglio": _carica(r["dettaglio"]),
+                        "stato": stato}), ora, ora))
+            c.execute("commit")
+        return {**dict(r), "stato": stato}
+
+    # ----------------------------------------------------------------- sessioni
+    def sessione(self, utente: str) -> str:
+        """La sessione di AgentOS in cui lavora l'utente: la stessa finche' non ne apre una nuova."""
+        with self._con() as c:
+            r = c.execute("select sessione from sessioni where utente=?", (utente,)).fetchone()
+        return r[0] if r and r[0] else utente
+
+    def canale_utente(self, utente: str, rispondi_a: dict | None = None) -> dict | None:
+        """Con rispondi_a: lo ricorda come canale dell'utente. Senza: restituisce l'ultimo ricordato.
+        Serve agli eventi che non arrivano da un canale (promemoria, revisioni, webhook)."""
+        with self._con() as c:
+            if rispondi_a:
+                c.execute("insert into sessioni (utente, rispondi_a) values (?,?) "
+                          "on conflict(utente) do update set rispondi_a=excluded.rispondi_a",
+                          (utente, _json(rispondi_a)))
+                return rispondi_a
+            r = c.execute("select rispondi_a from sessioni where utente=?", (utente,)).fetchone()
+        return _carica(r[0]) if r and r[0] else None
+
+    def nuova_sessione(self, utente: str) -> str:
+        """Una conversazione da capo (/new): la storia resta salvata ma non viene piu' caricata.
+        La memoria a file dell'utente resta."""
+        nuova = f"{utente}#{int(time.time())}"
+        with self._con() as c:
+            c.execute("insert into sessioni (utente, sessione) values (?,?) "
+                      "on conflict(utente) do update set sessione=excluded.sessione", (utente, nuova))
+        return nuova
+
+    # ------------------------------------------------------------------- turno
+    def prendi_turno(self, titolare: str, durata_s: float = 120, nome: str = "worker") -> bool:
+        """Il lease del worker: True se e' nostro (libero, scaduto o gia' nostro). Va rinnovato
+        prima della scadenza; un worker morto lo perde da solo."""
+        ora = time.time()
+        with self._con() as c:
+            c.execute("begin immediate")
+            r = c.execute("select titolare, scade from turno where nome=?", (nome,)).fetchone()
+            if r is None or r["scade"] < ora or r["titolare"] == titolare:
+                c.execute("insert or replace into turno (nome, titolare, scade) values (?,?,?)",
+                          (nome, titolare, ora + durata_s))
+                c.execute("commit")
+                return True
+            c.execute("commit")
+            return False
+
+    def lascia_turno(self, titolare: str, nome: str = "worker") -> None:
+        with self._con() as c:
+            c.execute("delete from turno where nome=? and titolare=?", (nome, titolare))

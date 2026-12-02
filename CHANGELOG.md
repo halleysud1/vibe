@@ -1,5 +1,53 @@
 # Changelog
 
+## [5.6.0] - 2026-12-02
+
+### Added — agentify: l'agente sempre attivo
+
+Un agente che parla con persone nel tempo dorme quasi sempre e si sveglia quando
+arriva qualcosa. Prima il bot Telegram chiamava l'agente a ogni messaggio: due
+messaggi ravvicinati facevano due run in parallelo sulla stessa sessione, un
+crash perdeva il messaggio, l'agente non poteva darsi un promemoria, le
+approvazioni finivano in un file da applicare a mano e la memoria era solo la
+storia delle ultime 20 run. Ora c'è `agent/runtime/`:
+
+- **Coda di eventi con un solo worker.** Bot, `POST /inbox` (per webhook, con
+  token) e timer scrivono nella coda e rispondono subito; uno e un solo worker
+  la svuota. Doppioni scartati, eventi rimasti a metà ripresi al riavvio, errori
+  di AgentOS riprovati più tardi (dopo 3 tentativi l'utente viene avvisato). I
+  messaggi arrivati di seguito diventano una run sola, con una risposta sola.
+- **Promemoria dell'agente**: `ricordami`, `promemoria_attivi`,
+  `annulla_promemoria`. Quando scade, l'agente si risveglia nella stessa chat.
+- **Memoria per utente a file**: istruzioni, note e avanzamento delle attività,
+  scritti dall'agente e caricati a ogni run nel prompt di sistema (non si
+  accumulano nella storia). Una revisione periodica la riordina.
+- **Approvazioni in chat che riprendono la conversazione**: un'azione `propose`
+  in una run per un utente arriva con i bottoni Approva / Rifiuta; la risposta
+  torna come evento nella stessa sessione e la stessa azione passa una volta.
+- **Una run può finire senza messaggi** (`[nessun messaggio]`), il default per
+  promemoria e revisioni senza novità.
+- `/new` apre davvero una conversazione nuova: prima diceva di farlo ma la
+  sessione restava la stessa.
+
+L'interfaccia Telegram nativa di Agno resta per la chat semplice e non passa
+dalla coda.
+
+### Fixed — agentify: i comandi lanciati dall'agente vedevano le chiavi API
+
+Il `.env` è caricato nel processo dell'agente, e shell, verify, git, ripgrep e
+language server ereditavano tutte le variabili: un comando ammesso come
+`pytest` poteva leggere le chiavi anche con il file `.env` bloccato. Ora quei
+processi ricevono solo un elenco di variabili non segrete (`ambiente_figlio()`).
+
+### Verifica
+
+13 test di contratto nuovi: lo scaffold vero renderizzato, AgentOS 2.6.4 in
+processo e un modello finto che chiama i tool. Coprono doppioni, ripresa dopo
+un crash, una risposta per più messaggi, promemoria con l'utente giusto e sul
+canale giusto, approvazione usata una volta sola, memoria caricata nel prompt
+di sistema e separata per utente, AgentOS irraggiungibile, chiavi invisibili ai
+comandi. Non ancora provato con un bot Telegram vero.
+
 ## [5.5.0] - 2026-11-29
 
 ### Changed — agentify: su Telegram si vede l'agente lavorare

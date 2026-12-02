@@ -1,21 +1,20 @@
-"""Bot Telegram in modalità polling per {{ identity.name }}, con i passi dell'agente in diretta.
+"""Bot Telegram per {{ identity.name }}: riceve i messaggi, li mette in coda, il worker risponde.
 
-Riceve messaggi da Telegram via getUpdates (polling) e li inoltra all'AgentOS in streaming
-(POST /teams/{team_id}/runs con stream=true). Mentre l'agente lavora, il bot aggiorna UN
-messaggio di stato con i passi che sta facendo (i tool chiamati, a chi ha affidato il lavoro,
-cosa è fallito), al massimo circa una volta al secondo per stare nei limiti di Telegram. Alla fine
-manda la risposta. Chi scrive vede che l'agente lavora e su cosa, invece di "sta scrivendo..."
-per minuti.
+Il bot NON chiama l'agente a ogni messaggio: scrive l'evento nella coda (agent/runtime/store.py)
+e torna subito ad ascoltare. Il worker unico, che gira in questo stesso processo, elabora la coda:
+un utente alla volta, piu' messaggi arrivati di seguito in una sola run, nessun messaggio perso se
+il processo cade (al riavvio riprende gli eventi rimasti a meta'), nessun doppione.
 
-Eventi di AgentOS (Agno 2.6.4, verificati nei test di contratto del plugin): blocchi SSE
-`event: <Nome>` + `data: {json}`. Quelli del team hanno il prefisso `Team` (TeamToolCallStarted,
-TeamRunContent, TeamRunCompleted, TeamRunError); quelli dei membri no (ToolCallStarted, ...) e
-portano `agent_name`. Un tool fallito arriva come ToolCallCompleted con `tool.tool_call_error`.
+Mentre l'agente lavora il bot aggiorna UN messaggio di stato con i passi (tool, deleghe ai
+membri, errori), al massimo circa una volta al secondo per i limiti di Telegram, poi manda la
+risposta. Se l'agente si e' fissato un promemoria, quando scade si risveglia nella stessa chat. Se
+un'azione richiede approvazione, arriva un messaggio con i bottoni Approva / Rifiuta: la risposta
+torna all'agente come evento e la conversazione riprende.
 
 Vantaggio: non richiede URL pubblico (no ngrok/cloudflared). Funziona da localhost.
 
 Usage:
-    # 1. AgentOS server attivo (es. python -m agent.main)
+    # 1. AgentOS server attivo (python -m agent.main)
     # 2. In altro terminale:
     python -m agent.interfaces.telegram_polling
 
@@ -23,40 +22,42 @@ Env richiesto:
     TELEGRAM_BOT_TOKEN     (obbligatorio)
     AGENTOS_HOST           (default: localhost)
     AGENTOS_PORT           (default: 7777)
-    TELEGRAM_TEAM_ID       (default: derivato da identity.name del manifesto)
+    AGENT_TEAM_ID          (default: derivato da identity.name del manifesto)
     TELEGRAM_ALLOWED_USERS (opzionale, comma-separated user_id Telegram)
+    AGENT_RUNTIME_DB       (default: data/agent_runtime.db — coda, timer, approvazioni)
 """
 
 from __future__ import annotations
+import asyncio
 import json
+import logging
 import os
 import sys
+import threading
 import time
-import logging
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-import requests
 import telebot
 from dotenv import load_dotenv
+from telebot.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 load_dotenv()
+
+from agent.runtime.agentos_client import AGENTOS_URL
+from agent.runtime.store import Store
+from agent.runtime.worker import TEAM_ID, Worker
 
 logging.basicConfig(level=logging.INFO, format="[%(asctime)s] %(message)s")
 log = logging.getLogger("telegram_polling")
 
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
-HOST = os.getenv("AGENTOS_HOST", "localhost")
-PORT = os.getenv("AGENTOS_PORT", "7777")
-AGENTOS_URL = os.getenv("AGENTOS_URL", f"http://{HOST}:{PORT}")
-TEAM_ID = os.getenv("TELEGRAM_TEAM_ID", "{{ identity.name | lower | replace(' ', '-') }}")
 ALLOWED_USERS = {
     int(x) for x in os.getenv("TELEGRAM_ALLOWED_USERS", "").split(",")
     if x.strip().isdigit()
 }
 EDIT_OGNI = 1.2   # secondi minimi fra due aggiornamenti del messaggio di stato (limiti di Telegram)
-PASSI_VISIBILI = 8
 
 if not TOKEN:
     sys.exit("ERRORE: TELEGRAM_BOT_TOKEN non settato in .env")
@@ -67,103 +68,8 @@ def is_allowed(user_id: int) -> bool:
     return not ALLOWED_USERS or user_id in ALLOWED_USERS
 
 
-def eventi_sse(righe):
-    """Da righe SSE a coppie (nome_evento, dati). Una riga vuota chiude il blocco."""
-    nome = None
-    for riga in righe:
-        riga = (riga or "").strip()
-        if not riga:
-            nome = None
-        elif riga.startswith("event:"):
-            nome = riga[6:].strip()
-        elif riga.startswith("data:"):
-            try:
-                dati = json.loads(riga[5:])
-            except ValueError:
-                continue
-            yield (nome or dati.get("event") or "message"), dati
-
-
-def stream_agentos(message: str, session_id: str, timeout: int = 600):
-    """POST /teams/{team_id}/runs con stream=true. Produce (nome_evento, dati); un errore di
-    trasporto arriva come ("TeamRunError", {"content": ...}), come un errore dell'agente."""
-    try:
-        resp = requests.post(
-            f"{AGENTOS_URL}/teams/{TEAM_ID}/runs",
-            files={
-                "message": (None, message),
-                "stream": (None, "true"),
-                "monitor": (None, "false"),
-                "session_id": (None, session_id),
-            },
-            stream=True,
-            timeout=timeout,
-        )
-    except requests.RequestException as e:
-        yield "TeamRunError", {"content": f"AgentOS irraggiungibile: {e}"}
-        return
-    with resp:
-        if resp.status_code != 200:
-            yield "TeamRunError", {"content": f"AgentOS HTTP {resp.status_code}: {resp.text[:300]}"}
-            return
-        resp.encoding = "utf-8"
-        yield from eventi_sse(resp.iter_lines(decode_unicode=True))
-
-
-class Avanzamento:
-    """Lo stato di una richiesta mentre l'agente lavora: i passi da mostrare, il testo della
-    risposta, l'eventuale errore. Non sa nulla di Telegram: riceve eventi, restituisce testo."""
-
-    def __init__(self):
-        self.passi: list[str] = []
-        self.aperti: dict[str, int] = {}     # tool_call_id -> indice del passo in corso
-        self.testo: list[str] = []           # TeamRunContent: la risposta del team, a pezzi
-        self.finale = ""                     # TeamRunCompleted: la risposta intera
-        self.errore = ""
-
-    @staticmethod
-    def _etichetta(nome_evento: str, dati: dict) -> str:
-        tool = dati.get("tool") or {}
-        nome = tool.get("tool_name") or "tool"
-        args = tool.get("tool_args") or {}
-        if nome == "delegate_task_to_member":
-            return f"affidato a {args.get('member_id', '?')}"
-        if nome == "delegate_task_to_members":
-            return "affidato a tutti i membri"
-        chi = "" if nome_evento.startswith("Team") else \
-            f"[{dati.get('agent_name') or dati.get('agent_id') or 'membro'}] "
-        primo = str(next(iter(args.values()))).replace("\n", " ")[:60] if args else ""
-        return f"{chi}{nome} {primo}".strip()
-
-    def evento(self, nome: str, dati: dict) -> bool:
-        """Applica un evento. True se i passi sono cambiati (vale la pena aggiornare lo stato)."""
-        tool = dati.get("tool") or {}
-        tid = str(tool.get("tool_call_id") or "")
-        if nome.endswith("ToolCallStarted"):
-            self.aperti[tid] = len(self.passi)
-            self.passi.append("⏳ " + self._etichetta(nome, dati))
-            return True
-        if nome.endswith("ToolCallCompleted") or nome.endswith("ToolCallError"):
-            i = self.aperti.pop(tid, None)
-            segno = "✗ " if tool.get("tool_call_error") or nome.endswith("Error") else "✓ "
-            if i is not None:
-                self.passi[i] = segno + self.passi[i][2:]
-            return True
-        if nome == "TeamRunContent" and isinstance(dati.get("content"), str):
-            self.testo.append(dati["content"])
-        elif nome == "TeamRunCompleted" and isinstance(dati.get("content"), str):
-            self.finale = dati["content"]
-        elif nome in ("TeamRunError", "TeamRunCancelled"):
-            self.errore = str(dati.get("content") or nome)
-        return False
-
-    def stato(self) -> str:
-        nascosti = len(self.passi) - PASSI_VISIBILI
-        righe = ([f"... altri {nascosti} passi"] if nascosti > 0 else []) + self.passi[-PASSI_VISIBILI:]
-        return "Sto lavorando...\n" + ("\n".join(righe) if righe else "avvio")
-
-    def risposta(self) -> str:
-        return (self.finale or "".join(self.testo)).strip()
+def utente_di(user_id: int) -> str:
+    return f"telegram:{user_id}"
 
 
 def split_for_telegram(text: str, limit: int = 4000) -> list[str]:
@@ -183,6 +89,66 @@ def split_for_telegram(text: str, limit: int = 4000) -> list[str]:
 
 
 bot = telebot.TeleBot(TOKEN)
+store = Store()
+
+
+class CanaleTelegram:
+    """Il worker consegna qui. Testo semplice, senza parse_mode: gli argomenti dei tool contengono
+    _ * ` che farebbero rifiutare a Telegram il messaggio."""
+
+    class _Maniglia:
+        def __init__(self, chat_id: int, visibile: bool):
+            self.chat_id = chat_id
+            self.stato_id = None
+            self.ultimo = (0.0, "")
+            self.n_passi = 0
+            if visibile:
+                try:
+                    self.stato_id = bot.send_message(chat_id, "Sto lavorando...").message_id
+                except Exception as e:  # noqa: BLE001
+                    log.warning(f"messaggio di stato non inviato: {e}")
+
+        def _modifica(self, testo: str, forza: bool = False):
+            if self.stato_id is None or testo == self.ultimo[1]:
+                return
+            if not forza and time.monotonic() - self.ultimo[0] < EDIT_OGNI:
+                return
+            try:
+                bot.edit_message_text(testo, self.chat_id, self.stato_id)
+                self.ultimo = (time.monotonic(), testo)
+            except Exception as e:  # noqa: BLE001
+                log.debug(f"aggiornamento dello stato saltato: {e}")
+
+        def passi(self, av):
+            self.n_passi = len(av.passi)
+            self._modifica(av.stato())
+
+        def fine(self, testo: str):
+            n = self.n_passi
+            self._modifica(f"Fatto ({n} passi)." if n else "Fatto.", forza=True)
+            for chunk in split_for_telegram(testo):
+                bot.send_message(self.chat_id, chunk)
+
+        def silenzio(self):
+            self._modifica("Fatto.", forza=True)
+
+        def errore(self, testo: str):
+            if self.stato_id is not None:
+                self._modifica(f"⚠️ {testo}", forza=True)
+            else:
+                bot.send_message(self.chat_id, f"⚠️ {testo}")
+
+    def inizio(self, rispondi_a: dict, visibile: bool):
+        return self._Maniglia(int(rispondi_a["chat_id"]), visibile)
+
+    def chiedi_approvazione(self, rispondi_a: dict, a: dict):
+        dettaglio = json.dumps(a["dettaglio"], ensure_ascii=False)[:1500]
+        tastiera = InlineKeyboardMarkup()
+        tastiera.add(InlineKeyboardButton("✅ Approva", callback_data=f"ok:{a['id']}"),
+                     InlineKeyboardButton("❌ Rifiuta", callback_data=f"no:{a['id']}"))
+        bot.send_message(int(rispondi_a["chat_id"]),
+                         f"Serve la tua approvazione (proposta #{a['id']}):\n{a['tool']} {dettaglio}",
+                         reply_markup=tastiera)
 
 
 @bot.message_handler(commands=["start"])
@@ -192,7 +158,7 @@ def cmd_start(msg):
         return
     bot.reply_to(msg, (
         "Ciao! Sono {{ identity.name }}. {{ identity.role }} "
-        "Scrivi una richiesta per iniziare. /new resetta la conversazione."
+        "Scrivi una richiesta per iniziare. /new apre una conversazione nuova."
     ))
 
 
@@ -200,7 +166,9 @@ def cmd_start(msg):
 def cmd_new(msg):
     if not is_allowed(msg.from_user.id):
         return
-    bot.reply_to(msg, "Nuova conversazione. La memoria precedente non sarà più caricata.")
+    store.nuova_sessione(utente_di(msg.from_user.id))
+    bot.reply_to(msg, "Nuova conversazione: la storia precedente non viene più caricata. "
+                      "Quello che ho in memoria su di te resta.")
 
 
 @bot.message_handler(commands=["help"])
@@ -210,66 +178,65 @@ def cmd_help(msg):
     bot.reply_to(msg, (
         "Comandi:\n"
         "/start — saluto + descrizione agente\n"
-        "/new — nuova conversazione (reset memoria)\n"
+        "/new — nuova conversazione (la memoria su di te resta)\n"
         "/help — questo messaggio\n\n"
-        "Scrivi qualsiasi richiesta: vedrai i passi dell'agente mentre lavora."
+        "Scrivi qualsiasi richiesta: vedrai i passi dell'agente mentre lavora. Se scrivi più "
+        "messaggi di seguito, ti risponde una volta sola a tutti."
     ))
 
 
 @bot.message_handler(func=lambda m: True, content_types=["text"])
 def handle_text(msg):
+    """Scrive l'evento in coda e torna subito: risponde il worker."""
     user_id = msg.from_user.id
     if not is_allowed(user_id):
         bot.reply_to(msg, "Accesso non autorizzato.")
         return
+    nuovo = store.aggiungi_evento(
+        utente_di(user_id), "messaggio", msg.text, fonte="telegram",
+        id_fonte=f"{msg.chat.id}:{msg.message_id}",
+        rispondi_a={"canale": "telegram", "chat_id": msg.chat.id})
+    log.info(f"[user {user_id}] in coda: {msg.text[:80]}" if nuovo else f"[user {user_id}] doppione scartato")
 
-    session_id = f"telegram_{user_id}"
-    chat_id = msg.chat.id
-    log.info(f"[user {user_id}] {msg.text[:80]}")
 
-    av = Avanzamento()
-    stato = bot.send_message(chat_id, av.stato())
-    ultimo = [0.0, ""]
-
-    def aggiorna(forza: bool = False, testo: str | None = None) -> None:
-        testo = testo or av.stato()
-        if testo == ultimo[1] or (not forza and time.monotonic() - ultimo[0] < EDIT_OGNI):
-            return
-        try:
-            # testo semplice, senza parse_mode: gli argomenti dei tool contengono _ * ` che
-            # farebbero rifiutare a Telegram l'aggiornamento
-            bot.edit_message_text(testo, chat_id, stato.message_id)
-            ultimo[0], ultimo[1] = time.monotonic(), testo
-        except Exception as e:
-            log.debug(f"aggiornamento dello stato saltato: {e}")
-
-    try:
-        for nome, dati in stream_agentos(msg.text, session_id):
-            if av.evento(nome, dati):
-                aggiorna()
-    except Exception as e:  # connessione caduta a metà
-        av.errore = f"stream interrotto: {e}"
-
-    if av.errore:
-        aggiorna(forza=True, testo=av.stato() + f"\n\n⚠️ {av.errore}")
-        log.error(f"[user {user_id}] {av.errore}")
+@bot.callback_query_handler(func=lambda c: (c.data or "")[:3] in ("ok:", "no:"))
+def handle_approvazione(call):
+    """Approva / Rifiuta: solo l'utente a cui e' stata chiesta puo' decidere."""
+    user_id = call.from_user.id
+    scelta, _, aid = call.data.partition(":")
+    if not is_allowed(user_id) or not aid.isdigit():
+        bot.answer_callback_query(call.id, "Non autorizzato.")
         return
+    if int(aid) not in store.approvazioni_in_attesa(utente_di(user_id)):
+        bot.answer_callback_query(call.id, "Proposta non più in attesa o non tua.")
+        return
+    esito = store.decidi(int(aid), approvata=(scelta == "ok"), chi=utente_di(user_id),
+                         rispondi_a={"canale": "telegram", "chat_id": call.message.chat.id})
+    testo = "approvata" if esito and esito["stato"] == "approvata" else "rifiutata"
+    bot.answer_callback_query(call.id, f"Proposta #{aid} {testo}.")
+    try:
+        bot.edit_message_text(f"{call.message.text}\n\n→ {testo}", call.message.chat.id, call.message.message_id)
+    except Exception:  # noqa: BLE001
+        pass
 
-    passi = len(av.passi)
-    aggiorna(forza=True, testo=f"Fatto ({passi} passi)." if passi else "Fatto.")
-    content = av.risposta() or "(risposta vuota)"
-    for chunk in split_for_telegram(content):
-        bot.send_message(chat_id, chunk)
-    log.info(f"[user {user_id}] response sent ({len(content)} chars, {passi} passi)")
+
+def avvia_worker() -> threading.Thread:
+    def corpo():
+        asyncio.run(Worker(store, {"telegram": CanaleTelegram()}).gira())
+    t = threading.Thread(target=corpo, name="worker", daemon=True)
+    t.start()
+    return t
 
 
 def main():
     me = bot.get_me()
-    print(f"\n[bot] @{me.username} online (passi in diretta)")
+    print(f"\n[bot] @{me.username} online (coda di eventi + worker unico)")
     print(f"[bot] AgentOS: {AGENTOS_URL}")
     print(f"[bot] team: {TEAM_ID}")
+    print(f"[bot] coda: {store.path}")
     print(f"[bot] whitelist: {sorted(ALLOWED_USERS) if ALLOWED_USERS else 'TUTTI (nessuna restrizione)'}")
     print(f"[bot] CTRL+C per fermare\n")
+    avvia_worker()
     bot.infinity_polling(timeout=20, long_polling_timeout=20)
 
 

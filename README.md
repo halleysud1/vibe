@@ -1,6 +1,6 @@
 # Vibecoding — SDD toolkit per Claude Code
 
-> Versione corrente: **5.5.0** — vedi [CHANGELOG](CHANGELOG.md) e [Releases](https://github.com/halleysud1/vibe/releases).
+> Versione corrente: **5.6.0** — vedi [CHANGELOG](CHANGELOG.md) e [Releases](https://github.com/halleysud1/vibe/releases).
 
 ## A cosa serve
 
@@ -24,7 +24,7 @@ scaffold.
 | Gli esempi dell'utente diventano valori hardcoded | Regola **anti-overfit**: l'esempio diventa un default configurabile, l'intenzione diventa il requisito |
 | Si aggiunge la feature nuova e la vecchia resta viva accanto | `change-request`: impact analysis, spec prima del codice, migrazione esplicita, **niente parallel flows** |
 | A fine lavoro test verdi e documentazione stale | **Fase 5 — close the loop**: spec, ADR, snapshot e journal aggiornati nella stessa change |
-| Serve un agente che giri dove Claude Code non c'è | `agentify`: scaffolda un agente standalone con ruoli multi-modello, tool-guard e autonomy gates |
+| Serve un agente che giri dove Claude Code non c'è, anche sempre attivo | `agentify`: scaffolda un agente standalone con ruoli multi-modello, tool-guard e autonomy gates; se parla con persone nel tempo, una coda di eventi con un solo worker, promemoria, memoria per utente e approvazioni in chat |
 | La lavorazione va consegnata a chi non usa Claude Code | `guify`: la distribuisci come **interfaccia grafica** — console di controllo, dashboard, form, chat — invece che come cartella con le skill |
 | Una ricerca va consegnata a un terzo che deve poterla verificare riga per riga | `deep-research`: funnel ricorsivo, ogni claim arbitrato sulla fonte primaria, sinottico auditabile |
 | Una spec va consegnata come documento presentabile | `md-to-pdf`: Markdown → PDF impaginato |
@@ -45,7 +45,7 @@ al modello.
 | **Skill `skill-bootstrap`** | Intervista di inizio progetto: routing 3-vie delle desiderata in CLAUDE.md / PROJECT_SPEC / SKILL, scaffolding, chiusura |
 | **Skill `change-request`** | Protocollo a 5 fasi per change non banali. Anti bias additivo, no parallel flows, propagazione della documentazione |
 | **Skill `validation-strategies`** | Checklist di scenari di validazione per tipo di app (web, API, bot, CLI, pipeline, IoT); la meccanica è delegata ai tool nativi (skill `run`, browser integrato, `code-review`) |
-| **Skill `agentify`** | Trasforma un progetto Claude Code in agente Agno standalone. Ruoli tool-empowered con harness completo: **coding-agent** (tool edit/shell/LSP derivati da [opencode](https://github.com/anomalyco/opencode) + verify loop sulla definition-of-done, checkpoint/rollback git, **scout** a contesto separato, repo map, eval su golden task), **high-level-ops** (run schedulate) — governati da tool-guard con autonomy gates L0-L5, gate anti-degrado, audit trail e propose-and-confirm sul diff |
+| **Skill `agentify`** | Trasforma un progetto Claude Code in agente Agno standalone. Ruoli tool-empowered con harness completo: **coding-agent** (tool edit/shell/LSP derivati da [opencode](https://github.com/anomalyco/opencode) + verify loop sulla definition-of-done, checkpoint/rollback git, **scout** a contesto separato, repo map, eval su golden task), **high-level-ops** (run schedulate) — governati da tool-guard con autonomy gates L0-L5, gate anti-degrado, audit trail e propose-and-confirm sul diff, e con i comandi che non vedono le chiavi API. Per l'agente **sempre attivo**: coda di eventi con un solo worker (niente messaggi persi o doppi, più messaggi di seguito = una risposta), promemoria che l'agente si fissa, memoria per utente a file, approvazioni in chat che riprendono la conversazione |
 | **Skill `guify`** | Distribuisce una lavorazione come **GUI collegata alla sessione o all'agente**. Gate multi-superficie: widget in-chat (`sendPrompt`), artifact con capabilities (per colleghi con account Claude), pannello accanto alla chat (mod), app standalone self-hosted — FastAPI sopra **Agent SDK** (con chiave API) o **AgentOS** (agentify) — con RBAC default-deny, form→prompt strutturati per i terzi, approvazioni sul diff reale, audit |
 | **Skill `deep-research`** | Cicli di ricerca profonda **ricorsivi** con Google Deep Research come motore, per quando una sintesi singola non basta: inquadramento → chiusura dei dubbi → focalizzazione, controllo delle fonti dopo ogni round, arbitraggio sulla fonte primaria (mai a maggioranza fra LLM), sinottico con traccia della ricorsione. Include blueprint di state machine per il full-auto |
 | **Skill `md-to-pdf`** | Impagina in PDF un Markdown che esiste già (Chromium ad alta fedeltà o pure-python), con tema e sintesi AI opzionale; i documenti nuovi da scrivere e condividere restano alle skill native |
@@ -153,7 +153,8 @@ vibe/
 │   │   └── templates/
 │   │       ├── agno/                # main, ruoli (coding_agent, scout, high_level_ops),
 │   │       │   │                    #   eval_coder + golden_tasks, start/stopagent.bat
-│   │       │   └── tools/           # guard, fs, shell, verify, gitops, repomap, lsp, tasklist
+│   │       │   ├── runtime/         # coda di eventi, worker unico, timer, approvazioni, memoria per utente
+│   │       │   └── tools/           # guard, fs, shell, verify, gitops, repomap, lsp, tasklist, timers
 │   │       ├── prompts/             # varianti system prompt del coding-agent
 │   │       └── ops/                 # RUNBOOK, TASK_QUEUE, OUTBOX, AUDIT, ops-run.ps1/.sh
 │   ├── deep-research/

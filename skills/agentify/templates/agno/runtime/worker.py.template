@@ -1,0 +1,232 @@
+"""Il worker unico: svuota la coda di eventi e fa girare l'agente, un utente alla volta.
+
+Ciclo: prende il turno (uno solo worker per database) -> riporta in coda gli eventi rimasti a
+meta' -> a ogni giro fa scattare i timer scaduti, prende gli eventi in attesa dell'utente piu'
+vecchio, li riunisce in UNA run (piu' messaggi arrivati di seguito = una sola risposta), manda la
+run ad AgentOS in streaming nella sessione dell'utente, consegna l'esito sul canale da cui
+l'evento e' arrivato, chiede all'utente le approvazioni nate nella run.
+
+Una run finisce in tre modi: un messaggio all'utente; nessun messaggio (l'agente risponde
+esattamente SILENZIO, utile per promemoria e revisioni senza novita'); una richiesta di
+approvazione. Se AgentOS fallisce l'evento torna in coda e si riprova piu' tardi; dopo
+TENTATIVI_MAX l'utente viene avvisato.
+
+I canali (Telegram, log, ...) sono oggetti con:
+    inizio(rispondi_a, visibile) -> maniglia con .passi(av) .fine(testo) .silenzio() .errore(testo)
+    chiedi_approvazione(rispondi_a, approvazione)
+
+Uso:  python -m agent.runtime.worker            (canale "log": esiti a terminale e in docs/ops)
+      il bot Telegram (agent/interfaces/telegram_polling.py) avvia lo stesso worker col suo canale.
+
+Unico placeholder: l'id del Team (lo stesso di main.py).
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+import os
+import socket
+import time
+import uuid
+from datetime import datetime
+
+from agent.runtime.agentos_client import Avanzamento, stream_run
+from agent.runtime.memoria import cartella
+from agent.runtime.store import Evento, Store
+
+log = logging.getLogger("worker")
+
+SILENZIO = "[nessun messaggio]"
+TEAM_ID = os.getenv("AGENT_TEAM_ID", "{{ identity.name | lower | replace(' ', '-') }}")
+GIRO_S = 1.0
+TURNO_S = 120
+REVISIONE_MEMORIA_ORE = float(os.getenv("REVISIONE_MEMORIA_ORE", "24"))  # 0 = mai
+
+
+def _ora(ts: float) -> str:
+    return datetime.fromtimestamp(ts).isoformat(timespec="minutes")
+
+
+def componi(eventi: list[Evento]) -> str:
+    """Gli eventi di un utente diventano il messaggio di una sola run."""
+    parti = []
+    for e in eventi:
+        if e.tipo == "messaggio":
+            parti.append(e.testo)
+        elif e.tipo == "promemoria":
+            fissato = (e.dati or {}).get("fissato")
+            parti.append(f"[Promemoria che ti eri fissato{' il ' + _ora(fissato) if fissato else ''}] {e.testo}\n"
+                         f"Se non c'e' niente da dire all'utente, rispondi esattamente {SILENZIO}")
+        elif e.tipo == "approvazione":
+            d = e.dati or {}
+            if d.get("stato") == "approvata":
+                parti.append(f"[L'utente ha APPROVATO la proposta #{d.get('approvazione')}: {d.get('tool')} "
+                             f"{d.get('dettaglio')}] Ora rifai esattamente quella chiamata: passera' una volta. "
+                             "Poi prosegui il lavoro.")
+            else:
+                parti.append(f"[L'utente ha RIFIUTATO la proposta #{d.get('approvazione')}: {d.get('tool')} "
+                             f"{d.get('dettaglio')}] Non rifarla. Prosegui per un'altra strada o spiega cosa resta.")
+        elif e.tipo == "revisione_memoria":
+            parti.append("[Revisione della memoria] Rileggi la tua memoria su questo utente e le ultime "
+                         "conversazioni: togli cio' che e' superato o si ritrova altrove, unisci i doppioni, "
+                         "correggi cio' che e' cambiato, chiudi i progressi delle attivita' finite. Usa "
+                         f"memoria_scrivi e memoria_elimina. Poi rispondi esattamente {SILENZIO}.")
+        else:
+            parti.append(f"[Evento {e.tipo} da {e.fonte}] {e.testo}")
+    if len(parti) == 1:
+        return parti[0]
+    righe = "\n\n".join(f"{i}. {p}" for i, p in enumerate(parti, 1))
+    return f"Sono arrivati {len(parti)} messaggi o eventi di seguito. Rispondi una volta sola, a tutti:\n\n{righe}"
+
+
+class CanaleLog:
+    """Canale di ripiego: esiti a terminale e in docs/ops/LAST_RUN.md."""
+
+    class _M:
+        def __init__(self, rispondi_a):
+            self.rispondi_a = rispondi_a
+
+        def passi(self, av):
+            pass
+
+        def fine(self, testo):
+            log.info("[risposta] %s", testo[:500])
+            _scrivi_last_run(f"risposta per {self.rispondi_a}:\n\n{testo}")
+
+        def silenzio(self):
+            log.info("[nessun messaggio]")
+
+        def errore(self, testo):
+            log.error("[errore] %s", testo)
+            _scrivi_last_run(f"ERRORE per {self.rispondi_a}: {testo}")
+
+    def inizio(self, rispondi_a, visibile):
+        return self._M(rispondi_a)
+
+    def chiedi_approvazione(self, rispondi_a, approvazione):
+        log.warning("[approvazione #%s] %s %s — decidi con: python -m agent.runtime.worker --approva %s",
+                    approvazione["id"], approvazione["tool"], approvazione["dettaglio"], approvazione["id"])
+
+
+def _scrivi_last_run(testo):
+    try:
+        from pathlib import Path
+        p = Path("docs/ops/LAST_RUN.md")
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(f"# Ultima run del worker — {datetime.now().isoformat(timespec='seconds')}\n\n{testo}\n",
+                     encoding="utf-8")
+    except OSError:
+        pass
+
+
+class Worker:
+    def __init__(self, store: Store, canali: dict, team_id: str | None = None, base_url: str | None = None,
+                 transport=None):
+        self.store = store
+        self.canali = {"log": CanaleLog(), **canali}
+        self.team_id = team_id or TEAM_ID
+        self.base_url = base_url
+        self.transport = transport
+        self.titolare = f"{socket.gethostname()}:{os.getpid()}:{uuid.uuid4().hex[:6]}"
+        if not self.team_id:
+            raise RuntimeError("AGENT_TEAM_ID mancante: e' l'id del Team in main.py")
+
+    def _canale(self, eventi: list[Evento]):
+        """Il canale dell'evento piu' recente che ne ha uno; altrimenti l'ultimo da cui l'utente ha
+        scritto (un promemoria risponde nella chat dove e' nato); altrimenti il log."""
+        utente = eventi[0].utente
+        for e in reversed(eventi):
+            ra = e.rispondi_a or {}
+            if ra.get("canale") in self.canali:
+                return self.canali[ra["canale"]], self.store.canale_utente(utente, ra)
+        ra = self.store.canale_utente(utente) or {}
+        if ra.get("canale") in self.canali:
+            return self.canali[ra["canale"]], ra
+        return self.canali["log"], {"canale": "log"}
+
+    def _revisione(self, utente: str, rispondi_a: dict) -> None:
+        if REVISIONE_MEMORIA_ORE > 0 and cartella(utente).is_dir():
+            ogni = REVISIONE_MEMORIA_ORE * 3600
+            self.store.aggiungi_timer(utente, "revisione della memoria", time.time() + ogni, ogni,
+                                      rispondi_a=rispondi_a, nome="revisione-memoria")
+
+    async def un_giro(self) -> bool:
+        """Un gruppo di eventi elaborato. False se la coda era vuota."""
+        self.store.scatta_timer()
+        eventi = self.store.prossimo_gruppo()
+        if not eventi:
+            return False
+        utente = eventi[0].utente
+        canale, rispondi_a = self._canale(eventi)
+        visibile = any(e.tipo in ("messaggio", "approvazione") for e in eventi)
+        maniglia = canale.inizio(rispondi_a, visibile)
+        av = Avanzamento()
+        try:
+            async for nome, dati in stream_run(self.team_id, componi(eventi), session_id=self.store.sessione(utente), user_id=utente,
+                                               base_url=self.base_url, transport=self.transport):
+                if av.evento(nome, dati):
+                    maniglia.passi(av)
+        except Exception as e:  # noqa: BLE001 — qualunque guasto riporta gli eventi in coda
+            av.errore = av.errore or f"run interrotta: {e}"
+        if av.errore:
+            definitivo = self.store.fallito(eventi, av.errore)
+            log.error("[%s] %s (%s)", utente, av.errore, "definitivo" if definitivo else "riprovo")
+            if definitivo:
+                maniglia.errore(f"Non sono riuscito a completare la richiesta: {av.errore}")
+            return True
+        testo = av.risposta()
+        if not testo or testo.strip() == SILENZIO:
+            maniglia.silenzio()
+        else:
+            maniglia.fine(testo.replace(SILENZIO, "").strip())
+        self.store.fatto([e.id for e in eventi])
+        for a in self.store.da_notificare(utente):
+            canale.chiedi_approvazione(rispondi_a, a)
+            self.store.notificata(a["id"])
+        self._revisione(utente, rispondi_a)
+        return True
+
+    async def gira(self, stop: asyncio.Event | None = None) -> None:
+        stop = stop or asyncio.Event()
+        while not self.store.prendi_turno(self.titolare, TURNO_S):
+            log.warning("un altro worker ha il turno su %s: attendo", self.store.path)
+            await asyncio.sleep(TURNO_S / 4)
+        n = self.store.recupera()
+        log.info("worker attivo (%s); %d eventi ripresi dopo un'interruzione", self.titolare, n)
+        ultimo_rinnovo = time.monotonic()
+        try:
+            while not stop.is_set():
+                if time.monotonic() - ultimo_rinnovo > TURNO_S / 3:
+                    if not self.store.prendi_turno(self.titolare, TURNO_S):
+                        log.error("turno perso: mi fermo")
+                        return
+                    ultimo_rinnovo = time.monotonic()
+                if not await self.un_giro():
+                    await asyncio.sleep(GIRO_S)
+        finally:
+            self.store.lascia_turno(self.titolare)
+
+
+def main():
+    import argparse
+    from dotenv import load_dotenv
+    load_dotenv()
+    logging.basicConfig(level=logging.INFO, format="[%(asctime)s] %(message)s")
+    ap = argparse.ArgumentParser(description="Worker della coda di eventi dell'agente")
+    ap.add_argument("--approva", type=int, help="approva la proposta con questo id")
+    ap.add_argument("--rifiuta", type=int, help="rifiuta la proposta con questo id")
+    ap.add_argument("--stato", action="store_true", help="conta gli eventi per stato ed esce")
+    a = ap.parse_args()
+    store = Store()
+    if a.stato:
+        print(store.conta())
+        return
+    if a.approva or a.rifiuta:
+        esito = store.decidi(a.approva or a.rifiuta, approvata=bool(a.approva), chi="cli")
+        print(esito and f"proposta #{esito['id']}: {esito['stato']}" or "proposta non in attesa")
+        return
+    asyncio.run(Worker(store, {}).gira())
+
+
+if __name__ == "__main__":
+    main()

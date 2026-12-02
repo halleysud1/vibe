@@ -2,6 +2,7 @@
 
 from agno.agent import Agent
 from agent._models import resolve_model
+from agent.runtime.utente import con_utente
 
 
 # Placeholder da renderizzare (NON lasciarli: finiscono nel system prompt).
@@ -23,6 +24,7 @@ from agent._models import resolve_model
 
 def build_{{ role_name }}(cfg: dict, base_instructions: str, common_tools: list) -> Agent:
     return Agent(
+        tool_hooks=[con_utente],  # il guard sa per quale utente lavora la run
         name="{{ role_name | capitalize }}",
         role=cfg["description"],
         model=resolve_model(cfg["default"]),

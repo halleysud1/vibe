@@ -1,6 +1,6 @@
 ---
 name: agentify
-description: "Trasforma un progetto Claude Code (skill, MCP server, scripts) in un agente standalone specializzato: discovery, intervista d'identita', scelta engine (Agno+AgentOS di default), ruoli multi-modello, tool layer con autonomy gates L0-L5 e tool-guard, scaffolding, validazione. Include il ruolo coding-agent con harness completo — verify loop sulla definition-of-done, checkpoint/rollback git, scout a contesto separato, eval su golden task. Usala quando l'agente deve girare SENZA Claude Code: utenti terzi, servizio always-on, multi-modello per costo."
+description: "Trasforma un progetto Claude Code (skill, MCP, script) in un agente standalone: intervista, engine Agno+AgentOS, ruoli multi-modello, tool-guard con autonomy gates L0-L5. Coding-agent con verify loop, checkpoint git, scout ed eval. Agente sempre attivo: coda di eventi con worker unico, promemoria, memoria per utente, approvazioni in chat. Usala quando l'agente deve girare SENZA Claude Code: utenti terzi, servizio sempre attivo, multi-modello per costo."
 ---
 
 # /agentify — Trasforma un progetto Claude Code in agente standalone
@@ -144,7 +144,10 @@ Usa **AskUserQuestion** in batch (max 4 domande per call). Suggerimento di organ
 
 5. **Autonomia di scrittura** su file e sistemi esterni: piena / propose-and-confirm / solo-proposta / read-only (mappa sui livelli L0-L5, vedi Fase 3.5)
 6. **Cadenza** (se schedulato): giornaliero / settimanale / mensile / ad-hoc
-7. **Memoria**: stateless / dati storici / conversazionale persistente / longitudinale per entità
+7. **Memoria**: stateless / dati storici / conversazionale persistente / longitudinale per entità.
+   Se l'agente parla con persone nel tempo, la memoria per utente è la cartella di file di
+   `agent/runtime/memoria.py` (istruzioni, note, progressi): chiedi cosa deve ricordare di
+   ciascuno e cosa invece sta già in un altro sistema (lì si salva solo il rimando)
 8. **Boundaries hard** (multiselect): cosa NON deve MAI fare (modificare X, accedere a Y, mandare verso esterni Z)
 
 ### Batch 3 — Privacy + dettagli operativi
@@ -429,7 +432,9 @@ Layer di enforcement attorno all'esecuzione di ogni tool call dei ruoli tool-emp
 2. **Denylist statica**: baseline sempre presente (path sensibili da discovery: `.env*`, segreti; comandi distruttivi: `rm`, `git push`, delete massivi) + `PROJECT_DENYLIST` estendibile dall'utente.
 3. **Churn detector**: edit ripetuti sullo stesso file **senza un `verify()` VERDE in mezzo**. Il contatore si azzera a ogni verde (`GUARD.mark_progress()`): molti edit ciascuno verificato sono iterazione legittima, non thrashing. Senza il reset il detector colpirebbe proprio il file caldo del task — cioè il lavoro buono — e negherebbe l'edit necessario a riparare un verify rosso.
 4. **Allowlist statica**: le strade autorizzate della mission (path/pattern noti). Deve coprire l'80-90% dei tool call attesi.
-5. **Propose-and-confirm**: ciò che non è né deny né allow e ha permesso `propose` → scritto in `OUTBOX.md` come proposta, non eseguito. Un umano (o un run successivo dopo conferma) la applica. Per le modifiche al codice il livello giusto è il **diff** (`git_propose_diff`), non la singola call.
+5. **Propose-and-confirm**: ciò che non è né deny né allow e ha permesso `propose` → non eseguito. Se la run lavora **per un utente** (arrivata dalla coda di eventi), diventa un'**approvazione in chat**: a fine run l'utente la riceve con i bottoni Approva / Rifiuta, la risposta torna come evento nella stessa sessione e la **stessa identica chiamata passa una volta** (un rifiuto la nega). Nelle run senza utente (cron) resta una proposta in `OUTBOX.md` che un umano applica. Per le modifiche al codice il livello giusto è il **diff** (`git_propose_diff`), non la singola call.
+
+**Chiavi nascoste ai comandi.** L'agente carica le chiavi API dal `.env` nel proprio processo. I processi che i tool lanciano (shell, verify, git, ripgrep, language server) ricevono solo le variabili di `AMBIENTE_AMMESSO` (`ambiente_figlio()`), mai nomi con KEY/TOKEN/SECRET/PASSWORD: altrimenti qualunque comando ammesso, a partire dal codice del progetto lanciato da `pytest`, leggerebbe le chiavi. Bloccare la lettura del `.env` non basta. Per un agente esposto a terzi il passo successivo è un proxy delle credenziali fuori dall'ambiente dell'agente.
 
 Più: **audit trail append-only** (`AUDIT.md`: ogni decisione con timestamp, tool, regola che ha deciso), **lock anti-concorrenza** (due run schedulate non si sovrappongono), **UTF-8 forzato** su Windows.
 
@@ -451,6 +456,30 @@ docs/ops/AUDIT.md       log append-only sintetico delle decisioni del guard
 Non usare questi file come database primario: sono journal umani, non storage transazionale.
 
 Ogni task schedulato deve essere: non interattivo, idempotente o dichiaratamente read-only, loggato, testabile localmente, capace di fallire loud con exit code non-zero.
+
+### Agente sempre attivo: coda, worker, timer, memoria, approvazioni
+
+Un agente "sempre attivo" in realtà dorme quasi sempre e si sveglia quando arriva qualcosa: un
+messaggio, un webhook, un promemoria che si era fissato, la risposta a un'approvazione. Se ogni
+sorgente chiama l'agente direttamente, due messaggi ravvicinati fanno due run in parallelo sulla
+stessa sessione e un crash perde il messaggio. Per questo tutto passa da `agent/runtime/`:
+
+| Pezzo | File | Cosa garantisce |
+|---|---|---|
+| **Coda di eventi** | `runtime/store.py` (SQLite, `data/agent_runtime.db`) | Chi riceve (bot, `POST /inbox`, timer) scrive e risponde subito. Doppioni scartati per (fonte, id). Al riavvio gli eventi rimasti a metà tornano in coda. Un errore di AgentOS riprova più tardi, dopo 3 tentativi avvisa l'utente |
+| **Worker unico** | `runtime/worker.py` | Uno solo per database (turno con scadenza). Un utente alla volta; i suoi eventi in attesa diventano **una** run, con una sola risposta. Ogni utente ha la sua sessione (`/new` ne apre una nuova) e la risposta va sul canale da cui ha scritto |
+| **Timer** | `tools/timers.py` + `store.scatta_timer` | L'agente si fissa promemoria (`ricordami`, `promemoria_attivi`, `annulla_promemoria`) per l'utente della run; scaduti diventano eventi e l'agente si risveglia nella stessa chat. Tetto di 50 attivi per utente |
+| **Memoria** | `runtime/memoria.py` (`data/memoria/<utente>/`) | `istruzioni.md`, `note.md`, `progressi/<attività>.md`, scritti dall'agente con `memoria_scrivi`/`memoria_elimina`. Caricati a ogni run **nel prompt di sistema** (istruzioni del Team calcolate per run), non nel messaggio: non si accumulano nella storia e la parte fissa resta in cache. Una **revisione periodica** (default ogni 24 ore, `REVISIONE_MEMORIA_ORE`) la riordina |
+| **Approvazioni** | tool-guard + `store` | `propose` in una run per un utente → richiesta in chat a fine run → la risposta è un evento che riprende la sessione → la stessa azione passa una volta |
+| **Utente della run** | `runtime/utente.py` | Il worker manda `user_id` ad AgentOS; l'hook `con_utente` (in `tool_hooks` del Team e di ogni ruolo) lo rende visibile al guard e ai tool |
+
+Una run finisce in tre modi: un messaggio; **nessun messaggio** (l'agente risponde esattamente
+`[nessun messaggio]`: è il default per promemoria e revisioni senza novità); una richiesta di
+approvazione. Calibra il volume: meglio partire silenziosi e guadagnarsi l'attenzione.
+
+Quando NON serve: un agente solo schedulato (cron → workflow → report) non ha bisogno di coda e
+worker; bastano `ops-run` e il lock del guard. Le attività ricorrenti **fisse** restano allo
+scheduler di sistema; i timer sono per ciò che l'agente decide da sé durante il lavoro.
 
 ---
 
@@ -481,7 +510,16 @@ agent/
 │   ├── gitops.py                 # checkpoint/diff/rollback su branch agent/*, propose diff
 │   ├── repomap.py                # mappa file → simboli
 │   ├── lsp.py                    # bridge LSP (diagnostica, definizioni, riferimenti)
-│   └── tasklist.py               # todo interno per lavori multi-step
+│   ├── tasklist.py               # todo interno per lavori multi-step
+│   └── timers.py                 # promemoria che l'agente si fissa (ricordami, ...)
+├── runtime/                      # agente sempre attivo (vedi Fase 3.5)
+│   ├── store.py                  # coda di eventi, timer, approvazioni, sessioni, turno — SQLite
+│   ├── worker.py                 # il worker unico che svuota la coda
+│   ├── agentos_client.py         # run in streaming e passi mostrati all'utente
+│   ├── memoria.py                # memoria per utente come file, caricata a ogni run
+│   └── utente.py                 # l'utente della run, visibile al guard e ai tool
+├── interfaces/
+│   └── telegram_polling.py       # bot: scrive in coda, ospita il worker, bottoni di approvazione
 ├── workflows/
 │   ├── <scheduled_workflow>.py
 │   └── propose_confirm.py        # se autonomy = propose-and-confirm
@@ -520,9 +558,13 @@ I template sono in `${CLAUDE_PLUGIN_ROOT}/skills/agentify/templates/`. Hanno pla
 - `requirements.txt`: aggiungi le dipendenze dell'engine + provider LLM scelti
   - Per Agno: `agno`, `anthropic`, `google-genai`, `deepseek`, `openai`, `apscheduler`, `python-dotenv`, `pyyaml`, `pytest`
   - Per interfaccia Telegram (opzionale): `pyTelegramBotAPI`
+  - Per la coda e il worker (`agent/runtime/`): `httpx` (già con agno), il resto è libreria standard
   - Il tool layer è stdlib-only (nessuna dipendenza aggiuntiva); `lsp` usa il server LSP di sistema se presente
 - `.env.example`: chiavi API per i modelli scelti + variabili runtime AgentOS + variabili dominio
   - Se scaffoldi Telegram: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_USERS` (whitelist user_id)
+  - Coda e worker: `AGENT_RUNTIME_DB` (default `data/agent_runtime.db`), `AGENT_MEMORIA_DIR`
+    (default `data/memoria`), `REVISIONE_MEMORIA_ORE` (default 24, 0 = mai), `INBOX_TOKEN`
+    (solo se altri sistemi mandano eventi a `POST /inbox`)
 
 ### File template chiave
 
@@ -544,7 +586,9 @@ I template sono in `${CLAUDE_PLUGIN_ROOT}/skills/agentify/templates/`. Hanno pla
 | `agno/workflow_*.py.template` | ALTA — molto specifico al dominio |
 | `agno/Dockerfile.agent.template` | BASSA — può essere copia identica |
 | `agno/runbook.md.template` | MEDIA — cambiano comandi specifici |
-| `agno/telegram_polling.py.template` | BASSA — quasi-copia (passi dell'agente in diretta), parametrizza solo team_id e env vars |
+| `agno/telegram_polling.py.template` | BASSA — quasi-copia (coda + worker, passi in diretta, bottoni di approvazione), parametrizza solo team_id e env vars |
+| `agno/runtime/*.py.template` → `agent/runtime/` | BASSA — copia diretta (solo `worker.py` ha l'id del Team) |
+| `agno/tools/timers.py.template` → `agent/tools/timers.py` | BASSA — copia diretta |
 | `agno/telegram_setup.md` | BASSA — copia diretta come guida nel progetto target |
 | `agno/startagent.bat.template` / `stopagent.bat.template` | BASSA — parametrizza solo il nome agente |
 | `agno/role_scout.py.template` | BASSA — quasi-copia; modello dal manifesto |
@@ -566,15 +610,20 @@ chat consumer-facing. Pattern raccomandato: **Telegram**.
 
 | Modalità | Quando | Cosa scaffolda |
 |---|---|---|
-| **Polling bot standalone** (default dev) | localhost, no tunnel pubblico | `agent/interfaces/telegram_polling.py` |
-| **Native Agno interface** (default prod) | server con URL pubblico + webhook | attivazione condizionale in `main.py` |
+| **Polling bot + worker** (default) | qualunque agente che parla con persone nel tempo; localhost, no tunnel pubblico | `agent/interfaces/telegram_polling.py` + `agent/runtime/` |
+| **Native Agno interface** | solo chat semplice, server con URL pubblico + webhook | attivazione condizionale in `main.py`: chiama l'agente direttamente, **senza** coda, promemoria né approvazioni in chat |
 
 Pattern Agno: `agno.os.interfaces.{telegram, slack, whatsapp, a2a, agui}`. Lo scaffolding copre
 Telegram; le altre interface seguono lo stesso schema (sostituibili dall'utente).
 
+**Il bot non chiama l'agente:** scrive ogni messaggio nella coda e torna ad ascoltare; il
+worker, nello stesso processo, risponde (vedi "Agente sempre attivo" in Fase 3.5). Più
+messaggi di seguito ricevono una risposta sola; le approvazioni arrivano con i bottoni
+Approva / Rifiuta, e decide solo l'utente a cui sono state chieste.
+
 **Chi scrive vede l'agente lavorare.** Una richiesta può durare minuti: senza segnali
-la persona pensa che il bot sia bloccato. Il polling bot chiede ad AgentOS la risposta in
-streaming e aggiorna **un solo messaggio di stato** con i passi mentre accadono
+la persona pensa che il bot sia bloccato. Il worker chiede ad AgentOS la risposta in
+streaming e il bot aggiorna **un solo messaggio di stato** con i passi mentre accadono
 (`⏳ read_file src/app.py` → `✓`, `affidato a coder`, `✗` se un tool fallisce), al
 massimo una volta al secondo per i limiti di Telegram; alla fine manda la risposta.
 L'interface nativa usa `streaming=True`: la risposta compare mentre l'agente la scrive.
@@ -597,8 +646,11 @@ scrivere al bot accede all'agente. Due livelli:
 **Setup Telegram (step-by-step)**:
 1. `@BotFather` su Telegram → `/newbot` → ottieni token
 2. Aggiungi `TELEGRAM_BOT_TOKEN=...` a `.env`
-3. Polling (dev): `python -m agent.interfaces.telegram_polling` (AgentOS già up)
-4. Webhook (prod): URL pubblico + setWebhook → attivazione automatica in `main.py`
+3. Polling + worker: `python -m agent.interfaces.telegram_polling` (AgentOS già up)
+4. Webhook nativo (solo chat semplice): URL pubblico + setWebhook → attivazione automatica in `main.py`
+5. Altri sistemi che mandano eventi: `INBOX_TOKEN` nel `.env` → `POST /inbox` con
+   `Authorization: Bearer <token>`; senza Telegram il worker gira da solo con
+   `python -m agent.runtime.worker` (esiti nel log, approvazioni con `--approva <id>`)
 
 Vedi `templates/agno/telegram_setup.md` per la guida copiabile.
 
@@ -610,6 +662,9 @@ Genera lo script wrapper per lo scheduler del sistema:
 - **cron/systemd** → `scripts/ops-run.sh`: stessi principi; `flock` per il lock.
 
 Non installare lo scheduler automaticamente se l'utente non lo chiede. Fornisci il comando da eseguire o una procedura chiara in `RUNBOOK.md`.
+
+Lo scheduler di sistema è per le attività ricorrenti **fisse**. Ciò che l'agente decide da sé
+mentre lavora ("ricontrolla domani") va nei suoi timer (`ricordami`), che passano dalla coda.
 
 ---
 
@@ -634,7 +689,9 @@ pytest agent/tests/test_guard.py -v
 Verifica deterministica del tool-guard:
 - tool call su path allowlisted → eseguito
 - tool call su denylist (path sensibile, comando distruttivo) → DENY + audit entry
-- tool call `propose` → NON eseguito, proposta in `OUTBOX.md`
+- tool call `propose` → NON eseguito, proposta in `OUTBOX.md`; in una run con utente
+  diventa un'approvazione, e dopo un "approva" la stessa chiamata passa una volta sola
+- i comandi lanciati dai tool non vedono le chiavi API (`ambiente_figlio()`)
 - superamento `kill_switch_limit` → DENY delle scritture, ma diagnosi e
   `git_revert_to_checkpoint` restano possibili entro `recovery_grace`; esaurita
   la grazia, DENY di tutto
@@ -708,6 +765,15 @@ almeno un tool: il messaggio di stato deve mostrare i passi mentre l'agente lavo
 chiudersi con "Fatto (N passi)", seguito dalla risposta. Se hai settato
 `TELEGRAM_ALLOWED_USERS`, prova da un account non in whitelist → deve rifiutare.
 
+Poi il ciclo sempre attivo:
+- **due messaggi di seguito** → una sola risposta, che tiene conto di entrambi;
+- **"ricordami fra 2 minuti di …"** → dopo 2 minuti l'agente scrive nella stessa chat
+  (o non scrive, se non ha niente da dire);
+- **un'azione con permesso `propose`** → arriva il messaggio con Approva / Rifiuta; dopo
+  "Approva" l'agente la esegue e risponde; ripetendo la richiesta chiede di nuovo;
+- **ferma il bot a metà di una risposta e riavvialo** → l'evento viene ripreso, non perso;
+- **`/new`** → l'agente non ricorda la conversazione, ma ricorda ciò che ha in memoria.
+
 ---
 
 ## Manutenzione dell'harvest opencode
@@ -778,11 +844,17 @@ Un run schedulato senza kill-switch può macinare migliaia di tool call (e token
 
 ### A10. File ops come database
 
-`STATE.md`/`OUTBOX.md` sono journal umani. Se il workflow ha bisogno di stato transazionale, usa il DB dell'engine (Agno sessions) o un file strutturato dedicato.
+`STATE.md`/`OUTBOX.md` sono journal umani. Se il workflow ha bisogno di stato transazionale, usa il DB dell'engine (Agno sessions) o lo store di `agent/runtime/` (coda, timer, approvazioni).
 
-### A11. Segreti nei log/audit
+### A10b. Ogni sorgente chiama l'agente direttamente
 
-Il guard non deve loggare contenuto dei file letti, valori di `.env`, o input completi se contengono dati di dominio sensibili. API key mai in repo: env vars / secret manager / `.env` gitignored.
+Bot, webhook e timer che chiamano l'agente da soli: due messaggi ravvicinati fanno due run in
+parallelo sulla stessa sessione, un crash perde l'evento, un webhook ripetuto fa due volte lo
+stesso lavoro. Ogni sorgente scrive nella coda e risponde subito; uno e un solo worker la svuota.
+
+### A11. Segreti nei log/audit, o nell'ambiente dei comandi
+
+Il guard non deve loggare contenuto dei file letti, valori di `.env`, o input completi se contengono dati di dominio sensibili. API key mai in repo: env vars / secret manager / `.env` gitignored. E mai nell'ambiente dei processi lanciati dai tool: passano per `ambiente_figlio()`; se un comando del progetto ha bisogno di una variabile, aggiungila ad `AMBIENTE_AMMESSO` solo se non è un segreto.
 
 ### A12. "Verde = buono" (rubber-stamping)
 
@@ -808,6 +880,7 @@ Prima di dichiarare "fatto":
 6b. Il propose-and-confirm del coding-agent è **sul diff** (`git_propose_diff`) e non sulla singola `edit`? Con `edit: propose` il ciclo edit→verify non può chiudersi.
 7. Se c'è il coding-agent: definition-of-done dichiarata nel manifesto, Scout nel team, golden task presi da manutenzioni reali, e le instructions impongono il ciclo orienta→checkpoint→edit→verify→chiudi (con `project_context` obbligatorio al passo 1 e `log_decision` alla chiusura)?
 7b. Gate anti-degrado attivi: lint `required`, almeno una metrica non-decrescente **con `metric_pattern` e `required: true`** (e nessuna pipe POSIX nei comandi della definition-of-done), tetto diff, churn limit, e policy di revisione OUTBOX nel RUNBOOK?
+7c. Se l'agente parla con persone nel tempo: bot in polling con coda e worker unico (non l'interface nativa), memoria per utente decisa nell'intervista, approvazioni in chat provate con un "approva" e un "rifiuta"?
 8. I template sono renderizzati con valori reali: nessun `{{ placeholder }}` **e nessun `TODO durante scaffolding`** nei file finali (vedi A6)?
 9. Ho lanciato smoke test (e guard test se applicabile) e ottenuto pass?
 10. Ho documentato il deploy in `runbook.md` (e l'operatività in `docs/ops/RUNBOOK.md` se schedulato)?
