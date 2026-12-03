@@ -28,6 +28,9 @@ from agno.tools.mcp import MCPTools
 from agent.skill_loader import load_skills, skills_summary, make_skill_tool
 from agent._models import resolve_model
 from agent.roles.orchestrator import ORCHESTRATOR_INSTRUCTIONS
+from agent.runtime.memoria import MEMORIA_TOOLS, istruzioni_con_memoria
+from agent.runtime.utente import con_utente
+from agent.tools.timers import TIMER_TOOLS
 {% for r in models.roles.keys() %}{% if r != 'orchestrator' %}from agent.roles.{{ r }} import build_{{ r }}
 {% endif %}{% endfor %}
 
@@ -75,9 +78,12 @@ def build_team() -> Team:
         name="{{ identity.name }}",
         model=orchestrator_model,
         members=[{% for r in models.roles.keys() %}{% if r != 'orchestrator' %}{{ r }}{% if not loop.last %}, {% endif %}{% endif %}{% endfor %}],
-        instructions=instructions + "\n\n" + ORCHESTRATOR_INSTRUCTIONS,
+        # istruzioni calcolate a ogni run: quelle fisse + la memoria dell'utente della run
+        # (nel prompt di sistema, non nel messaggio: non si accumula nella storia)
+        instructions=istruzioni_con_memoria(instructions + "\n\n" + ORCHESTRATOR_INSTRUCTIONS),
         mode=team_mode,
-        tools=common_tools,
+        tools=common_tools + MEMORIA_TOOLS + TIMER_TOOLS,
+        tool_hooks=[con_utente],   # il guard e i tool sanno per quale utente lavora la run
         add_history_to_context=True,
         num_history_runs=20,
         add_team_history_to_members=True,
@@ -88,7 +94,9 @@ def build_agentos() -> AgentOS:
     """Wrap the team in AgentOS with persistent storage.
 
     Se TELEGRAM_BOT_TOKEN è settato in .env, attiva l'interface Telegram nativa
-    di Agno (modalità webhook, richiede URL pubblico in prod).
+    di Agno (modalità webhook, richiede URL pubblico in prod). L'interface nativa
+    chiama l'agente direttamente: niente coda, promemoria né approvazioni in chat.
+    Per un agente sempre attivo usa il bot in polling (coda + worker unico).
     """
     from agno.db.sqlite import SqliteDb
 
@@ -113,11 +121,41 @@ def build_agentos() -> AgentOS:
     )
 
 
+def aggiungi_inbox(app) -> None:
+    """POST /inbox: l'handler della coda di eventi per webhook e altri sistemi. Scrive l'evento e
+    risponde subito (202); lo elabora il worker. Attivo solo con INBOX_TOKEN nel .env, e chi chiama
+    deve mandarlo come `Authorization: Bearer <token>`. Corpo JSON:
+    {"utente": "...", "testo": "...", "tipo": "webhook", "fonte": "...", "id_fonte": "...",
+     "rispondi_a": {"canale": "telegram", "chat_id": 123}}
+    id_fonte e' l'id dell'evento nel sistema che lo manda: un secondo invio uguale viene scartato."""
+    import hmac
+    from fastapi import Header, HTTPException, Request
+    from agent.runtime.store import Store
+
+    token = os.getenv("INBOX_TOKEN")
+    if not token:
+        return
+    store = Store()
+
+    @app.post("/inbox", status_code=202)
+    async def inbox(request: Request, authorization: str = Header(default="")):
+        if not hmac.compare_digest(authorization, f"Bearer {token}"):
+            raise HTTPException(status_code=401, detail="token mancante o sbagliato")
+        e = await request.json()
+        if not isinstance(e, dict) or not e.get("utente") or not e.get("testo"):
+            raise HTTPException(status_code=422, detail="servono 'utente' e 'testo'")
+        eid = store.aggiungi_evento(str(e["utente"]), str(e.get("tipo") or "webhook"), str(e["testo"])[:20000],
+                                    fonte=str(e.get("fonte") or "webhook"), id_fonte=e.get("id_fonte"),
+                                    rispondi_a=e.get("rispondi_a"))
+        return {"id": eid, "duplicato": eid is None}
+
+
 def main():
     agent_os = build_agentos()
     host = os.getenv("AGENTOS_HOST", "localhost")
     port = int(os.getenv("AGENTOS_PORT", "7777"))
     app = agent_os.get_app()
+    aggiungi_inbox(app)
     agent_os.serve(app, host=host, port=port)
 
 

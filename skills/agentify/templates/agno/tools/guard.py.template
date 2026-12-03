@@ -10,7 +10,16 @@ enforcement meccanico, in ordine di costo:
 2. Denylist baseline (path sensibili, comandi distruttivi) + PROJECT_DENYLIST
 3. Churn detector (edit ripetuti sullo stesso file senza un verify() VERDE)
 4. Permessi per tool (allow / propose / deny, pattern per shell e path)
-5. propose -> la richiesta viene accodata in OUTBOX.md, NON eseguita
+5. propose -> la richiesta NON viene eseguita. Se la run lavora per un utente
+   (worker e coda di eventi, vedi agent/runtime/), diventa un'approvazione che
+   gli arriva in chat: la sua risposta torna come evento e riprende la sessione,
+   e la stessa identica chiamata passa una volta. Nelle run senza utente (cron)
+   resta una voce in OUTBOX.md da applicare a mano.
+
+I processi che i tool lanciano (shell, verify, git, ripgrep, language server)
+ricevono l'ambiente di `ambiente_figlio()`: solo le variabili di AMBIENTE_AMMESSO.
+L'agente ha le chiavi API nel suo processo (le carica da .env); senza questo filtro
+le erediterebbe ogni comando, compreso il codice del progetto lanciato da pytest.
 
 ================================================================================
 COME CUSTOMIZZARE PER IL TUO PROGETTO:
@@ -74,6 +83,8 @@ PERMISSIONS = {
     "verify": "allow",   # esegue solo la definition-of-done dichiarata
     "gitops": "allow",   # vincolato by-construction: solo branch agent/*, mai push
     "context": "allow",  # project_context read-only; log_decision append-only sul journal
+    "timer": "allow",    # promemoria dell'agente: solo per l'utente della run, con un tetto
+    "memoria": "allow",  # file di memoria dell'utente della run, con un tetto di dimensione
     "edit": {{ permissions.edit | default('"allow"') }},
     "write": {{ permissions.write | default('"allow"') }},
     "apply_patch": {{ permissions.apply_patch | default('"allow"') }},
@@ -87,6 +98,34 @@ SENSITIVE_PATHS = [
     "**/*.pem", "**/*.key", "**/id_rsa*",
     {{ sensitive_paths_extra | default("") }}
 ]
+
+# Variabili d'ambiente che passano ai processi lanciati dai tool. Tutto il resto
+# (chiavi API, token, password, URL con credenziali) resta nel processo dell'agente.
+# Aggiungi qui solo cio' che serve ai comandi del progetto e non e' un segreto.
+AMBIENTE_AMMESSO = {
+    "PATH", "PATHEXT", "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC",
+    "HOME", "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "USER", "USERNAME", "LOGNAME",
+    "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "PROGRAMFILES", "PROGRAMFILES(X86)",
+    "TEMP", "TMP", "TMPDIR", "LANG", "LANGUAGE", "TZ", "TERM", "SHELL",
+    "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE", "OS",
+    "VIRTUAL_ENV", "PYTHONIOENCODING", "PYTHONUTF8", "PYTHONPATH",
+    "NODE_ENV", "GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME",
+    "GIT_COMMITTER_EMAIL",
+    {{ ambiente_ammesso_extra | default("") }}
+}
+# Rete di sicurezza: anche se ammessa per errore, una variabile con questi nomi non passa.
+_SEGRETO_RE = re.compile(r"KEY|TOKEN|SECRET|PASSW|CREDENTIAL|AUTH|COOKIE|SESSION", re.IGNORECASE)
+
+
+def ambiente_figlio() -> dict:
+    """L'ambiente per un processo lanciato da un tool: solo AMBIENTE_AMMESSO, mai segreti."""
+    env = {}
+    for k, v in os.environ.items():
+        ku = k.upper()
+        if (ku in AMBIENTE_AMMESSO or ku.startswith("LC_")) and not _SEGRETO_RE.search(ku):
+            env[k] = v
+    return env
+
 
 # Comandi shell negati sempre, qualunque sia il permesso pattern.
 DESTRUCTIVE_SHELL_RE = re.compile(
@@ -251,6 +290,9 @@ class Guard:
             self._audit(tool_name, detail_str, "DENY", "permission", reason)
             raise GuardDenied(reason)
         if action == "propose":
+            utente = utente_corrente()
+            if utente:
+                return self._approvazione(utente, tool_name, detail, detail_str)
             self._propose(tool_name, detail)
             self._audit(tool_name, detail_str, "PROPOSE", "permission", "accodato in OUTBOX")
             raise GuardProposed(
@@ -281,6 +323,31 @@ class Guard:
             return _match_pattern_perm(perm, _rel(detail.get("file_path", "")))
         return perm if isinstance(perm, str) else "propose"
 
+    def _approvazione(self, utente, tool_name, detail, detail_str):
+        """propose con un utente: un'approvazione gia' data passa una volta, altrimenti
+        si chiede all'utente e la run si chiude. La risposta torna come evento."""
+        from agent.runtime.store import Store
+        store = Store()
+        esito = store.usa_approvazione(utente, tool_name, detail)
+        if esito and esito["stato"] == "approvata":
+            self._audit(tool_name, detail_str, "ALLOW", "approvazione",
+                        f"approvata da {esito.get('deciso_da') or utente} (#{esito['id']})")
+            return None
+        if esito and esito["stato"] == "rifiutata":
+            reason = (f"l'utente ha RIFIUTATO questa azione (proposta #{esito['id']}). "
+                      "Non riproporla: cerca un'altra strada o spiega cosa non puoi fare.")
+            self._audit(tool_name, detail_str, "DENY", "approvazione", reason)
+            raise GuardDenied(reason)
+        aid = store.proponi(utente, tool_name, detail)
+        self._propose(tool_name, detail)  # resta anche nel journal umano
+        self._audit(tool_name, detail_str, "PROPOSE", "approvazione", f"chiesta all'utente (#{aid})")
+        raise GuardProposed(
+            f"azione '{tool_name}' NON eseguita: serve l'approvazione dell'utente (proposta #{aid}), "
+            "che gliela chiede a fine run. Chiudi la run: di' in una riga cosa aspetti e perche'. "
+            "Quando risponde riceverai un messaggio; se approva, rifai ESATTAMENTE la stessa "
+            "chiamata e passera' una volta."
+        )
+
     def _propose(self, tool_name, detail):
         OPS_DIR.mkdir(parents=True, exist_ok=True)
         entry = (
@@ -306,6 +373,15 @@ class Guard:
                 f.write(line)
         except Exception:
             pass
+
+
+def utente_corrente():
+    """L'utente per cui lavora la run (impostato dall'hook dei tool), o None nelle run cron."""
+    try:
+        from agent.runtime.utente import UTENTE
+    except ImportError:
+        return None
+    return UTENTE.get()
 
 
 def _pid_alive(pid):

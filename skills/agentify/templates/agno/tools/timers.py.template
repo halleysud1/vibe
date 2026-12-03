@@ -1,0 +1,82 @@
+"""Promemoria che l'agente si fissa da solo ("ricontrolla domani se ha risposto").
+
+Il promemoria e' per l'utente della run: quando scade diventa un evento nella sua coda e
+l'agente si risveglia nella stessa sessione, con la nota che si era lasciato. Senza utente
+(run cron) non c'e' a chi riportarlo: per le attivita' ricorrenti fisse usa lo scheduler.
+
+File generico: copialo as-is in agent/tools/timers.py.
+"""
+from __future__ import annotations
+
+import time
+from datetime import datetime
+
+from agno.run import RunContext
+
+from agent.runtime.store import Store
+from agent.tools.guard import GUARD
+
+MIN_S = 60                    # non prima di un minuto
+MAX_S = 366 * 24 * 3600       # non oltre un anno
+
+
+def _quando(tra_minuti, alle) -> float:
+    if alle:
+        ts = datetime.fromisoformat(alle).timestamp()
+    elif tra_minuti is not None:
+        ts = time.time() + float(tra_minuti) * 60
+    else:
+        raise ValueError("indica tra_minuti oppure alle")
+    if not (time.time() + MIN_S - 1 <= ts <= time.time() + MAX_S):
+        raise ValueError("il promemoria deve scadere fra un minuto e un anno")
+    return ts
+
+
+def ricordami(nota: str, tra_minuti: float | None = None, alle: str | None = None,
+              ogni_minuti: float | None = None, run_context: RunContext = None) -> str:
+    """Fissa un promemoria per te stesso: quando scade ti risvegli in questa conversazione con la
+    nota. Usalo per ricontrollare qualcosa piu' tardi invece di aspettare o di dimenticartene.
+
+    - nota: cosa dovrai fare e perche', scritta per te stesso fra qualche ora o giorno.
+    - tra_minuti: fra quanti minuti; oppure alle: data e ora ISO (es. '2026-12-03T09:00').
+    - ogni_minuti: solo per qualcosa che si ripete (es. 1440 = ogni giorno).
+    """
+    utente = getattr(run_context, "user_id", None)
+    if not utente:
+        return "ERRORE: questa run non ha un utente a cui riportare il promemoria"
+    GUARD.gate("timer", {"nota": nota[:200], "tra_minuti": tra_minuti, "alle": alle, "ogni_minuti": ogni_minuti})
+    try:
+        scade = _quando(tra_minuti, alle)
+        ogni = float(ogni_minuti) * 60 if ogni_minuti else None
+        if ogni is not None and ogni < MIN_S * 5:
+            raise ValueError("una ripetizione non puo' essere piu' frequente di 5 minuti")
+        tid = Store().aggiungi_timer(utente, nota, scade, ogni)
+    except ValueError as e:
+        return f"ERRORE: {e}"
+    quando = datetime.fromtimestamp(scade).isoformat(timespec="minutes")
+    return f"ok: promemoria #{tid} per il {quando}" + (f", poi ogni {ogni_minuti:g} minuti" if ogni else "")
+
+
+def promemoria_attivi(run_context: RunContext = None) -> str:
+    """I promemoria attivi che ti sei fissato per questo utente."""
+    utente = getattr(run_context, "user_id", None)
+    if not utente:
+        return "nessun utente in questa run"
+    GUARD.gate("timer", {"azione": "elenco"})
+    righe = [f"#{t['id']} {datetime.fromtimestamp(t['scade']).isoformat(timespec='minutes')} "
+             f"{'(ripete) ' if t['ogni_s'] else ''}{t['nota'][:120]}"
+             for t in Store().timer_attivi(utente) if not t["nome"]]
+    return "\n".join(righe) or "nessun promemoria attivo"
+
+
+def annulla_promemoria(promemoria_id: int, run_context: RunContext = None) -> str:
+    """Annulla un promemoria che non serve piu'."""
+    utente = getattr(run_context, "user_id", None)
+    if not utente:
+        return "nessun utente in questa run"
+    GUARD.gate("timer", {"azione": "annulla", "id": promemoria_id})
+    ok = Store().annulla_timer(utente, int(promemoria_id))
+    return f"ok: promemoria #{promemoria_id} annullato" if ok else f"promemoria #{promemoria_id} non trovato"
+
+
+TIMER_TOOLS = [ricordami, promemoria_attivi, annulla_promemoria]

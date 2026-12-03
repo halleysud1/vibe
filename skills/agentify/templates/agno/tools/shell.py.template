@@ -9,7 +9,7 @@ dal tool-guard PRIMA dell'esecuzione.
 """
 import subprocess
 
-from agent.tools.guard import GUARD, PROJECT_ROOT
+from agent.tools.guard import GUARD, PROJECT_ROOT, ambiente_figlio
 
 DEFAULT_TIMEOUT = 120
 MAX_OUTPUT = 30000
@@ -32,7 +32,7 @@ def run_shell(command: str, timeout: int = DEFAULT_TIMEOUT, reason: str = "") ->
     try:
         r = subprocess.run(
             command, shell=True, capture_output=True, text=True,
-            timeout=timeout, cwd=str(PROJECT_ROOT),
+            timeout=timeout, cwd=str(PROJECT_ROOT), env=ambiente_figlio(),
             encoding="utf-8", errors="replace",
         )
     except subprocess.TimeoutExpired:

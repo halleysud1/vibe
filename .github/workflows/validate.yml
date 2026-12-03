@@ -114,7 +114,14 @@ jobs:
             "templates/cartella/CLAUDE.md" \
             "templates/cartella/PROJECT_SPEC.md" \
             "templates/skill-stub/SKILL.md" \
-            "tests/contract/test_agno_contract.py"
+            "tests/contract/test_agno_contract.py" \
+            "tests/contract/test_always_on.py" \
+            "skills/agentify/templates/agno/runtime/store.py.template" \
+            "skills/agentify/templates/agno/runtime/worker.py.template" \
+            "skills/agentify/templates/agno/runtime/agentos_client.py.template" \
+            "skills/agentify/templates/agno/runtime/memoria.py.template" \
+            "skills/agentify/templates/agno/runtime/utente.py.template" \
+            "skills/agentify/templates/agno/tools/timers.py.template"
           do
             if [ ! -f "$f" ]; then
               echo "  Missing: $f"
@@ -284,7 +291,7 @@ jobs:
           # I template parlano con Agno/AgentOS per nomi di parametri e formati: una versione che li
           # cambia non da' errore, ignora un parametro o risponde 422. Aggiornare il pin = rieseguire
           # questi test e aggiornare i template se falliscono.
-          python3 -m pip install -q "agno[os]==2.6.4" anthropic openai google-genai "sqlalchemy[asyncio]" fastapi httpx python-multipart requests pytest
+          python3 -m pip install -q "agno[os]==2.6.4" anthropic openai google-genai "sqlalchemy[asyncio]" fastapi httpx python-multipart requests jinja2 pytest
           python3 -m pytest tests/contract -q
 
       - name: Summary

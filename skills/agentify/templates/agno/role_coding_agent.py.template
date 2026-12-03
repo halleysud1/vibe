@@ -10,6 +10,7 @@ from pathlib import Path
 from agno.agent import Agent
 from agent._models import resolve_model
 from agent.tools import CODING_AGENT_TOOLS
+from agent.runtime.utente import con_utente
 
 # Renderizzato dallo scaffolding: contenuto di prompts/coding_agent/<variante>.md
 # con {{ identity.name }}, {{ identity.description }}, {{ boundaries }} sostituiti,
@@ -96,6 +97,7 @@ usano Z?) delega allo Scout invece di leggere tu decine di file. Regole:
 
 def build_coding_agent(cfg: dict, base_instructions: str, common_tools: list) -> Agent:
     return Agent(
+        tool_hooks=[con_utente],  # il guard sa per quale utente lavora la run
         name="CodingAgent",
         role=cfg["description"],
         model=resolve_model(cfg["default"]),

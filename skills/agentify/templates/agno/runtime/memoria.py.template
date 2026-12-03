@@ -1,0 +1,122 @@
+"""Memoria dell'agente per ogni utente, come cartella di file (default data/memoria/<utente>/).
+
+Cosa si salva: solo cio' che l'agente non puo' ritrovare altrove. Se un dato vive in un altro
+sistema (un ticket, un documento, un record del gestionale) si salva il rimando, non la copia.
+
+- `istruzioni.md` — cio' che l'utente ha chiesto di fare sempre o mai ("rispondimi in breve",
+  "non toccare il branch main"). Caricato a ogni run.
+- `note.md` — cio' che l'agente ha capito dell'utente: ruolo, preferenze, correzioni ricevute.
+  Caricato a ogni run.
+- `progressi/<attivita>.md` — a che punto e' ogni attivita' in corso, cosa manca, dove sono le
+  cose. Caricati a ogni run; si eliminano quando l'attivita' e' chiusa.
+
+La memoria entra nelle istruzioni di sistema della run (vedi `istruzioni_con_memoria`), non nel
+messaggio: cosi' non si accumula nella storia della sessione e la parte fissa del prompt resta in
+cache. La sessione si accorcia o si riapre e perde dettagli: cio' che deve restare va scritto qui
+DURANTE la run. Una revisione periodica (timer `revisione-memoria`, vedi worker) la riordina.
+
+File generico: copialo as-is in agent/runtime/memoria.py.
+"""
+from __future__ import annotations
+
+import os
+import re
+from pathlib import Path
+
+from agno.run import RunContext
+
+from agent.tools.guard import GUARD
+
+RADICE = Path(os.getenv("AGENT_MEMORIA_DIR", "data/memoria"))
+MAX_FILE = 8000          # caratteri per file: la memoria deve restare snella
+MAX_TOTALE = 16000       # caratteri caricati a ogni run, tutti i file insieme
+FISSI = ("istruzioni", "note")
+
+
+def cartella(utente: str) -> Path:
+    return RADICE / re.sub(r"[^\w.-]+", "_", utente or "anonimo")
+
+
+def _percorso(utente: str, file: str) -> Path:
+    file = (file or "").strip().removesuffix(".md")
+    if file in FISSI:
+        return cartella(utente) / f"{file}.md"
+    m = re.fullmatch(r"progressi/([\w.-]{1,60})", file)
+    if not m:
+        raise ValueError("file di memoria non valido: usa 'istruzioni', 'note' o 'progressi/<nome>'")
+    return cartella(utente) / "progressi" / f"{m.group(1)}.md"
+
+
+def testo_memoria(utente: str | None) -> str:
+    """La memoria dell'utente da mettere nel prompt, nei limiti di MAX_TOTALE."""
+    if not utente:
+        return ""
+    base = cartella(utente)
+    parti = []
+    for nome in FISSI:
+        p = base / f"{nome}.md"
+        if p.is_file():
+            parti.append(f"### {nome}\n{p.read_text(encoding='utf-8').strip()}")
+    prog = sorted((base / "progressi").glob("*.md")) if (base / "progressi").is_dir() else []
+    for p in prog:
+        parti.append(f"### progressi/{p.stem}\n{p.read_text(encoding='utf-8').strip()}")
+    testo = "\n\n".join(parti)
+    if len(testo) > MAX_TOTALE:
+        testo = testo[:MAX_TOTALE] + "\n... (memoria troncata: va riordinata, togli le voci superate)"
+    return testo
+
+
+def istruzioni_con_memoria(base: str):
+    """Istruzioni del Team calcolate a ogni run: quelle fisse + la memoria dell'utente della run."""
+    def istruzioni(run_context=None):
+        utente = getattr(run_context, "user_id", None)
+        mem = testo_memoria(utente)
+        if not mem:
+            return base
+        return (base + "\n\n## Memoria su questo utente\n"
+                "Scritta da te nelle run precedenti con memoria_scrivi. Tienila aggiornata: "
+                "quando qualcosa cambia, correggi il file invece di aggiungere.\n\n" + mem)
+    return istruzioni
+
+
+def memoria_scrivi(file: str, testo: str, modo: str = "sostituisci", run_context: RunContext = None) -> str:
+    """Scrive nella memoria dell'utente per cui stai lavorando. Usala durante la run per cio' che
+    deve restare fra una conversazione e l'altra e che non si ritrova altrove.
+
+    - file: 'istruzioni' (cio' che l'utente ti chiede di fare sempre o mai), 'note' (cio' che hai
+      capito di lui: ruolo, preferenze, correzioni), 'progressi/<attivita>' (a che punto e'
+      un'attivita' in corso; eliminalo con memoria_elimina quando e' chiusa).
+    - modo: 'sostituisci' riscrive il file (preferiscilo: correggi invece di accumulare) oppure
+      'aggiungi' appende in fondo.
+    - Se un dato vive in un altro sistema, salva il rimando (id, link), non la copia.
+    """
+    utente = getattr(run_context, "user_id", None)
+    if not utente:
+        return "ERRORE: questa run non ha un utente: la memoria e' per utente"
+    GUARD.gate("memoria", {"file": file, "modo": modo, "caratteri": len(testo)})
+    p = _percorso(utente, file)
+    nuovo = testo.strip()
+    if modo == "aggiungi" and p.is_file():
+        nuovo = p.read_text(encoding="utf-8").rstrip() + "\n" + nuovo
+    if len(nuovo) > MAX_FILE:
+        return (f"ERRORE: {file} supererebbe {MAX_FILE} caratteri ({len(nuovo)}). Riscrivilo piu' "
+                "corto con modo='sostituisci': tieni solo cio' che serve ancora.")
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(nuovo + "\n", encoding="utf-8")
+    return f"ok: {file} ({len(nuovo)} caratteri)"
+
+
+def memoria_elimina(file: str, run_context: RunContext = None) -> str:
+    """Elimina un file di memoria dell'utente (di solito 'progressi/<attivita>' chiusa)."""
+    utente = getattr(run_context, "user_id", None)
+    if not utente:
+        return "ERRORE: questa run non ha un utente"
+    GUARD.gate("memoria", {"file": file, "modo": "elimina"})
+    p = _percorso(utente, file)
+    if not p.is_file():
+        return f"{file}: non c'era"
+    p.unlink()
+    return f"ok: {file} eliminato"
+
+
+MEMORIA_TOOLS = [memoria_scrivi, memoria_elimina]

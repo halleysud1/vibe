@@ -15,7 +15,7 @@ import subprocess
 import threading
 from pathlib import Path
 
-from agent.tools.guard import GUARD, PROJECT_ROOT
+from agent.tools.guard import GUARD, PROJECT_ROOT, ambiente_figlio
 
 # CUSTOMIZE dal manifesto (tools.lsp_servers). Esempi comuni:
 LSP_SERVERS = {{ lsp_servers | default('{".py": ["pyright-langserver", "--stdio"], ".ts": ["typescript-language-server", "--stdio"]}') }}
@@ -27,7 +27,7 @@ class _LspClient:
     def __init__(self, cmd):
         self.proc = subprocess.Popen(
             cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL, cwd=str(PROJECT_ROOT),
+            stderr=subprocess.DEVNULL, cwd=str(PROJECT_ROOT), env=ambiente_figlio(),
         )
         self._id = 0
         self._responses = {}

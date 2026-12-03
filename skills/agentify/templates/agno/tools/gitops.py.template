@@ -14,7 +14,7 @@ valuta il tool 'gitops' nel suo complesso.
 import re
 import subprocess
 
-from agent.tools.guard import GUARD, OUTBOX_FILE, PROJECT_ROOT
+from agent.tools.guard import GUARD, OUTBOX_FILE, PROJECT_ROOT, ambiente_figlio
 
 _BRANCH_PREFIX = "agent/"
 
@@ -27,7 +27,7 @@ MAX_PROPOSE_DIFF_LINES = {{ max_propose_diff_lines | default(400) }}
 def _git(*args, check=True):
     r = subprocess.run(
         ["git", *args], capture_output=True, text=True, timeout=60,
-        cwd=str(PROJECT_ROOT), encoding="utf-8", errors="replace",
+        cwd=str(PROJECT_ROOT), env=ambiente_figlio(), encoding="utf-8", errors="replace",
     )
     if check and r.returncode != 0:
         raise RuntimeError(f"git {' '.join(args)}: {r.stderr.strip()[:300]}")

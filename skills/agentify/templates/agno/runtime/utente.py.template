@@ -1,0 +1,22 @@
+"""Per chi lavora la run: l'utente arriva da AgentOS in `run_context.user_id` (il worker lo manda
+con ogni richiesta) e un hook dei tool lo rende visibile al tool-guard e ai tool.
+
+Ogni Agent e il Team ricevono `tool_hooks=[con_utente]` (vedi main.py e i ruoli). Le run senza
+utente (cron, CLI) lasciano UTENTE vuoto: il guard torna al comportamento con OUTBOX.md.
+
+File generico: copialo as-is in agent/runtime/utente.py.
+"""
+from __future__ import annotations
+
+from contextvars import ContextVar
+
+UTENTE: ContextVar[str | None] = ContextVar("utente_run", default=None)
+
+
+def con_utente(function_name, function_call, arguments, run_context=None):
+    """Hook di Agno attorno a ogni tool: imposta l'utente della run per la durata della chiamata."""
+    token = UTENTE.set(getattr(run_context, "user_id", None) or None)
+    try:
+        return function_call(**arguments)
+    finally:
+        UTENTE.reset(token)
