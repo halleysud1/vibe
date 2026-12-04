@@ -18,9 +18,16 @@ La cartella può essere fatta in qualunque modo: la skill non chiede al docente
 un formato. Quello che consegna è un pacchetto pronto da installare dove il
 corso deve girare, più le note per chi lo installa.
 
-I due documenti di dettaglio stanno in
-`${CLAUDE_PLUGIN_ROOT}/skills/learnify/references/`: `lingua.md` (come si
-scrive per il discente e come si rileggono i testi) e `banco-di-prova.md`
+**La finestra del corso c'è già.** In
+`${CLAUDE_PLUGIN_ROOT}/skills/learnify/modello/` c'è il **modello**: la pagina
+del corso senza i contenuti, gli strumenti, le istruzioni del tutor, il banco
+di prova e il programma che costruisce il pacchetto. Ogni corso parte da lì,
+così la finestra è la stessa in tutti i corsi (regola L15).
+
+I tre documenti di dettaglio stanno in
+`${CLAUDE_PLUGIN_ROOT}/skills/learnify/references/`: `modello.md` (che cosa fa
+il modello, che cosa non ha, come si scrivono i contenuti), `lingua.md` (come
+si scrive per il discente e come si rileggono i testi) e `banco-di-prova.md`
 (come si prova il corso con un tutor vero). Si leggono quando servono, non
 prima.
 
@@ -35,6 +42,10 @@ prima.
 >   DataCamp si prende solo ciò che serve a imparare: la sezione «Che cosa si
 >   prende da DataCamp» dice che cosa e perché. Queste regole sono segnate
 >   «(da DataCamp)»: nei nostri corsi **non sono ancora provate**.
+>
+> Il **modello** è la pagina di quel corso, resa generale e riprovata con un
+> secondo corso piccolo su un altro argomento. Contiene la forma provata, non
+> le regole prese da DataCamp.
 >
 > La forma dell'unità (Fase 3) è un **punto di partenza**, non una regola.
 > Una versione precedente della skill è stata letta a freddo su due casi
@@ -62,6 +73,8 @@ Ogni parola ha un significato solo, qui e nel corso che costruisci.
 | banca delle domande | il file con le domande della verifica e del test, ognuna con la sua risposta giusta |
 | scheda del corso | il file che dice al tutor che cosa si insegna (Fase 2) |
 | pacchetto | la cartella che si installa: pagina, scheda, strumenti, istruzioni del tutor, materiale |
+| modello | il corso già fatto, senza i contenuti, che sta nella skill: pagina, strumenti, istruzioni, banco di prova, programma che costruisce |
+| cartella del corso | la cartella con i contenuti scritti per il corso, nel formato che il modello legge. Sta in `lavorazione/` |
 | contratto della piattaforma | le regole con cui la pagina e il tutor si parlano, e il formato del pacchetto |
 
 Chi lancia la skill può essere il docente oppure una persona che lavora per
@@ -270,7 +283,7 @@ che è ciò che legge il tutor: `PROJECT_SPEC.md` li cita, non li ripete.
 
 | Situazione | Strada | Stato |
 |---|---|---|
-| C'è una piattaforma che ospita l'agente e la sua pagina | Si segue il contratto della piattaforma e si costruisce un banco di prova che ne fa la parte | Provata sul banco, non ancora sulla piattaforma |
+| C'è una piattaforma che ospita l'agente e la sua pagina | Si parte dal modello, che segue il contratto della piattaforma del corso d'origine, e si prova con il suo banco. Se il contratto è un altro, la pagina e gli strumenti del modello vanno adattati | Provata sul banco, non ancora sulla piattaforma |
 | Non c'è una piattaforma | Va costruita una superficie: la sceglie `guify`. Prima servono tre risposte: chi ospita il tutor, chi lo paga, come si riconosce il discente. Il banco non serve: si prova la superficie vera | Non provata |
 | Basta una conversazione, senza pagina | Una skill di progetto che fa da tutor. Ogni domanda passa dall'agente, quindi il discente aspetta ogni volta: dillo al docente | Non provata |
 
@@ -328,7 +341,21 @@ docente non lo conferma.
 
 **Non si scrive codice prima che il docente abbia detto sì a uno schizzo.** Lo
 schizzo dice, a parole e con un disegno semplice, che cosa vede il discente in
-ogni momento e come va avanti. Basta un disegno fatto di caratteri:
+ogni momento e come va avanti.
+
+**Lo schizzo parte dal modello.** Prima di disegnare leggi
+`references/modello.md`. Poi mostra al docente la finestra del modello: il
+modo più rapido è costruire il corso d'esempio e aprirlo nel browser. Lo
+schizzo dice tre cose:
+
+1. che cosa del modello si usa così com'è;
+2. che cosa cambia senza toccare la pagina: quali passi ha ogni unità, i nomi
+   dei passi, i colori, il carattere, il logo;
+3. che cosa il docente vuole e il modello non ha. Ogni voce di questo elenco è
+   lavoro nuovo sulla pagina, da provare: va detto.
+
+Se il docente non chiede altro, la finestra è quella del modello. Basta un
+disegno fatto di caratteri:
 
 ```
 ┌ Unità 2 di 6 · Il pagamento parziale ──── [Indice] ┐
@@ -341,7 +368,8 @@ ogni momento e come va avanti. Basta un disegno fatto di caratteri:
 └────────────────────────────────────────────────────┘
 ```
 
-Regole di interazione, tutte nate da critiche vere:
+Regole di interazione, tutte nate da critiche vere. Il modello le rispetta
+già: servono quando si cambia la pagina, o quando il modello non si può usare.
 
 - **Un solo posto per l'attenzione.** Il contenuto non sparisce mai.
 - **Il tutor parla dentro il contenuto**, nel punto da cui è partita la
@@ -376,7 +404,8 @@ spiegazioni intere.**
 
 Nel corso d'origine la forma era più semplice: un video, la spiegazione con
 domande subito in mezzo, uno o due esercizi, il caso aperto, la verifica.
-Quella forma è provata; i concetti con i loro esercizi non ancora.
+Quella forma è provata, ed è **quella del modello**. I concetti con i loro
+esercizi non sono ancora provati, e nel modello non ci sono.
 
 **I video**, se ci sono e sono buoni, sono il primo contenuto: corti, un
 concetto per video (nel corso d'origine, meno di un minuto l'uno). Se c'è un
@@ -416,6 +445,11 @@ n'è uno per unità, il discente scrive la risposta e il tutor la commenta con
 criteri fissi (Fase 6).
 
 ### Il riscontro e gli aiuti, nella pagina (da DataCamp)
+
+Il modello non ha ancora niente di questa sezione, né il ripasso: dopo una
+risposta mostra la spiegazione della domanda, uguale per ogni opzione. Chi
+vuole queste cose le aggiunge a una copia della pagina (`references/modello.md`,
+«Quando il docente vuole una cosa diversa»).
 
 - **Ogni risposta sbagliata ha il suo riscontro.** Il riscontro parte dalla
   scelta del discente: dice che cosa porta fuori strada e dove guardare, senza
@@ -463,19 +497,30 @@ finisce con il corso, non si può fare: va detto al docente.
 Un obiettivo solo, dall'inizio alla fine: tutor vero, strumenti veri, pagina
 semplice. Il docente la prova e dice dove si è perso.
 
-Se c'è una piattaforma, per provare prima dell'installazione serve un **banco
-di prova**: vedi `references/banco-di-prova.md`. La pagina non si prova con un
-tutor finto, cioè un copione che fa esattamente ciò che la pagina si aspetta:
-nel corso d'origine la prima prova con un tutor vero ha trovato due difetti in
-cinque minuti.
+**Con il modello** questa fase è: scrivere i contenuti della prima unità
+nella cartella del corso (`corso.json`, `domande.json`, `unita/<id>.json`,
+`scheda.md`), costruire il pacchetto e provarlo.
 
-Il tutor della prova segue una **bozza** delle istruzioni, di poche righe: chi
-fa che cosa, che cosa arriva dalla pagina, i limiti di ogni ciclo.
+```bash
+python "${CLAUDE_PLUGIN_ROOT}/skills/learnify/modello/costruisci.py" "<lavorazione>/corso" "<pacchetto>"
+```
+
+Se c'è una piattaforma, per provare prima dell'installazione serve un **banco
+di prova**: quello del modello è pronto, vedi `references/banco-di-prova.md`.
+La pagina non si prova solo con un tutor finto, cioè un copione che fa
+esattamente ciò che la pagina si aspetta: nel corso d'origine la prima prova
+con un tutor vero ha trovato due difetti in cinque minuti. Il tutor di prova
+del modello serve al giro automatico: non sostituisce questa prova.
+
+Il tutor della prova segue le istruzioni che il programma ha generato: sono la
+**bozza**. Senza il modello, la bozza è di poche righe: chi fa che cosa, che
+cosa arriva dalla pagina, i limiti di ogni ciclo.
 
 La prima unità usa i tipi di esercizio che il corso userà più spesso, almeno
 due: ciò che si prova qui vale per tutte le altre.
 
-Gli strumenti minimi, da scrivere e provare qui:
+Gli strumenti minimi sono questi quattro. Il modello li ha già, provati: si
+scrivono solo se il contratto della piattaforma è un altro.
 
 | Strumento | Che cosa fa | Regola |
 |---|---|---|
@@ -489,10 +534,11 @@ dal registro. Si scrive quando si costruisce il primo modulo, non prima: con
 una unità sola non c'è niente da ripassare.
 
 I nomi dei campi del registro si decidono qui e non cambiano più: le
-istruzioni del tutor usano le parole degli strumenti, non il contrario. Fra
-i campi c'è anche ciò che il discente ha fatto negli esercizi: quali
-riscontri ha visto, quali indizi e quali soluzioni ha chiesto. Servono al
-ripasso e al conteggio della Fase 8.
+istruzioni del tutor usano le parole degli strumenti, non il contrario. Se il
+corso ha il riscontro per ogni opzione, gli indizi o il ripasso, fra i campi
+c'è anche ciò che il discente ha fatto negli esercizi: quali riscontri ha
+visto, quali indizi e quali soluzioni ha chiesto. Servono al ripasso e al
+conteggio della Fase 8. Il registro del modello non ha questi campi.
 
 **La banca delle domande** parte dalle domande che sono nella cartella. Se
 non bastano, si scrivono le altre. Per ogni obiettivo servono almeno: le
@@ -513,6 +559,12 @@ La bozza si **riscrive dopo** la prova, e dentro ci va solo ciò che nella
 prova è servito. Una fonte sola. Se una regola cambia si riscrive: non si
 aggiunge una riga che ne annulla un'altra.
 
+Con il modello la bozza è il file `ISTRUZIONI.md` che il programma genera. Se
+la prova chiede di cambiarlo, la versione riscritta si salva come
+`ISTRUZIONI.md` nella cartella del corso: da lì in poi il programma usa
+quella. Il file dentro il pacchetto non si corregge, perché la costruzione
+successiva lo riscrive.
+
 Le sezioni che sono servite nel corso d'origine:
 
 1. Chi fa che cosa (i tre posti, con i nomi veri degli strumenti).
@@ -527,10 +579,11 @@ Le sezioni che sono servite nel corso d'origine:
 
 ## Fase 6 — Tutte le unità
 
-- **I contenuti del corso stanno in file di testo**, in `lavorazione/`: un
-  posto solo e leggibile. La pagina la scrive un programma, che controlla che
-  non manchi niente e si ferma se trova un errore (una domanda citata che non
-  esiste, un esercizio senza soluzione). La pagina non si corregge a mano.
+- **I contenuti del corso stanno in file di testo**, nella cartella del
+  corso dentro `lavorazione/`: un posto solo e leggibile. La pagina la scrive
+  un programma (con il modello: `costruisci.py`), che controlla che non manchi
+  niente e si ferma se trova un errore (una domanda citata che non esiste, un
+  esercizio senza soluzione). La pagina non si corregge a mano.
 - **Ogni unità dice da quali file della cartella viene.** Così il docente può
   controllare, e quando un suo file cambia si sa che cosa rifare.
 - **Ogni esercizio fa lavorare su una cosa diversa.** Due esercizi che
@@ -564,7 +617,9 @@ non trova più il suo testo.
    arriva a una fine, nessun elemento è irraggiungibile, nessun rimando va
    verso qualcosa che non esiste. Ogni risposta sbagliata ha il suo
    riscontro, ogni esercizio ha indizio e soluzione, i limiti degli esercizi
-   (Fase 3) sono rispettati.
+   (Fase 3) sono rispettati. Con il modello lo fa `costruisci.py` a ogni
+   costruzione, per ciò che il modello ha. I suoi avvisi si leggono e si
+   decidono uno per uno: non si ignorano.
 3. **Un ciclo completo con il tutor vero**, compresi il secondo giro di
    verifica, il test e la chiusura, anche quella di chi smette a metà.
 4. **La parte browser** con la checklist «Web application» di
@@ -622,6 +677,12 @@ non trova più il suo testo.
   per concetto; gli altri esercizi fanno fare la cosa da imparare. Le domande
   a scelta servono soprattutto a misurare.
 
+- **L15 — Si parte dal modello.** La finestra, il modo di interagire, gli
+  strumenti e il banco di prova non si riscrivono a ogni corso: si prendono
+  dal modello. Di un corso cambiano i contenuti, i nomi, i colori, il
+  carattere, il logo. Ciò che il docente vuole di diverso si fa su una copia
+  del modello, si scrive in `DECISIONI.md` e si prova.
+
 ## Anti-pattern
 
 ### L-A1. Fare domande prima di aver letto la cartella
@@ -650,11 +711,12 @@ Ogni versione sopra quella di prima lascia troppi posti dove guardare. Il modo
 di interagire si decide prima, con lo schizzo.
 
 ### L-A7. Fissare in un corso la forma di un altro
-La forma dell'unità, i tipi di esercizio e i nomi usati nel corso d'origine
-sono un esempio. Un esempio non diventa una regola (lo dice anche
-`methodology`). Lo stesso vale per i numeri presi da DataCamp. Si riusa il
-metodo; la forma si conferma con il
-docente.
+Il modello fissa **la finestra**: dove sta il contenuto, dove parla il tutor,
+come si va avanti. Quella è uguale in ogni corso, apposta. Non fissa **che
+cosa c'è dentro**: quali passi ha un'unità, quali esercizi, quante domande,
+come si chiamano le cose. Questo si conferma con il docente ogni volta: un
+esempio non diventa una regola (lo dice anche `methodology`). Lo stesso vale
+per i numeri presi da DataCamp.
 
 ### L-A8. Due agenti che scrivono lo stesso materiale
 Uno costruisce, l'altro prova e critica.
@@ -680,6 +742,12 @@ regole di DataCamp, troppe.
 Funzionano per chi è già veloce. Chi va piano si vede in fondo e smette. Se
 il docente li chiede, gli si dice che vanno contro la regola L10, e decide lui.
 
+### L-A14. Ridisegnare la finestra a ogni corso
+Una pagina scritta da capo ripete difetti che nel modello sono già stati
+trovati e corretti: il tutor che copre il contenuto, il testo del tutor che si
+accumula, il discente che non sa come continuare. E due corsi dello stesso
+docente finiscono per avere due finestre diverse.
+
 ## Checklist auto-verifica
 
 1. Ho fatto l'inventario e letto tutta la cartella prima di fare domande? La cartella è rimasta com'era?
@@ -700,3 +768,4 @@ il docente li chiede, gli si dice che vanno contro la regola L10, e decide lui.
 16. Ogni concetto ha subito i suoi esercizi, e ogni esercizio con una risposta da dare ha il riscontro di ogni risposta sbagliata, l'indizio e la soluzione?
 17. Mentre si impara, le domande subito sono al più una per concetto, e gli esercizi rispettano i loro limiti?
 18. Le regole prese da DataCamp sono segnate come non provate nelle note di consegna, finché un corso non le ha provate?
+19. Sono partito dal modello? Ho detto al docente che cosa il modello non ha? Ogni cambiamento alla pagina sta in `DECISIONI.md` ed è provato nel browser?

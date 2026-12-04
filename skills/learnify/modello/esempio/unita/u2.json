@@ -1,0 +1,92 @@
+{
+  "sai": ["diag-u2-1", "diag-u2-2"],
+  "spiegazione": {
+    "titolo": "Quando la riunione cambia o salta",
+    "blocchi": [
+      {
+        "tipo": "testo",
+        "titolo": "Se la riunione salta",
+        "testo": "Se la riunione non si fa più, **cancelli la prenotazione appena lo sai**. Non aspetti il giorno della riunione.\n\nUna prenotazione che resta nel calendario tiene occupata la sala. Un collega che cerca una sala la vede occupata e rinuncia, anche se la sala resterà vuota."
+      },
+      {
+        "tipo": "testo",
+        "titolo": "Se la riunione cambia orario",
+        "testo": "Se la riunione cambia giorno o ora, **modifichi la prenotazione che hai già fatto**. Non ne crei una seconda.\n\nSe crei una seconda prenotazione e lasci la prima, per un po' occupi due sale, oppure la stessa sala in due orari. Una delle due è occupata per niente."
+      },
+      {
+        "tipo": "domanda",
+        "domanda": {
+          "id": "sposta-riunione",
+          "tipo": "singola",
+          "testo": "La tua riunione di mercoledì alle 10 si sposta a mercoledì alle 15. Che cosa fai nel calendario «Sale»?",
+          "opzioni": [
+            { "id": "a", "testo": "Creo una prenotazione nuova alle 15" },
+            { "id": "b", "testo": "Cambio l'ora della prenotazione che ho già" },
+            { "id": "c", "testo": "Lascio tutto com'è e avviso i colleghi" }
+          ],
+          "corrette": ["b"],
+          "spiegazione": "La prenotazione delle 10 non serve più. Se ne cambi l'ora, la sala alle 10 torna libera e alle 15 è tua."
+        }
+      },
+      {
+        "tipo": "testo",
+        "titolo": "La regola dei 15 minuti",
+        "testo": "Se una sala prenotata è ancora vuota **15 minuti dopo l'inizio** della prenotazione, la sala si considera libera. Chi ne ha bisogno la può usare.\n\nPer questo, se sei in ritardo di più di 15 minuti, avvisi un collega che partecipa alla riunione: chiedi a lui di entrare in sala all'ora giusta."
+      }
+    ]
+  },
+  "prova": [
+    {
+      "tipo": "scenario",
+      "id": "cliente-in-ritardo",
+      "titolo": "Il cliente avvisa che non viene",
+      "inizio": "avviso",
+      "nodi": {
+        "avviso": {
+          "testo": "È martedì. Hai prenotato la Sala Blu per giovedì alle 11, per una riunione con un cliente. Il cliente ti scrive: giovedì non può venire, e propone venerdì alle 11.",
+          "scelte": [
+            { "testo": "Apro la prenotazione di giovedì e la sposto a venerdì alle 11", "esito": "ottimo", "commento": "Hai una prenotazione sola, nel giorno giusto. La Sala Blu di giovedì torna libera subito.", "va_a": "venerdi" },
+            { "testo": "Creo una prenotazione per venerdì e poi cancello quella di giovedì", "esito": "accettabile", "commento": "Alla fine il calendario è giusto. Ma fra un passo e l'altro occupi la sala due volte, e puoi dimenticare il secondo passo.", "va_a": "venerdi" },
+            { "testo": "Creo una prenotazione per venerdì e lascio quella di giovedì, per sicurezza", "esito": "errato", "commento": "Giovedì la Sala Blu resta occupata per niente. Un collega che la cerca la vede occupata e rinuncia.", "va_a": "doppia" }
+          ]
+        },
+        "doppia": {
+          "testo": "Mercoledì un collega ti scrive: gli serve la Sala Blu giovedì alle 11 e vede la tua prenotazione. Ti chiede se la usi davvero.",
+          "scelte": [
+            { "testo": "Cancello subito la prenotazione di giovedì e gli dico che la sala è libera", "esito": "ottimo", "commento": "Hai rimesso a posto il calendario. La prossima volta sposti la prenotazione, e il collega non deve chiedere.", "va_a": "venerdi" },
+            { "testo": "Gli dico di usare la sala e lascio la prenotazione a mio nome", "esito": "errato", "commento": "Il calendario continua a dire una cosa non vera. Un altro collega non può sapere chi usa la sala.", "va_a": "venerdi" }
+          ]
+        },
+        "venerdi": {
+          "testo": "È venerdì, sono le 11:10. Sei ancora bloccato in un'altra riunione e arriverai alle 11:20. Il cliente è già in azienda, con una tua collega.",
+          "scelte": [
+            { "testo": "Scrivo alla collega di entrare subito in Sala Blu con il cliente", "esito": "ottimo", "commento": "La sala è occupata prima che passino 15 minuti dall'inizio: nessuno la considera libera.", "va_a": "fine" },
+            { "testo": "Non avviso: tanto la sala è prenotata a mio nome", "esito": "errato", "commento": "Alle 11:15 la sala vuota si considera libera. Quando arrivi puoi trovarla occupata da altri, con il cliente che aspetta.", "va_a": "fine" }
+          ]
+        },
+        "fine": {
+          "testo": "La riunione con il cliente si fa. Ricorda le due regole: una riunione che cambia si **sposta** nel calendario, e una sala vuota dopo **15 minuti** è libera."
+        }
+      }
+    },
+    {
+      "tipo": "mappa",
+      "id": "mappa-che-cosa-fare",
+      "titolo": "Che cosa fare, caso per caso",
+      "nodi": [
+        { "id": "prenotazione", "etichetta": "La prenotazione", "definizione": "L'appuntamento nel calendario «Sale», con il titolo, le persone e chi prenota." },
+        { "id": "salta", "etichetta": "La riunione salta", "definizione": "La riunione non si fa più, in nessun giorno." },
+        { "id": "cambia", "etichetta": "La riunione cambia orario", "definizione": "La riunione si fa, ma in un altro giorno o in un'altra ora." },
+        { "id": "cancella", "etichetta": "Cancello la prenotazione", "definizione": "Tolgo l'appuntamento dal calendario appena so che la riunione salta." },
+        { "id": "sposta", "etichetta": "Sposto la prenotazione", "definizione": "Cambio il giorno o l'ora dell'appuntamento che ho già fatto, senza crearne un altro." }
+      ],
+      "archi": [
+        { "da": "prenotazione", "a": "salta", "etichetta": "può succedere che" },
+        { "da": "prenotazione", "a": "cambia", "etichetta": "può succedere che" },
+        { "da": "salta", "a": "cancella", "etichetta": "allora" },
+        { "da": "cambia", "a": "sposta", "etichetta": "allora" }
+      ],
+      "completa": ["cancella", "sposta"]
+    }
+  ]
+}

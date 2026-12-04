@@ -1,0 +1,72 @@
+{
+  "spiegazione": { "titolo": "Come si prenota una sala", "file": "u1.md" },
+  "inserti": {
+    "sala-per-sei": {
+      "id": "sala-per-sei",
+      "tipo": "singola",
+      "testo": "Alla riunione di domani siete in 6. Quale sala prenoti?",
+      "opzioni": [
+        { "id": "a", "testo": "La Sala Verde" },
+        { "id": "b", "testo": "La Sala Blu" },
+        { "id": "c", "testo": "La Sala Grande" }
+      ],
+      "corrette": ["b"],
+      "spiegazione": "La Sala Verde ha 4 posti e non basta. La Sala Blu ne ha 8: è la più piccola che basta per 6 persone."
+    },
+    "riunione-di-giovedi": {
+      "problema": "Giovedì alle 10 hai una riunione di un'ora e mezza con 5 colleghi. Oggi è martedì. Come prenoti?",
+      "passi": [
+        "Conti le persone: tu più 5 colleghi, quindi **6 persone**.",
+        "Scegli la sala più piccola che basta: la Sala Verde ha 4 posti, quindi prenoti la **Sala Blu**.",
+        "Controlli i due limiti: giovedì è fra due giorni, e un'ora e mezza è meno di due ore. Puoi prenotare.",
+        "Nel calendario «Sale» crei l'appuntamento di giovedì dalle 10 alle 11:30, scegli la Sala Blu e scrivi il titolo, «6 persone» e il tuo nome."
+      ]
+    }
+  },
+  "prova": [
+    {
+      "tipo": "note",
+      "id": "prenotazioni-da-controllare",
+      "titolo": "Queste prenotazioni vanno bene?",
+      "contesto": "Oggi è lunedì. Nel calendario «Sale» trovi queste quattro prenotazioni, fatte da colleghi.",
+      "consegna": "Per ogni prenotazione, decidi se rispetta le regole.",
+      "etichette": ["Va bene", "Non va bene"],
+      "righe": [
+        { "id": "r1", "testo": "Sala Verde, mercoledì dalle 9 alle 10. «Punto sul progetto», 3 persone, prenota Dario.", "errore": false, "spiegazione": "La sala basta per 3 persone, la prenotazione è fatta due giorni prima e ci sono titolo, persone e nome." },
+        { "id": "r2", "testo": "Sala Grande, giovedì dalle 15 alle 16. «Allineamento», 2 persone, prenota Fatima.", "errore": true, "spiegazione": "Per 2 persone basta la Sala Verde. La Sala Grande serve a chi ha una riunione con molte persone." },
+        { "id": "r3", "testo": "Sala Blu, martedì dalle 9 alle 13. «Formazione», 7 persone, prenota Elena.", "errore": true, "spiegazione": "Dalle 9 alle 13 sono quattro ore. Una prenotazione dura al più due ore: per una riunione più lunga si chiede alla segreteria." },
+        { "id": "r4", "testo": "Sala Blu, venerdì dalle 11 alle 12. 6 persone, prenota Zeno.", "errore": true, "spiegazione": "Manca il titolo della riunione. Nell'appuntamento si scrivono tre cose: il titolo, le persone e chi prenota." }
+      ]
+    },
+    {
+      "tipo": "quiz",
+      "id": "ordine-dei-passi",
+      "titolo": "I passi nell'ordine giusto",
+      "domande": [
+        {
+          "id": "ordina-prenotazione",
+          "tipo": "ordina",
+          "testo": "Devi prenotare una sala per una riunione. Metti i passi nell'ordine giusto.",
+          "opzioni": [
+            { "id": "a", "testo": "Conti le persone della riunione" },
+            { "id": "b", "testo": "Scegli la sala più piccola che basta" },
+            { "id": "c", "testo": "Crei l'appuntamento nel calendario «Sale»" },
+            { "id": "d", "testo": "Scrivi il titolo, le persone e il tuo nome" }
+          ],
+          "ordine": ["a", "b", "c", "d"],
+          "spiegazione": "Prima sai quante persone siete, poi scegli la sala. Solo dopo crei l'appuntamento e lo completi con i tre dati."
+        }
+      ]
+    }
+  ],
+  "aperta": {
+    "caso": "Chiara deve organizzare per domani mattina una riunione di tre ore con 10 persone. Apre il calendario «Sale» e vede che la Sala Grande domani è libera.",
+    "domanda": "Chiara può prenotare la Sala Grande per domani? Che cosa le consigli di fare?",
+    "criteri": [
+      "La sala è quella giusta: per 10 persone la Sala Blu non basta, serve la Sala Grande.",
+      "Domani è un giorno dopo: il limite «almeno un giorno prima» è rispettato.",
+      "Tre ore sono più di due: Chiara non può prenotare da sola tutta la riunione e deve chiedere alla segreteria.",
+      "È un punto in più: propone un'alternativa, per esempio accorciare la riunione a due ore."
+    ]
+  }
+}

@@ -1,0 +1,1113 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITOLO__</title>
+__CARATTERE__
+<style>
+  :root {
+    --inchiostro: #1B2433; --secondario: #4A5568; --linea: #E3E6EC; --linea-forte: #C3C9D4;
+    --accento: #2557D6; --accento-scuro: #173E9E; --accento-chiaro: #EAF0FC; --accento-bordo: #C9D3EA;
+    --giusto: #1E6B34; --giusto-chiaro: #E6F4EA; --giusto-bordo: #2E8B57;
+    --errato: #9A3412; --errato-chiaro: #FDEDE4; --errato-bordo: #C2410C;
+    --medio: #7A5A00; --medio-chiaro: #FFF6DB; --medio-bordo: #C99A06;
+    --tutor: #2A2350; --tutor-chiaro: #F1EFFA; --tutor-testa: #4B3FA0; --tutor-bordo: #CFC8EE;
+    --sfondo: #1D2430; --carattere: 'Atkinson Hyperlegible';
+  }
+  /* l'aspetto del corso: lo scrive costruisci.py da aspetto.json */
+  __ASPETTO__
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--sfondo); color: var(--inchiostro); font-family: var(--carattere), system-ui, sans-serif; font-size: 17px; line-height: 1.6; }
+  .scena { height: 100%; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .popup { width: min(1000px, 100%); height: min(800px, 100%); background: #fff; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+  .testa { display: flex; align-items: center; gap: 14px; padding: 12px 28px; border-bottom: 1px solid var(--linea); flex-shrink: 0; min-height: 58px; }
+  .testa .logo { height: 30px; flex-shrink: 0; }
+  .testa .dove { font-size: 15px; color: var(--secondario); line-height: 1.35; }
+  .testa .dove strong { color: var(--inchiostro); }
+  .puntini { display: flex; gap: 6px; flex-shrink: 0; }
+  .puntini span { width: 10px; height: 10px; border-radius: 5px; background: #D5D9E0; }
+  .puntini span.fatto { background: var(--giusto-bordo); }
+  .puntini span.ora { background: var(--accento); }
+  .testa .vai-indice { margin-left: auto; background: transparent; border: 1px solid var(--linea-forte); border-radius: 8px; padding: 6px 12px; font-size: 14px; color: var(--inchiostro); flex-shrink: 0; }
+  main { flex: 1; min-height: 0; overflow-y: auto; padding: 24px 48px 32px; }
+  .vista { display: none; flex-direction: column; gap: 18px; max-width: 820px; margin: 0 auto; }
+  .vista.visibile { display: flex; }
+  h1 { margin: 0; font-size: 28px; line-height: 1.25; }
+  h2 { margin: 10px 0 0; font-size: 21px; line-height: 1.3; }
+  h3 { margin: 4px 0 0; font-size: 18px; line-height: 1.3; }
+  p { margin: 0; }
+  ul { margin: 0; padding-left: 1.3em; }
+  li + li { margin-top: 4px; }
+  .testo { display: flex; flex-direction: column; gap: 12px; }
+  .guida { font-size: 15px; color: var(--secondario); }
+  .video { display: block; width: 100%; max-height: 432px; background: #141B26; border-radius: 12px; }
+  .riga { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .riga h1 { font-size: 22px; }
+  button { font: inherit; cursor: pointer; }
+  button:disabled { cursor: default; }
+  .tenue { background: #fff; color: var(--accento); border: 1px solid var(--accento-bordo); border-radius: 8px; padding: 9px 16px; font-size: 16px; }
+  .tenue:hover:not(:disabled) { background: var(--accento-chiaro); }
+  .chiaro { align-self: flex-start; background: #fff; color: var(--tutor-testa); border: 1px solid var(--tutor-bordo); border-radius: 8px; padding: 7px 14px; font-size: 15px; }
+  .chiaro:hover:not(:disabled) { background: var(--tutor-chiaro); }
+  .chiaro:disabled, .tenue:disabled { opacity: .55; }
+  .trascrizione { padding: 18px 22px; background: #F5F6F8; border-radius: 12px; }
+  .riquadro { border: 1px solid var(--accento-bordo); background: #F4F7FD; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .riquadro.neutro { border-color: var(--linea); background: #fff; }
+  .etichetta { font-size: 14px; color: var(--accento-scuro); font-weight: 700; }
+  .domanda-testo { font-weight: 700; }
+  .opzione { text-align: left; font-size: 16px; padding: 12px 16px; border-radius: 10px; background: #fff; color: var(--inchiostro); border: 1px solid var(--linea-forte); display: flex; gap: 12px; align-items: flex-start; }
+  .opzione .lettera { font-weight: 700; min-width: 1.2em; }
+  .opzione:hover:not(:disabled) { border-color: var(--accento); }
+  .opzione.scelta { background: var(--accento-chiaro); color: var(--accento-scuro); border: 2px solid var(--accento); }
+  .opzione.giusta { background: var(--giusto-chiaro); color: var(--giusto); border: 2px solid var(--giusto-bordo); }
+  .opzione.errata { background: var(--errato-chiaro); color: var(--errato); border: 2px solid var(--errato-bordo); }
+  .opzione.da-sapere { color: var(--giusto); border: 2px solid var(--giusto-bordo); }
+  .esito { font-size: 16px; padding: 12px 16px; border-radius: 10px; }
+  .esito.ok { background: var(--giusto-chiaro); color: var(--giusto); }
+  .esito.no { background: var(--errato-chiaro); color: var(--errato); }
+  .esito.medio { background: var(--medio-chiaro); color: var(--medio); }
+  .coppia { border: 1px solid var(--linea-forte); border-radius: 10px; padding: 12px 14px; background: #fff; display: flex; flex-direction: column; gap: 8px; }
+  .coppia.giusta { border: 2px solid var(--giusto-bordo); background: var(--giusto-chiaro); }
+  .coppia.errata { border: 2px solid var(--errato-bordo); background: var(--errato-chiaro); }
+  .coppia .scelte { display: flex; gap: 6px; flex-wrap: wrap; }
+  .coppia .scelte button { font-size: 15px; padding: 6px 10px; border-radius: 8px; background: #fff; border: 1px solid var(--linea-forte); color: var(--inchiostro); }
+  .coppia .scelte button.scelta { background: var(--accento-chiaro); color: var(--accento-scuro); border: 2px solid var(--accento); }
+  .coppia .nota-giusta { font-size: 14px; color: var(--giusto); }
+  .ordina-voce { display: flex; align-items: center; gap: 10px; border: 1px solid var(--linea-forte); border-radius: 10px; padding: 10px 12px; background: #fff; }
+  .ordina-voce .num { font-weight: 700; min-width: 1.5em; }
+  .ordina-voce .testo-voce { flex: 1; }
+  .ordina-voce button { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--linea-forte); background: #fff; }
+  .ordina-voce.giusta { border: 2px solid var(--giusto-bordo); background: var(--giusto-chiaro); }
+  .ordina-voce.errata { border: 2px solid var(--errato-bordo); background: var(--errato-chiaro); }
+  .note { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .nota { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: 12px; background: #fff; border: 1px solid #D5D9E0; }
+  .nota.ok { background: var(--giusto-chiaro); border-color: var(--giusto-bordo); }
+  .nota.no { background: var(--errato-chiaro); border-color: var(--errato-bordo); }
+  .nota p { font-size: 16px; }
+  .bottoni { display: flex; gap: 8px; flex-wrap: wrap; }
+  .bottoni button { font-size: 15px; padding: 8px 12px; border-radius: 8px; background: #fff; color: var(--inchiostro); border: 1px solid var(--linea-forte); }
+  .bottoni button.premuto { background: var(--inchiostro); color: #fff; border-color: var(--inchiostro); }
+  .spiega { font-size: 15px; line-height: 1.5; }
+  .contatore { font-size: 15px; color: var(--secondario); }
+  .scena-nodo { display: flex; flex-direction: column; gap: 10px; }
+  .scena-nodo .racconto { padding: 16px 20px; background: #F5F6F8; border-radius: 12px; }
+  .scena-nodo.finale .racconto { background: #fff; border: 2px solid var(--linea-forte); }
+  .mappa { position: relative; width: 100%; }
+  .mappa svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .mappa .arco { position: absolute; transform: translate(-50%, -50%); font-size: 13px; line-height: 1.25; text-align: center; color: var(--secondario); background: #fff; padding: 1px 6px; border-radius: 6px; width: max-content; }
+  .mappa .nodo { position: absolute; left: 0; top: 0; border: 2px solid var(--accento-bordo); background: #fff; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; align-items: stretch; justify-content: center; text-align: center; font-size: 15px; line-height: 1.3; }
+  .info-mappa { min-height: 102px; position: sticky; top: -24px; z-index: 2; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+  .mappa .nodo.noto { cursor: pointer; }
+  .mappa .nodo.noto:hover { border-color: var(--accento); }
+  .mappa .nodo.da-trovare { border-style: dashed; border-color: var(--accento); background: #F4F7FD; }
+  .mappa .nodo.trovato { border-color: var(--giusto-bordo); background: var(--giusto-chiaro); color: var(--giusto); }
+  .mappa .nodo .titolo-nodo { font-weight: 700; }
+  .mappa .nodo .didascalia { font-size: 12.5px; line-height: 1.25; font-style: italic; color: var(--secondario); }
+  .mappa .nodo button { font-size: 13px; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--linea-forte); background: #fff; color: var(--inchiostro); line-height: 1.25; }
+  .mappa .nodo button:hover:not(:disabled) { border-color: var(--accento); }
+  .mappa .nodo button.no { background: var(--errato-chiaro); color: var(--errato); border-color: var(--errato-bordo); text-decoration: line-through; }
+  .info-mappa { padding: 12px 16px; border-radius: 10px; background: #F5F6F8; font-size: 16px; }
+  .passi-esempio { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 8px; }
+  textarea { font: inherit; font-size: 17px; padding: 14px 16px; border: 1px solid var(--linea-forte); border-radius: 10px; resize: vertical; color: var(--inchiostro); min-height: 130px; }
+  textarea[readonly] { background: #F5F6F8; }
+  .avviso { color: var(--errato); font-size: 15px; }
+  .tutor { display: flex; flex-direction: column; gap: 8px; padding: 14px 18px; border-radius: 12px; background: var(--tutor-chiaro); color: var(--tutor); }
+  .tutor .chi { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--tutor-testa); }
+  .tutor .chi span { width: 24px; height: 24px; border-radius: 12px; background: var(--tutor-testa); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+  .tutor .attesa { font-size: 15px; color: var(--tutor-testa); }
+  .tutor .corpo { display: flex; flex-direction: column; gap: 10px; }
+  .tutor .corpo:empty { display: none; }
+  .io { align-self: flex-end; max-width: 80%; padding: 10px 16px; border-radius: 12px; background: var(--accento-chiaro); color: var(--accento-scuro); white-space: pre-line; }
+  .zona { display: flex; flex-direction: column; gap: 14px; }
+  .zona:empty { display: none; }
+  .indice-moduli { display: flex; flex-direction: column; gap: 18px; }
+  .modulo-gruppo { display: flex; flex-direction: column; gap: 8px; }
+  .modulo-gruppo .nome-modulo { font-size: 15px; font-weight: 700; color: var(--secondario); }
+  .voce-indice { display: flex; align-items: center; gap: 12px; text-align: left; padding: 11px 16px; border: 1px solid var(--linea-forte); border-radius: 10px; background: #fff; color: var(--inchiostro); font-size: 16px; }
+  .voce-indice:hover { border-color: var(--accento); }
+  .voce-indice .stato { margin-left: auto; font-size: 14px; color: var(--secondario); white-space: nowrap; }
+  .voce-indice.fatto .stato { color: var(--giusto); font-weight: 700; }
+  .voce-indice.in-corso .stato { color: var(--accento-scuro); font-weight: 700; }
+  .chiedi { display: flex; gap: 8px; padding: 12px 28px; border-top: 1px solid var(--linea); background: #FAFAFC; flex-shrink: 0; }
+  .chiedi input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 10px 14px; border: 1px solid var(--linea-forte); border-radius: 8px; background: #fff; color: var(--inchiostro); }
+  .chiedi button { background: #fff; color: var(--tutor-testa); border: 1px solid var(--tutor-bordo); border-radius: 8px; padding: 10px 18px; font-size: 16px; }
+  .chiedi button:disabled, .chiedi input:disabled { opacity: .55; }
+  .piede { display: flex; align-items: center; gap: 16px; padding: 14px 28px; border-top: 1px solid var(--linea); flex-shrink: 0; }
+  .piede .indietro { background: transparent; border: 1px solid var(--linea-forte); border-radius: 8px; padding: 10px 18px; font-size: 16px; color: var(--inchiostro); }
+  .piede .avanti { margin-left: auto; background: var(--accento); color: #fff; border: 1px solid var(--accento); border-radius: 8px; padding: 12px 24px; font-size: 17px; font-weight: 700; }
+  .piede .avanti:hover:not(:disabled) { background: var(--accento-scuro); }
+  .piede .avanti:disabled { background: #E8EBF1; color: var(--secondario); border-color: #E8EBF1; font-weight: 400; }
+  .voti { display: flex; gap: 8px; }
+  .voti button { width: 52px; height: 44px; border-radius: 8px; border: 1px solid var(--linea-forte); background: #fff; font-size: 17px; color: var(--inchiostro); }
+  .voti button.premuto { background: var(--accento); color: #fff; border-color: var(--accento); }
+  .nascosto { display: none !important; }
+  .invisibile { visibility: hidden; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<div class="scena">
+  <div class="popup" role="dialog" aria-labelledby="dove">
+    <div class="testa">
+      __LOGO__<span class="dove" id="dove"></span>
+      <div class="puntini" id="puntini" aria-hidden="true"></div>
+      <button type="button" class="vai-indice" id="vai-indice">Indice del corso</button>
+    </div>
+    <main id="main"></main>
+    <div class="chiedi nascosto" id="chiedi">
+      <label for="campo" class="sr">Scrivi al tutor</label>
+      <input id="campo" type="text" autocomplete="off" placeholder="Scrivi al tutor, se hai un dubbio su ciò che leggi">
+      <button type="button" id="manda-campo">Chiedi</button>
+    </div>
+    <div class="piede">
+      <button type="button" class="indietro" id="indietro">Indietro</button>
+      <button type="button" class="avanti" id="avanti">Comincia</button>
+    </div>
+  </div>
+</div>
+<div class="nascosto" id="parcheggio"><div data-lavoro="risposta"></div><div data-lavoro="storia"></div></div>
+
+<script type="application/json" id="contenuti">
+__CONTENUTI__
+</script>
+
+<script>
+(() => {
+  const C = JSON.parse(document.getElementById('contenuti').textContent);
+  const ARGOMENTI = C.argomenti, CORSO = C.corso;
+  // i testi dell'interfaccia: quelli di serie, più quelli che il corso cambia (corso.json, «testi»)
+  // i nomi dei passi e le guide si possono cambiare da corso.json («testi»); il tutor si chiama sempre «il tutor»
+  const TESTI = Object.assign({
+    video: 'Video', spiegazione: 'Spiegazione', prova: 'Prova tu', aperta: 'Che cosa ne pensi', verifica: 'Verifica',
+    guidaVideo: 'Guarda il video.',
+    guidaSpiegazione: 'Leggi con calma. Se un punto non ti è chiaro, premi «Non mi è chiaro» sotto quel punto.',
+    guidaProva: 'Prova tu. Dopo ogni scelta leggi se avevi ragione e perché.',
+    guidaAperta: 'Conta il ragionamento, non la lunghezza. Il tutor ti risponde sotto la tua risposta.',
+    guidaVerifica: 'Rispondi a tutte le domande, poi consegna con il pulsante in basso. Saprai quali risposte sono giuste dopo la consegna.'
+  }, CORSO.testi || {}, { tutor: 'Il tutor' });
+  const PASSI = ['video', 'spiegazione', 'prova', 'aperta', 'verifica'].map((id) => ({ id, nome: TESTI[id] }));
+  const GUIDA = { video: TESTI.guidaVideo, spiegazione: TESTI.guidaSpiegazione, prova: TESTI.guidaProva, aperta: TESTI.guidaAperta, verifica: TESTI.guidaVerifica };
+  // un argomento ha solo i passi per cui ha il contenuto: la spiegazione e la verifica ci sono sempre
+  const haPasso = (a, id) => id === 'video' ? !!a.video : id === 'prova' ? !!(a.prova && a.prova.length) : id === 'aperta' ? !!(a.aperta && a.aperta.caso) : true;
+  const quante = (n, una, tante) => n === 1 ? una : n + ' ' + tante;
+  const elenco = (v) => v.length > 1 ? v.slice(0, -1).join(', ') + ' e ' + v[v.length - 1] : v[0] || '';
+  const $ = (id) => document.getElementById(id);
+  const main = $('main'), avanti = $('avanti'), indietro = $('indietro'), campo = $('campo'), mandaCampo = $('manda-campo');
+  const risposta = document.querySelector('[data-lavoro="risposta"]');
+  const lavoro = window.lavoro;
+
+  // ---------- lo stato ----------
+  // vista: indice, argomento, pausa (fra due argomenti), test, fine
+  const S = { vista: 'indice', i: 0, occupato: false, test: { iniziato: false, domande: null, scelte: {}, consegnato: false, esito: null } };
+  const A = {};   // lo stato di ogni argomento
+  for (const a of ARGOMENTI) A[a.id] = { a, passo: 0, iniziato: false, costruito: false, sez: {}, domande: {}, esercizi: {}, aperta: { inviata: false, risposta: false }, percorso: 'intero', inSai: !!a.sai, saltato: false, sai: { stato: a.sai ? 'da-fare' : 'no', scelte: {}, esito: null }, V: { giro: 0, domande: null, scelte: {}, consegnata: false, esito: null }, fine: false, videoPartito: false };
+  const arg = () => ARGOMENTI[S.i];
+  const st = () => A[arg().id];
+  // il percorso dentro un argomento: intero (tutti i passi che l'argomento ha), corto (dopo «Lo sai già?», se una parte è nota),
+  // ripasso (chi ha saltato l'argomento e vuole vederlo lo stesso). Lo decide lo strumento, non la pagina.
+  const PERCORSI = { intero: ['video', 'spiegazione', 'prova', 'aperta', 'verifica'], corto: ['video', 'spiegazione', 'verifica'], ripasso: ['video', 'spiegazione', 'prova'] };
+  const passiDi = (x) => PERCORSI[x.percorso].filter((id) => haPasso(x.a, id)).map((id) => PASSI.find((p) => p.id === id));
+  const passoId = (x) => (x.inSai ? 'sai' : passiDi(x)[x.passo].id);
+  const NUMERI = { 1: 'una domanda', 2: 'due domande', 3: 'tre domande', 4: 'quattro domande' };
+
+  // ---------- attrezzi ----------
+  function el (tag, attr, ...figli) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attr || {})) {
+      if (k === 'class') e.className = v;
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v);
+    }
+    for (const f of figli) if (f != null && f !== false) e.append(f);
+    return e;
+  }
+  function inLinea (testo) {
+    const f = document.createDocumentFragment();
+    for (const pezzo of String(testo).split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/)) {
+      if (/^\*\*[^*]+\*\*$/.test(pezzo)) f.append(el('strong', null, pezzo.slice(2, -2)));
+      else if (/^\*[^*]+\*$/.test(pezzo)) f.append(el('em', null, pezzo.slice(1, -1)));
+      else if (pezzo) f.append(pezzo);
+    }
+    return f;
+  }
+  // testo con paragrafi (riga vuota), elenchi (righe con «- »), **grassetto** e *corsivo*
+  function ricco (testo) {
+    const box = el('div', { class: 'testo' });
+    for (const par of String(testo).trim().split(/\n\s*\n/)) {
+      const righe = par.split('\n');
+      let p = null, ul = null;
+      for (const r of righe) {
+        if (/^\s*-\s+/.test(r)) { ul = ul || el('ul'); ul.append(el('li', null, inLinea(r.replace(/^\s*-\s+/, '')))); p = null; }
+        else { if (ul) { box.append(ul); ul = null; } if (!p) { p = el('p'); box.append(p); } else p.append(' '); p.append(inLinea(r.trim())); }
+      }
+      if (ul) box.append(ul);
+    }
+    return box;
+  }
+  const semplice = (t) => String(t).replace(/\*/g, '');
+  const chiTutor = () => el('div', { class: 'chi' }, el('span', null, (TESTI.tutor.replace(/^(il|la|lo)\s+|^l'/i, '').charAt(0) || 't').toUpperCase()), TESTI.tutor);
+  function semeDi (s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h; }
+  function mescola (v, seme) { const c = [...v]; for (let i = c.length - 1; i > 0; i--) { seme = (Math.imul(seme, 1103515245) + 12345) >>> 0; const j = seme % (i + 1); [c[i], c[j]] = [c[j], c[i]]; } return c; }
+
+  // ---------- il tutor dentro il contenuto ----------
+  // La piattaforma scrive il testo del tutor nell'elemento «risposta». Fra una richiesta e l'altra non lo svuota: il
+  // testo nuovo si aggiunge in coda a quello di prima. Per questo la pagina lascia quell'elemento dov'è, segna che
+  // cosa conteneva al momento della richiesta, e nel riquadro del tutor copia solo ciò che è arrivato dopo.
+  const blocchi = () => [...risposta.childNodes].filter((n) => n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim()));
+  let vivo = null, chiesto = false, vivoPer = null;
+  let quadro = null, base = [];   // il riquadro che riceve il testo, e i blocchi che c'erano già prima della richiesta
+  function soloNuovi () {
+    const b = blocchi(), copia = (v) => v.map((n) => n.cloneNode(true));
+    if (b.length < base.length) base = [];   // l'elemento è stato svuotato e riempito da capo: tutto ciò che contiene è nuovo
+    let k = 0;
+    while (k < base.length && k < b.length && b[k].textContent === base[k]) k++;
+    if (k === b.length) return [];
+    // un blocco di prima è cresciuto: il testo nuovo è partito senza andare a capo
+    if (k < base.length && base[k] && b[k].textContent.startsWith(base[k])) {
+      const resto = b[k].textContent.slice(base[k].length).trim();
+      return [...(resto ? [el('p', null, resto)] : []), ...copia(b.slice(k + 1))];
+    }
+    return copia(b.slice(k));   // dal primo blocco diverso in poi
+  }
+  function mostraTutor () {
+    if (!quadro || !quadro.isConnected) return;
+    const nodi = soloNuovi();
+    quadro.querySelector('.corpo').replaceChildren(...nodi);
+    if (!nodi.length) return;
+    const a = quadro.querySelector('.attesa');
+    if (a) a.remove();
+    if (vivo && chiesto) vivo.scrollIntoView({ block: 'nearest' });
+  }
+  new MutationObserver(mostraTutor).observe(risposta, { childList: true, subtree: true, characterData: true });
+  function ancora (contenitore, frase, scorri = true, per = null) {
+    chiudiVivo();
+    if (frase) contenitore.append(el('div', { class: 'io' }, frase));
+    base = blocchi().map((n) => n.textContent);
+    vivo = quadro = el('div', { class: 'tutor' }, chiTutor(), el('div', { class: 'attesa' }, 'Il tutor sta leggendo…'), el('div', { class: 'corpo' }));
+    contenitore.append(vivo);
+    chiesto = scorri; vivoPer = per;
+    if (scorri) vivo.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  const coda = [];
+  function alTutor (zona, frase, manda, per = null) {
+    if (S.occupato) {
+      if (frase) zona.append(el('div', { class: 'io' }, frase));
+      const attesa = el('div', { class: 'tutor' }, chiTutor(), el('div', { class: 'attesa' }, 'Il tutor ti risponde appena finisce di scrivere.'));
+      zona.append(attesa);
+      attesa.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      coda.push({ zona, attesa, manda, per });
+      comandi();
+      return;
+    }
+    ancora(zona, frase, true, per);
+    manda();
+  }
+  function prossimo () {
+    if (S.occupato || !coda.length) return;
+    const c = coda.shift();
+    c.attesa.remove();
+    ancora(c.zona, null, true, c.per);
+    c.manda();
+  }
+  function chiudiVivo () {
+    if (!vivo) return;
+    if (vivoPer && vivoPer.startsWith('aperta:')) A[vivoPer.slice(7)].aperta.risposta = true;
+    mostraTutor();
+    const a = vivo.querySelector('.attesa');
+    if (a) a.remove();
+    // il riquadro chiuso resta legato al testo fino alla richiesta dopo: se un pezzo arriva in ritardo, compare lo stesso
+    if (!vivo.querySelector('.corpo').childNodes.length) { vivo.remove(); quadro = null; }
+    vivo = null; vivoPer = null;
+  }
+  function zonaLibera () {
+    if (S.vista === 'argomento') return st().sez[passoId(st())].querySelector(':scope > .zona.libera');
+    return document.querySelector('.vista.visibile > .zona.libera') || indiceVista.querySelector('.zona.libera');
+  }
+  lavoro.ascolta((e) => {
+    if (e.tipo === 'stato') { S.occupato = e.occupato; if (e.occupato && !vivo) ancora(zonaLibera(), null, false); }
+    if (e.tipo === 'testo') mostraTutor();
+    if (e.tipo === 'fine') { chiudiVivo(); prossimo(); }
+    comandi();
+  });
+  lavoro.suDati((d) => {
+    if (d.sai && A[d.sai.argomento]) {
+      const x = A[d.sai.argomento];
+      if (x.sai.stato === 'consegnata') {
+        x.sai.esito = d.sai; x.sai.stato = 'fatta';
+        if (d.sai.percorso === 'salta') { x.fine = true; x.saltato = true; x.percorso = 'ripasso'; }
+        else x.percorso = d.sai.percorso === 'corto' ? 'corto' : 'intero';
+        mostraSai(d.sai.argomento); disegnaIndice();
+      }
+    }
+    if (d.verifica && A[d.verifica.argomento]) {
+      const x = A[d.verifica.argomento];
+      if (d.verifica.giro !== x.V.giro) {
+        x.V = { giro: d.verifica.giro, domande: d.verifica.domande || [], scelte: {}, consegnata: false, esito: null };
+        if (x.costruito) disegnaVerifica(d.verifica.argomento);
+      }
+    }
+    if (d.esito && A[d.esito.argomento]) {
+      const x = A[d.esito.argomento];
+      if (d.esito.giro === x.V.giro && !x.V.esito) { x.V.esito = d.esito; x.V.consegnata = true; mostraEsito(d.esito.argomento); }
+    }
+    if (d.fine && A[d.fine]) { A[d.fine].fine = true; disegnaIndice(); }
+    if (d.test && !S.test.domande) { S.test.domande = d.test.domande || []; disegnaTest(); }
+    if (d.esito_test && !S.test.esito) { S.test.esito = d.esito_test; S.test.consegnato = true; mostraEsitoTest(); }
+    comandi();
+  });
+
+  // ---------- domande con risposta immediata (per imparare) ----------
+  // onFatto(giusta) avvisa chi la usa; la pagina corregge con la chiave, perché è una domanda per imparare
+  function domandaSubito (d, onFatto, etichetta = 'Prova a rispondere') {
+    const box = el('section', { class: 'riquadro', 'aria-label': 'Domanda' }, el('span', { class: 'etichetta' }, etichetta), el('p', { class: 'domanda-testo' }, d.testo));
+    const esito = el('p', { class: 'esito nascosto' });
+    const avviso = el('span', { class: 'avviso nascosto' });
+    let fatto = false;
+    const chiudi = (ok) => {
+      fatto = true;
+      esito.className = 'esito ' + (ok ? 'ok' : 'no');
+      esito.replaceChildren(el('strong', null, ok ? 'Giusto. ' : 'Non è così. '), d.spiegazione || '');
+      if (onFatto) onFatto(ok);
+    };
+    if (d.tipo === 'singola' || d.tipo === 'multipla') {
+      const scelte = new Set();
+      const giuste = new Set(d.corrette);
+      if (d.tipo === 'multipla') box.append(el('p', { class: 'guida' }, 'Puoi scegliere più risposte.'));
+      const bottoni = d.opzioni.map((o) => {
+        const b = el('button', { type: 'button', class: 'opzione' }, el('span', { class: 'lettera' }, o.id), el('span', null, o.testo));
+        b.addEventListener('click', () => {
+          if (fatto) return;
+          if (d.tipo === 'multipla') { scelte.has(o.id) ? scelte.delete(o.id) : scelte.add(o.id); b.classList.toggle('scelta'); avviso.classList.add('nascosto'); return; }
+          scelte.add(o.id); controlla();
+        });
+        box.append(b); return b;
+      });
+      const controlla = () => {
+        const ok = scelte.size === giuste.size && [...scelte].every((x) => giuste.has(x));
+        d.opzioni.forEach((o, i) => {
+          const b = bottoni[i]; b.disabled = true; b.classList.remove('scelta');
+          if (scelte.has(o.id)) b.classList.add(giuste.has(o.id) ? 'giusta' : 'errata'); else if (giuste.has(o.id)) b.classList.add('da-sapere');
+        });
+        if (bControlla) bControlla.remove();
+        chiudi(ok);
+      };
+      let bControlla = null;
+      if (d.tipo === 'multipla') {
+        bControlla = el('button', { type: 'button', class: 'tenue', style: 'align-self:flex-start' }, 'Controlla la risposta');
+        bControlla.addEventListener('click', () => { if (!scelte.size) { avviso.textContent = 'Scegli almeno una risposta.'; avviso.classList.remove('nascosto'); return; } controlla(); });
+        box.append(bControlla);
+      }
+    } else if (d.tipo === 'abbina') {
+      const coppie = new Map(d.coppie.map(([s, x]) => [s, x]));
+      const sinistre = d.opzioni.filter((o) => coppie.has(o.id));
+      const destre = mescola(d.opzioni.filter((o) => !coppie.has(o.id)), semeDi(d.id || d.testo));
+      const scelte = {};
+      box.append(el('p', { class: 'guida' }, 'Per ogni voce, scegli la risposta dentro il suo riquadro.'));
+      const righe = sinistre.map((s) => {
+        const riga = el('div', { class: 'coppia' }, el('span', null, s.testo));
+        const sc = el('div', { class: 'scelte' });
+        for (const o of destre) {
+          const b = el('button', { type: 'button' }, o.testo);
+          b.addEventListener('click', () => { if (fatto) return; scelte[s.id] = o.id; sc.querySelectorAll('button').forEach((x) => x.classList.toggle('scelta', x === b)); avviso.classList.add('nascosto'); });
+          sc.append(b);
+        }
+        riga.append(sc); box.append(riga);
+        return { s, riga, sc };
+      });
+      const b = el('button', { type: 'button', class: 'tenue', style: 'align-self:flex-start' }, 'Controlla la risposta');
+      b.addEventListener('click', () => {
+        if (righe.some((r) => !scelte[r.s.id])) { avviso.textContent = 'Scegli una risposta per ogni voce.'; avviso.classList.remove('nascosto'); return; }
+        let ok = true;
+        for (const r of righe) {
+          const giusta = scelte[r.s.id] === coppie.get(r.s.id); ok = ok && giusta;
+          r.riga.classList.add(giusta ? 'giusta' : 'errata');
+          r.sc.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+          if (!giusta) r.riga.append(el('span', { class: 'nota-giusta' }, 'Giusta: ' + d.opzioni.find((o) => o.id === coppie.get(r.s.id)).testo));
+        }
+        b.remove(); chiudi(ok);
+      });
+      box.append(b);
+    } else if (d.tipo === 'ordina') {
+      const giusto = d.ordine;
+      let ordine = mescola(giusto, semeDi(d.id || d.testo));
+      if (ordine.join() === giusto.join()) ordine = [...ordine.slice(1), ordine[0]];
+      const lista = el('div', { class: 'zona' });
+      const disegna = () => {
+        lista.replaceChildren(...ordine.map((id, i) => {
+          const o = d.opzioni.find((x) => x.id === id);
+          const su = el('button', { type: 'button', 'aria-label': 'Sposta su' }, '↑'), giu = el('button', { type: 'button', 'aria-label': 'Sposta giù' }, '↓');
+          su.disabled = fatto || i === 0; giu.disabled = fatto || i === ordine.length - 1;
+          su.addEventListener('click', () => { [ordine[i - 1], ordine[i]] = [ordine[i], ordine[i - 1]]; disegna(); });
+          giu.addEventListener('click', () => { [ordine[i + 1], ordine[i]] = [ordine[i], ordine[i + 1]]; disegna(); });
+          const cls = fatto ? (giusto[i] === id ? ' giusta' : ' errata') : '';
+          return el('div', { class: 'ordina-voce' + cls }, el('span', { class: 'num' }, (i + 1) + '.'), el('span', { class: 'testo-voce' }, o.testo), su, giu);
+        }));
+      };
+      box.append(el('p', { class: 'guida' }, 'Metti le voci nell\'ordine giusto con le frecce.'), lista);
+      disegna();
+      const b = el('button', { type: 'button', class: 'tenue', style: 'align-self:flex-start' }, 'Controlla la risposta');
+      b.addEventListener('click', () => { const ok = ordine.join() === giusto.join(); fatto = true; disegna(); b.remove(); chiudi(ok); });
+      box.append(b);
+    }
+    box.append(avviso, esito);
+    return box;
+  }
+
+  // ---------- gli esercizi della «Prova tu» ----------
+  function esercizioNote (e, x) {
+    const stato = (x.esercizi[e.id] = { tipo: 'note', decise: 0, giuste: 0, di: e.righe.length, sbagliate: [] });
+    const contatore = el('span', { class: 'contatore' });
+    const scelte = {};
+    const aggiorna = () => {
+      const v = Object.values(scelte); stato.decise = v.length; stato.giuste = v.filter((y) => y.giusta).length;
+      stato.sbagliate = Object.entries(scelte).filter(([, y]) => !y.giusta).map(([k]) => k);
+      contatore.textContent = 'Hai deciso ' + v.length + ' righe su ' + e.righe.length + '.' + (v.length ? ' Giuste: ' + stato.giuste + '.' : '');
+    };
+    const griglia = el('div', { class: 'note' });
+    for (const r of e.righe) {
+      const spiega = el('p', { class: 'spiega nascosto' });
+      const bene = el('button', { type: 'button' }, (e.etichette || [])[0] || 'Va bene'), male = el('button', { type: 'button' }, (e.etichette || [])[1] || 'Non va bene');
+      const nota = el('div', { class: 'nota' }, el('p', null, r.testo), el('div', { class: 'bottoni' }, bene, male), spiega);
+      const decidi = (s) => {
+        const giusta = (s === 'male') === r.errore;
+        scelte[r.id] = { giusta };
+        bene.classList.toggle('premuto', s === 'bene'); male.classList.toggle('premuto', s === 'male');
+        nota.className = 'nota ' + (giusta ? 'ok' : 'no');
+        spiega.className = 'spiega';
+        spiega.replaceChildren(el('strong', null, giusta ? 'Giusto. ' : 'Non è così. '), r.spiegazione);
+        aggiorna();
+      };
+      bene.addEventListener('click', () => decidi('bene')); male.addEventListener('click', () => decidi('male'));
+      griglia.append(nota);
+    }
+    aggiorna();
+    return el('section', { class: 'zona' }, el('h2', null, e.titolo), e.contesto ? el('p', null, e.contesto) : null,
+      el('p', { class: 'domanda-testo' }, e.consegna || 'Per ogni riga, decidi se va bene o no.'), contatore, griglia);
+  }
+
+  function esercizioQuiz (e, x) {
+    const stato = (x.esercizi[e.id] = { tipo: 'quiz', fatte: 0, giuste: 0, di: e.domande.length });
+    const box = el('section', { class: 'zona' }, el('h2', null, e.titolo));
+    e.domande.forEach((d, i) => box.append(domandaSubito(d, (ok) => { stato.fatte++; if (ok) stato.giuste++; }, 'Domanda ' + (i + 1) + ' di ' + e.domande.length)));
+    return box;
+  }
+
+  function esercizioScenario (e, x) {
+    const stato = (x.esercizi[e.id] = { tipo: 'scenario', scelte: [] });
+    const box = el('section', { class: 'zona' }, el('h2', null, e.titolo), el('p', { class: 'guida' }, 'Leggi la situazione e scegli che cosa fare. La storia va avanti in base alle tue scelte.'));
+    const storia = el('div', { class: 'zona' });
+    box.append(storia);
+    const vai = (id) => {
+      const n = e.nodi[id];
+      if (!n) return;
+      const nodo = el('div', { class: 'scena-nodo' + (n.scelte && n.scelte.length ? '' : ' finale') }, el('div', { class: 'racconto' }, ricco(n.testo)));
+      storia.append(nodo);
+      if (n.scelte && n.scelte.length) {
+        const bottoni = n.scelte.map((s, i) => {
+          const b = el('button', { type: 'button', class: 'opzione' }, el('span', { class: 'lettera' }, String.fromCharCode(97 + i)), el('span', null, s.testo));
+          b.addEventListener('click', () => {
+            bottoni.forEach((y) => { y.disabled = true; });
+            b.classList.add(s.esito === 'ottimo' ? 'giusta' : s.esito === 'errato' ? 'errata' : 'scelta');
+            stato.scelte.push({ nodo: id, esito: s.esito });
+            const tipo = s.esito === 'ottimo' ? 'ok' : s.esito === 'errato' ? 'no' : 'medio';
+            const parola = s.esito === 'ottimo' ? 'Ottima scelta. ' : s.esito === 'errato' ? 'Non è la scelta giusta. ' : 'Va bene, ma si può fare meglio. ';
+            const commento = el('p', { class: 'esito ' + tipo }, el('strong', null, parola), s.commento || '');
+            nodo.append(commento);
+            vai(s.va_a);
+            commento.scrollIntoView({ block: 'start', behavior: 'smooth' });
+          });
+          nodo.append(b); return b;
+        });
+      } else {
+        const rifai = el('button', { type: 'button', class: 'tenue', style: 'align-self:flex-start' }, 'Rifai lo scenario dall\'inizio');
+        rifai.addEventListener('click', () => { storia.replaceChildren(); vai(e.inizio); });
+        nodo.append(rifai);
+      }
+    };
+    vai(e.inizio);
+    return box;
+  }
+
+  // la mappa: le scelte stanno dentro i riquadri da completare
+  const mappe = [];
+  function esercizioMappa (e, x) {
+    const stato = (x.esercizi[e.id] = { tipo: 'mappa', da_trovare: e.nodi.filter((n) => n.scelte).length, trovati: 0, errori: 0 });
+    const tela = el('div', { class: 'mappa' });
+    const info = el('p', { class: 'info-mappa' }, 'Completa i riquadri con il punto di domanda: scegli la parola giusta dentro ogni riquadro. La scritta in corsivo ti aiuta: dice come il riquadro si collega a quello da cui arriva la freccia. Clicca un riquadro pieno per leggere che cosa vuol dire.');
+    const box = el('section', { class: 'zona' }, el('h2', null, e.titolo), info, tela);
+    const trovati = new Set();
+    const m = { e, tela, disegna: null };
+    m.disegna = () => {
+      const W = tela.clientWidth;
+      if (!W) return;
+      // i livelli: dai nodi senza frecce in arrivo, seguendo le frecce
+      const entra = new Map(e.nodi.map((n) => [n.id, 0]));
+      for (const a of e.archi) entra.set(a.a, (entra.get(a.a) || 0) + 1);
+      let radici = e.nodi.filter((n) => !entra.get(n.id)).map((n) => n.id);
+      if (!radici.length) radici = [e.nodi[0].id];
+      const livello = new Map(radici.map((r) => [r, 0]));
+      const fila = [...radici];
+      while (fila.length) { const n = fila.shift(); for (const a of e.archi) if (a.da === n && !livello.has(a.a)) { livello.set(a.a, livello.get(n) + 1); fila.push(a.a); } }
+      for (const n of e.nodi) if (!livello.has(n.id)) livello.set(n.id, 0);
+      const righe = [];
+      for (const n of e.nodi) { const l = livello.get(n.id); (righe[l] = righe[l] || []).push(n); }
+      // dentro ogni riga, i riquadri vicini a quelli da cui partono le loro frecce (meno incroci)
+      const ordine = new Map();
+      righe.forEach((r, l) => {
+        if (l > 0) {
+          const media = (n) => { const da = e.archi.filter((a) => a.a === n.id && ordine.has(a.da)).map((a) => ordine.get(a.da)); return da.length ? da.reduce((s, v) => s + v, 0) / da.length : 0.5; };
+          r.sort((p, q) => media(p) - media(q));
+        }
+        // due riquadri collegati da una freccia sulla stessa riga stanno vicini
+        for (const a of e.archi) {
+          const i = r.findIndex((n) => n.id === a.da), j = r.findIndex((n) => n.id === a.a);
+          if (i < 0 || j < 0 || Math.abs(i - j) === 1) continue;
+          const [spostato] = r.splice(j, 1);
+          r.splice(r.findIndex((n) => n.id === a.da) + 1, 0, spostato);
+        }
+        r.forEach((n, i) => ordine.set(n.id, (i + 0.5) / r.length));
+      });
+      // la larghezza dei riquadri si decide riga per riga
+      const largDi = new Map();
+      righe.forEach((r) => r.forEach((n) => largDi.set(n.id, Math.min(200, Math.floor((W - 18 * (r.length - 1)) / r.length)))));
+      // se a un riquadro arriva una freccia sola, la sua etichetta sta dentro il riquadro (e fa da indizio)
+      const arrivi = new Map();
+      for (const a of e.archi) arrivi.set(a.a, [...(arrivi.get(a.a) || []), a]);
+      // tutte le etichette stanno dentro il riquadro di arrivo: con una freccia sola basta l'etichetta, con più frecce
+      // si dice anche da quale riquadro parte ognuna («?» se quel riquadro è ancora da completare)
+      const dentro = new Set(e.archi);
+      const nomeDi = (id) => { const n = e.nodi.find((x) => x.id === id); return n.scelte && !trovati.has(id) ? '«?»' : n.etichetta; };
+      const didascalia = (n) => {
+        const qui = arrivi.get(n.id) || [];
+        if (!qui.length) return null;
+        if (qui.length === 1) return el('span', { class: 'didascalia' }, qui[0].etichetta);
+        return el('span', { class: 'didascalia' }, ...qui.flatMap((a, i) => [i ? el('br') : null, nomeDi(a.da) + ' ' + a.etichetta]).filter(Boolean));
+      };
+      // prima si creano i riquadri, poi si misurano: ogni riga è alta quanto il suo riquadro più alto
+      const elementi = new Map();
+      for (const n of e.nodi) {
+        let nodo;
+        if (n.scelte && !trovati.has(n.id)) {
+          nodo = el('div', { class: 'nodo da-trovare' }, didascalia(n), el('span', { class: 'titolo-nodo' }, '?'));
+          for (const s of n.scelte) {
+            const b = el('button', { type: 'button' }, s);
+            b.addEventListener('click', () => {
+              if (s === n.etichetta) { trovati.add(n.id); stato.trovati = trovati.size; info.replaceChildren(el('strong', null, 'Giusto: ' + n.etichetta + '. '), n.definizione || ''); m.disegna(); }
+              else { b.classList.add('no'); b.disabled = true; stato.errori++; info.replaceChildren(el('strong', null, 'Non è «' + s + '». '), 'Rileggi la scritta in corsivo e guarda da dove arriva la freccia.'); }
+            });
+            nodo.append(b);
+          }
+        } else {
+          nodo = el('div', { class: 'nodo noto' + (n.scelte ? ' trovato' : ''), role: 'button', tabindex: '0' }, didascalia(n), el('span', { class: 'titolo-nodo' }, n.etichetta));
+          const mostra = () => info.replaceChildren(el('strong', null, n.etichetta + ': '), n.definizione || '');
+          nodo.addEventListener('click', mostra);
+          nodo.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); mostra(); } });
+        }
+        nodo.style.width = largDi.get(n.id) + 'px';
+        elementi.set(n.id, nodo);
+      }
+      tela.replaceChildren(...elementi.values());
+      const MIN = 56;
+      const altezze = righe.map((r) => Math.max(MIN, ...r.map((n) => elementi.get(n.id).offsetHeight)));
+      // lo spazio fra due righe: più largo se ci sono etichette sulle frecce
+      const salti = righe.map((r, l) => (e.archi.some((a) => !dentro.has(a) && [a.da, a.a].some((id) => livello.get(id) === l + 1) && [a.da, a.a].some((id) => livello.get(id) === l)) ? 80 : 44));
+      const pos = new Map();
+      let y = 0;
+      righe.forEach((r, l) => {
+        r.forEach((n, i) => { const cx = W * (i + 0.5) / r.length, larg = largDi.get(n.id); pos.set(n.id, { x: cx - larg / 2, y, cx, h: altezze[l], larg }); });
+        y += altezze[l] + salti[l];
+      });
+      const SALTO = salti[righe.length - 1];
+      const alto = y - SALTO;
+      tela.style.height = alto + 'px';
+      for (const [id, nodo] of elementi) { const p = pos.get(id); Object.assign(nodo.style, { left: p.x + 'px', top: p.y + 'px', height: p.h + 'px' }); }
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('width', W); svg.setAttribute('height', alto);
+      svg.innerHTML = '<defs><marker id="punta-' + e.id + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A94A6"/></marker></defs>';
+      const etichette = [];
+      for (const a of e.archi) {
+        const p = pos.get(a.da), q = pos.get(a.a);
+        if (!p || !q) continue;
+        let x1 = p.cx, y1 = p.y + p.h, x2 = q.cx, y2 = q.y, t = 0.6;
+        if (q.y === p.y) { y1 = y2 = p.y + p.h / 2; t = 0.5; if (q.cx > p.cx) { x1 = p.x + p.larg; x2 = q.x; } else { x1 = p.x; x2 = q.x + q.larg; } }
+        else if (q.y < p.y) { y1 = p.y; y2 = q.y + q.h; }
+        const linea = document.createElementNS(ns, 'line');
+        Object.entries({ x1, y1, x2, y2, stroke: '#8A94A6', 'stroke-width': 1.5, 'marker-end': 'url(#punta-' + e.id + ')' }).forEach(([k, v]) => linea.setAttribute(k, v));
+        svg.append(linea);
+        if (!dentro.has(a)) etichette.push(el('span', { class: 'arco', style: 'left:' + (x1 + (x2 - x1) * t) + 'px;top:' + (y1 + (y2 - y1) * t) + 'px;max-width:' + Math.max(110, Math.min(p.larg, q.larg)) + 'px' }, a.etichetta));
+      }
+      tela.prepend(svg);
+      tela.append(...etichette);
+      if (trovati.size === stato.da_trovare && stato.da_trovare) info.prepend(el('strong', null, 'Hai completato la mappa. '));
+    };
+    mappe.push(m);
+    return box;
+  }
+  window.addEventListener('resize', () => { mappe.forEach((m) => m.disegna()); adattaVideo(); });
+
+  function esempio (b) {
+    const lista = el('ol', { class: 'passi-esempio' });
+    let n = 0;
+    const bottone = el('button', { type: 'button', class: 'tenue', style: 'align-self:flex-start' }, 'Mostra il primo passo');
+    bottone.addEventListener('click', () => {
+      lista.append(el('li', null, inLinea(b.passi[n++])));
+      if (n >= b.passi.length) bottone.remove(); else bottone.textContent = 'Mostra il passo dopo';
+    });
+    return el('section', { class: 'riquadro neutro', 'aria-label': 'Esempio svolto' }, el('span', { class: 'etichetta' }, 'Esempio svolto'),
+      el('p', { class: 'domanda-testo' }, b.problema), el('p', { class: 'guida' }, 'Prova a pensare tu alla soluzione, poi scopri i passi uno alla volta.'), lista, bottone);
+  }
+
+  function bottoneChiaro (ob, passo, punto, testo, zona) {
+    const b = el('button', { type: 'button', class: 'chiaro' }, 'Non mi è chiaro');
+    b.addEventListener('click', () => {
+      if (coda.length) return;
+      alTutor(zona, 'Non mi è chiaro questo punto: «' + punto + '».', () => lavoro.invia({ evento: 'non_chiaro', argomento: ob, passo, punto, testo: semplice(testo) }));
+    });
+    return b;
+  }
+
+  // ---------- costruire un argomento ----------
+  let video = null;
+  function costruisci (a) {
+    const x = A[a.id];
+    const sez = (id, ...figli) => (x.sez[id] = el('section', { class: 'vista', 'data-arg': a.id, 'data-passo': id }, ...figli, el('div', { class: 'zona libera' })));
+    // video (se l'argomento ne ha uno)
+    if (a.video) {
+      const v = el('video', { class: 'video', controls: true, preload: 'auto', playsinline: true });
+      for (const s of a.video.src) v.append(el('source', { src: s, type: 'video/mp4' }));
+      x.video = v;
+      const trascr = el('div', { class: 'trascrizione nascosto' }, ricco(a.video.trascrizione));
+      const bT = el('button', { type: 'button', class: 'tenue', style: 'margin-left:auto' }, 'Leggi la trascrizione');
+      bT.addEventListener('click', () => { trascr.classList.toggle('nascosto'); bT.textContent = trascr.classList.contains('nascosto') ? 'Leggi la trascrizione' : 'Nascondi la trascrizione'; });
+      const zona = el('div', { class: 'zona' });
+      const domande = a.video.domande.map((d, i) => domandaSubito(d, (ok) => { x.domande['video-' + d.id] = ok; }, 'Dopo il video · domanda ' + (i + 1) + ' di ' + a.video.domande.length));
+      sez('video', v, el('div', { class: 'riga' }, el('h1', null, a.video.titolo), bT), el('p', { class: 'guida' }, GUIDA.video + (domande.length === 1 ? ' Sotto c\'è una domanda per vedere se hai colto il punto.' : domande.length ? ' Sotto ci sono ' + domande.length + ' domande per vedere se hai colto il punto.' : '')), trascr,
+        bottoneChiaro(a.id, 'video', 'il video', a.video.trascrizione, zona), zona, ...domande);
+    }
+    // spiegazione
+    {
+      const figli = [el('h1', null, a.spiegazione.titolo), el('p', { class: 'guida' }, GUIDA.spiegazione)];
+      for (const b of a.spiegazione.blocchi) {
+        if (b.tipo === 'testo') {
+          const zona = el('div', { class: 'zona' });
+          figli.push(b.titolo ? el('h2', null, b.titolo) : null, ricco(b.testo), bottoneChiaro(a.id, 'spiegazione', b.titolo || a.spiegazione.titolo, b.testo, zona), zona);
+        } else if (b.tipo === 'titolo') figli.push(el('h2', null, b.titolo));
+        else if (b.tipo === 'domanda') figli.push(domandaSubito(b.domanda, (ok) => { x.domande[b.domanda.id] = ok; }));
+        else if (b.tipo === 'esempio') figli.push(esempio(b));
+      }
+      sez('spiegazione', ...figli);
+    }
+    // prova tu (se l'argomento ha esercizi)
+    if (haPasso(a, 'prova')) {
+      const figli = [el('h1', null, TESTI.prova), el('p', { class: 'guida' }, GUIDA.prova)];
+      for (const e of a.prova) {
+        if (e.tipo === 'note') figli.push(esercizioNote(e, x));
+        else if (e.tipo === 'quiz') figli.push(esercizioQuiz(e, x));
+        else if (e.tipo === 'scenario') figli.push(esercizioScenario(e, x));
+        else if (e.tipo === 'mappa') figli.push(esercizioMappa(e, x));
+      }
+      sez('prova', ...figli);
+    }
+    // che cosa ne pensi (se l'argomento ha un caso aperto)
+    if (haPasso(a, 'aperta')) {
+      const area = el('textarea', { id: 'aperta-' + a.id, rows: '5', placeholder: 'Scrivi qui la tua risposta…' });
+      const avviso = el('span', { class: 'avviso nascosto' }, 'Scrivi almeno una frase, poi manda la risposta al tutor.');
+      area.addEventListener('input', () => avviso.classList.add('nascosto'));
+      const zona = el('div', { class: 'zona' });
+      x.apertaUI = { area, avviso, zona };
+      sez('aperta', el('h1', null, TESTI.aperta), el('p', { class: 'guida' }, GUIDA.aperta), el('p', null, a.aperta.caso),
+        el('label', { for: 'aperta-' + a.id, class: 'domanda-testo' }, a.aperta.domanda + ' Scrivi con parole tue.'),
+        area, avviso, el('p', { class: 'guida' }, 'Quando hai finito, manda la risposta con il pulsante in basso.'), zona);
+    }
+    // verifica
+    {
+      const domande = el('div', { class: 'zona' }), avviso = el('span', { class: 'avviso nascosto' }, 'Rispondi a tutte le domande, poi consegna.'), zona = el('div', { class: 'zona' });
+      x.verUI = { domande, avviso, zona };
+      sez('verifica', el('h1', null, TESTI.verifica + ': ' + a.nome), el('p', { class: 'guida' }, GUIDA.verifica), domande, avviso, zona);
+    }
+    // lo sai già? (solo dove il corso lo prevede): le domande sono qui senza la chiave, le corregge lo strumento
+    if (a.sai) {
+      const domande = el('div', { class: 'zona' }), avviso = el('span', { class: 'avviso nascosto' }, 'Rispondi a tutte le domande, poi consegna.');
+      const esito = el('p', { class: 'esito nascosto' }), zona = el('div', { class: 'zona' });
+      const nonSo = el('button', { type: 'button', class: 'tenue', style: 'align-self:flex-start' }, 'Non lo so: comincio dall\'inizio');
+      nonSo.addEventListener('click', () => {
+        if (x.sai.stato !== 'da-fare') return;
+        x.sai.stato = 'non-provata'; x.inSai = false;
+        lavoro.invia({ evento: 'inizio', argomento: a.id, nome: a.nome, sai_gia: 'non provato' });
+        vaiPasso(0);
+      });
+      const loStesso = el('button', { type: 'button', class: 'tenue nascosto', style: 'align-self:flex-start' }, 'Voglio vedere lo stesso l\'argomento');
+      loStesso.addEventListener('click', () => { x.inSai = false; x.passo = 0; vaiPasso(0); });
+      x.saiUI = { domande, avviso, esito, zona, nonSo, loStesso };
+      domande.append(...a.sai.map((d, i) => domandaDaConsegnare(d, i, x.sai.scelte, () => x.sai.stato !== 'da-fare', () => { avviso.classList.add('nascosto'); comandi(); })));
+      sez('sai', el('h1', null, 'Lo sai già?'),
+        el('p', null, 'Prima di cominciare, rispondi a ' + (NUMERI[a.sai.length] || a.sai.length + ' domande') + ' su questo argomento.'),
+        el('p', null, 'Se rispondi bene a tutte, l\'argomento è già fatto e passi al prossimo. Se ne sbagli qualcuna, segui l\'argomento. Queste domande non danno un voto.'),
+        el('p', { class: 'guida' }, 'Consegna le risposte con il pulsante in basso. Saprai quali sono giuste dopo la consegna. Se l\'argomento è nuovo per te, premi «Non lo so: comincio dall\'inizio».'),
+        nonSo, domande, avviso, esito, zona, loStesso);
+      main.append(x.sez.sai);
+    }
+    for (const p of PASSI) if (x.sez[p.id]) main.append(x.sez[p.id]);
+    x.costruito = true;
+    disegnaVerifica(a.id);
+  }
+
+  // ---------- domande da consegnare (verifica e test): niente correzione prima della consegna ----------
+  function domandaDaConsegnare (d, i, scelte, bloccata, aggiorna) {
+    const box = el('section', { class: 'riquadro neutro', 'data-domanda': d.id }, el('p', { class: 'domanda-testo' }, (i + 1) + '. ' + d.testo));
+    if (d.tipo === 'singola' || d.tipo === 'multipla') {
+      if (d.tipo === 'multipla') box.append(el('p', { class: 'guida' }, 'Puoi scegliere più risposte.'));
+      for (const o of d.opzioni) {
+        const b = el('button', { type: 'button', class: 'opzione', 'data-opzione': o.id }, el('span', { class: 'lettera' }, o.id), el('span', null, o.testo));
+        b.addEventListener('click', () => {
+          if (bloccata()) return;
+          const s = new Set(scelte[d.id] || []);
+          if (d.tipo === 'multipla') { s.has(o.id) ? s.delete(o.id) : s.add(o.id); } else { s.clear(); s.add(o.id); }
+          scelte[d.id] = [...s];
+          box.querySelectorAll('.opzione').forEach((y) => y.classList.toggle('scelta', s.has(y.dataset.opzione)));
+          aggiorna();
+        });
+        box.append(b);
+      }
+    } else if (d.tipo === 'abbina') {
+      const sin = d.sinistra || [];
+      const destre = d.opzioni.filter((o) => !sin.includes(o.id));
+      const coppie = {};
+      box.append(el('p', { class: 'guida' }, 'Per ogni voce, scegli la risposta dentro il suo riquadro.'));
+      for (const o of d.opzioni.filter((y) => sin.includes(y.id))) {
+        const riga = el('div', { class: 'coppia' }, el('span', null, o.testo));
+        const sc = el('div', { class: 'scelte' });
+        for (const r of destre) {
+          const b = el('button', { type: 'button' }, r.testo);
+          b.addEventListener('click', () => { if (bloccata()) return; coppie[o.id] = r.id; sc.querySelectorAll('button').forEach((y) => y.classList.toggle('scelta', y === b)); scelte[d.id] = sin.filter((s) => coppie[s]).map((s) => s + ':' + coppie[s]); if (scelte[d.id].length < sin.length) scelte[d.id] = []; aggiorna(); });
+          sc.append(b);
+        }
+        riga.append(sc); box.append(riga);
+      }
+    } else if (d.tipo === 'ordina') {
+      let ordine = d.opzioni.map((o) => o.id);
+      scelte[d.id] = [...ordine];
+      const lista = el('div', { class: 'zona' });
+      const disegna = () => lista.replaceChildren(...ordine.map((id, k) => {
+        const o = d.opzioni.find((y) => y.id === id);
+        const su = el('button', { type: 'button', 'aria-label': 'Sposta su' }, '↑'), giu = el('button', { type: 'button', 'aria-label': 'Sposta giù' }, '↓');
+        su.disabled = k === 0; giu.disabled = k === ordine.length - 1;
+        su.addEventListener('click', () => { if (bloccata()) return; [ordine[k - 1], ordine[k]] = [ordine[k], ordine[k - 1]]; scelte[d.id] = [...ordine]; disegna(); });
+        giu.addEventListener('click', () => { if (bloccata()) return; [ordine[k + 1], ordine[k]] = [ordine[k], ordine[k + 1]]; scelte[d.id] = [...ordine]; disegna(); });
+        return el('div', { class: 'ordina-voce' }, el('span', { class: 'num' }, (k + 1) + '.'), el('span', { class: 'testo-voce' }, o.testo), su, giu);
+      }));
+      box.append(el('p', { class: 'guida' }, 'Metti le voci nell\'ordine giusto con le frecce.'), lista);
+      disegna();
+    }
+    return box;
+  }
+  function segnaRisultati (contenitore, righe, scelte) {
+    for (const r of righe || []) {
+      const box = contenitore.querySelector('[data-domanda="' + r.domanda + '"]');
+      if (!box) continue;
+      const giuste = new Set(r.risposta_giusta || []), date = new Set(scelte[r.domanda] || []);
+      box.querySelectorAll('.opzione').forEach((b) => {
+        b.disabled = true; b.classList.remove('scelta');
+        const id = b.dataset.opzione;
+        if (date.has(id)) b.classList.add(giuste.has(id) ? 'giusta' : 'errata'); else if (giuste.has(id)) b.classList.add('da-sapere');
+      });
+      box.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+      if (!box.querySelector('.giudizio')) box.append(el('p', { class: 'giudizio esito ' + (r.corretta ? 'ok' : 'no') }, el('strong', null, r.corretta ? 'Giusta. ' : 'Non è giusta. '), r.spiegazione || ''));
+    }
+  }
+  function disegnaVerifica (ob) {
+    const x = A[ob]; if (!x.costruito) return;
+    const U = x.verUI, V = x.V;
+    U.avviso.classList.add('nascosto');
+    if (!V.domande) { U.domande.replaceChildren(el('p', { class: 'guida' }, 'Il tutor sta preparando le domande.')); return; }
+    const blocchi = V.domande.map((d, i) => domandaDaConsegnare(d, i, V.scelte, () => V.consegnata, () => { U.avviso.classList.add('nascosto'); comandi(); }));
+    U.domande.replaceChildren(...(V.giro > 1 ? [el('p', { class: 'domanda-testo' }, 'Nuove domande.')] : []), ...blocchi);
+    if (V.giro > 1 && x.sez.verifica.classList.contains('visibile')) U.domande.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  function consegnaVerifica () {
+    const a = arg(), x = A[a.id], V = x.V;
+    if (V.domande.some((d) => !(V.scelte[d.id] || []).length)) { x.verUI.avviso.classList.remove('nascosto'); return; }
+    V.consegnata = true;
+    alTutor(x.verUI.zona, null, () => lavoro.consegna({ prova: 'verifica', argomento: a.id, giro: V.giro, proposte: V.domande.map((d) => d.id),
+      risposte: V.domande.map((d) => ({ domanda: d.id, scelte: V.scelte[d.id] || [] })) }));
+  }
+  function consegnaSai () {
+    const a = arg(), x = A[a.id], U = x.saiUI;
+    if (a.sai.some((d) => !(x.sai.scelte[d.id] || []).length)) { U.avviso.classList.remove('nascosto'); return; }
+    x.sai.stato = 'consegnata'; U.nonSo.classList.add('nascosto');
+    alTutor(U.zona, null, () => lavoro.consegna({ prova: 'sai_gia', argomento: a.id, nome: a.nome, proposte: a.sai.map((d) => d.id),
+      risposte: a.sai.map((d) => ({ domanda: d.id, scelte: x.sai.scelte[d.id] || [] })) }));
+  }
+  function mostraSai (ob) {
+    const x = A[ob], U = x.saiUI, p = x.sai.esito.percorso;
+    segnaRisultati(U.domande, x.sai.esito.domande, x.sai.scelte);
+    U.esito.className = 'esito ' + (p === 'salta' ? 'ok' : 'medio');
+    if (p === 'salta') U.esito.replaceChildren(el('strong', null, 'Lo sapevi già. '), 'Hai risposto bene a tutte le domande: questo argomento è fatto.');
+    else if (p === 'corto') U.esito.replaceChildren(el('strong', null, 'Una parte la sai già. '), 'Per te questo argomento è più corto: ' + elenco(passiDi(x).map((p) => p.nome.toLowerCase())) + '.');
+    else U.esito.replaceChildren(el('strong', null, 'Questo argomento è da seguire. '), 'Per cominciare, premi il pulsante in basso.');
+    U.loStesso.classList.toggle('nascosto', p !== 'salta');
+    if (x.sez.sai.classList.contains('visibile')) U.esito.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  function mostraEsito (ob) { const x = A[ob]; if (x.costruito) segnaRisultati(x.verUI.domande, x.V.esito.domande, x.V.scelte); }
+  function mandaAperta () {
+    const a = arg(), x = A[a.id], U = x.apertaUI;
+    const testo = U.area.value.trim();
+    if (!testo) { U.avviso.classList.remove('nascosto'); U.area.focus(); return; }
+    x.aperta.inviata = true; U.area.readOnly = true;
+    alTutor(U.zona, null, () => lavoro.invia({ evento: 'risposta_aperta', argomento: a.id, caso: a.aperta.caso, domanda: a.aperta.domanda,
+      criteri: a.aperta.criteri, testo, fatto: { domande: x.domande, esercizi: x.esercizi } }), 'aperta:' + a.id);
+  }
+
+  // ---------- indice, pausa, test, fine ----------
+  const indiceVista = el('section', { class: 'vista', 'data-vista': 'indice' });
+  const listaIndice = el('div', { class: 'indice-moduli' });
+  indiceVista.append(
+    el('h1', null, CORSO.titolo),
+    ...(CORSO.presentazione || []).map((p) => el('p', null, inLinea(p))),
+    el('p', null, TESTI.tutor + ' è dentro questa finestra: puoi scrivergli quando vuoi dal campo in basso. Non ci sono tempi da rispettare.'),
+    ...(CORSO.videoDaSolo && ARGOMENTI.some((a) => a.video) ? [el('p', { class: 'guida' }, 'I video partono da soli, con l\'audio: controlla il volume.')] : []),
+    listaIndice, el('div', { class: 'zona libera' }));
+  main.append(indiceVista);
+  function statoArg (a) { const x = A[a.id]; return x.fine ? 'fatto' : x.iniziato ? 'in-corso' : 'da-fare'; }
+  function disegnaIndice () {
+    const gruppi = [];
+    for (const a of ARGOMENTI) {
+      let g = gruppi.find((y) => y.modulo === a.modulo);
+      if (!g) { g = { modulo: a.modulo, nome: a.moduloNome, voci: [] }; gruppi.push(g); }
+      g.voci.push(a);
+    }
+    listaIndice.replaceChildren(...gruppi.map((g, gi) => el('div', { class: 'modulo-gruppo' }, g.nome ? el('span', { class: 'nome-modulo' }, 'Modulo ' + (gi + 1) + ' · ' + g.nome) : null,
+      ...g.voci.map((a) => {
+        const s = statoArg(a);
+        const b = el('button', { type: 'button', class: 'voce-indice ' + s }, el('span', null, (ARGOMENTI.indexOf(a) + 1) + '. ' + a.nome),
+          el('span', { class: 'stato' }, s === 'fatto' ? (A[a.id].saltato ? 'Lo sapevi già ✓' : 'Fatto ✓') : s === 'in-corso' ? 'In corso' : ''));
+        b.addEventListener('click', () => apriArgomento(ARGOMENTI.indexOf(a)));
+        return b;
+      }))),
+      el('div', { class: 'modulo-gruppo' }, el('span', { class: 'nome-modulo' }, 'Alla fine'),
+        CORSO.test && (() => { const b = el('button', { type: 'button', class: 'voce-indice' + (S.test.esito ? ' fatto' : '') }, el('span', null, 'Test finale' + (CORSO.test.domande ? ': ' + quante(CORSO.test.domande, 'una domanda', 'domande') : '')), el('span', { class: 'stato' }, S.test.esito ? 'Fatto ✓' : '')); b.addEventListener('click', apriTest); return b; })(),
+        (() => { const b = el('button', { type: 'button', class: 'tenue', style: 'align-self:flex-start;margin-top:6px' }, 'Ho finito: chiudi il corso'); b.addEventListener('click', apriChiusura); return b; })()));
+  }
+  disegnaIndice();
+
+  const pausaVista = el('section', { class: 'vista', 'data-vista': 'pausa' });
+  main.append(pausaVista);
+  function disegnaPausa () {
+    const a = arg(), dopo = ARGOMENTI[S.i + 1];
+    pausaVista.replaceChildren(el('h1', null, (A[a.id].saltato ? 'Lo sapevi già: «' : 'Hai finito «') + a.nome + '»'),
+      dopo ? el('p', null, 'Il prossimo argomento è «' + dopo.nome + '».') : el('p', null, CORSO.test ? 'Hai finito tutti gli argomenti. Ora c\'è il test finale.' : 'Hai finito tutti gli argomenti. Ora puoi chiudere il corso.'),
+      el('p', { class: 'guida' }, 'Puoi fare una pausa quando vuoi: dall\'indice del corso riprendi da dove eri.'), el('div', { class: 'zona libera' }));
+  }
+
+  const testVista = el('section', { class: 'vista', 'data-vista': 'test' });
+  const testDomande = el('div', { class: 'zona' }), testAvviso = el('span', { class: 'avviso nascosto' }, 'Rispondi a tutte le domande, poi consegna.'), testZona = el('div', { class: 'zona libera' });
+  testVista.append(el('h1', null, 'Test finale'),
+    el('p', null, 'Il test ha ' + quante((CORSO.test || {}).domande || 0, 'una domanda', 'domande') + '. Non ci sono tempi da rispettare. Durante il test il tutor non aiuta: saprai quali risposte sono giuste dopo la consegna.'),
+    el('p', null, 'Il test si fa una volta sola. Se vuoi ripassare prima di cominciare, apri gli argomenti dall\'indice del corso.'),
+    testDomande, testAvviso, testZona);   // una zona sola: i riquadri del tutor restano nell'ordine in cui arrivano
+  main.append(testVista);
+  function disegnaTest () {
+    const T = S.test;
+    if (!T.iniziato) { testDomande.replaceChildren(el('p', { class: 'guida' }, 'Quando sei pronto, premi «Comincia il test».')); return; }
+    if (!T.domande) { testDomande.replaceChildren(el('p', { class: 'guida' }, 'Il tutor sta preparando il test.')); return; }
+    testDomande.replaceChildren(...T.domande.map((d, i) => domandaDaConsegnare(d, i, T.scelte, () => T.consegnato, () => { testAvviso.classList.add('nascosto'); comandi(); })));
+  }
+  disegnaTest();
+  function consegnaTest () {
+    const T = S.test;
+    if (T.domande.some((d) => !(T.scelte[d.id] || []).length)) { testAvviso.classList.remove('nascosto'); return; }
+    T.consegnato = true;
+    alTutor(testZona, null, () => lavoro.consegna({ prova: 'test', risposte: T.domande.map((d) => ({ domanda: d.id, scelte: T.scelte[d.id] || [] })) }));
+  }
+  function mostraEsitoTest () {
+    const E = S.test.esito;
+    segnaRisultati(testDomande, E.domande, S.test.scelte);
+    const frase = E.lode ? 'Superato con lode' : E.esito === 'raggiunto' ? 'Superato' : E.esito === 'da approfondire' ? 'Da approfondire' : 'Da rifare';
+    testDomande.prepend(el('p', { class: 'esito ' + (E.esito === 'raggiunto' ? 'ok' : E.esito === 'da approfondire' ? 'medio' : 'no') },
+      el('strong', null, frase + ': '), E.giuste != null ? quante(E.giuste, '1 risposta giusta', 'risposte giuste') + ' su ' + S.test.domande.length + '.' : ''));
+    disegnaIndice();
+  }
+
+  // la chiusura: il giudizio sul corso (facoltativo), poi il tutor registra e consegna i risultati
+  const G = { voto: null, mandato: false };
+  const chiusuraVista = el('section', { class: 'vista', 'data-vista': 'chiusura' });
+  const commentoG = el('textarea', { id: 'commento-gradimento', rows: '3', placeholder: 'Per esempio: che cosa ti è servito di più, che cosa cambieresti' });
+  const votiG = el('div', { class: 'voti', role: 'group', 'aria-label': 'Il tuo voto al corso' }, ...[1, 2, 3, 4, 5].map((v) => {
+    const b = el('button', { type: 'button', 'aria-pressed': 'false' }, String(v));
+    b.addEventListener('click', () => { if (G.mandato) return; G.voto = v; votiG.querySelectorAll('button').forEach((y, i) => { y.classList.toggle('premuto', i === v - 1); y.setAttribute('aria-pressed', String(i === v - 1)); }); });
+    return b;
+  }));
+  const avvisoChiusura = el('p', { class: 'esito medio nascosto' });
+  chiusuraVista.append(el('h1', null, 'Prima di chiudere'), avvisoChiusura,
+    ...(CORSO.gradimento === false ? [el('p', null, 'Quando premi «Chiudi il corso», ' + TESTI.tutor.toLowerCase() + ' registra i tuoi risultati.')] : [
+    el('p', { class: 'domanda-testo' }, 'Quanto ti è stato utile il corso?'),
+    el('p', { class: 'guida' }, 'Da 1 (per niente) a 5 (molto). Puoi anche non rispondere.'), votiG,
+    el('label', { for: 'commento-gradimento', class: 'domanda-testo' }, 'Vuoi aggiungere qualcosa?'), commentoG,
+    el('p', { class: 'guida' }, 'Non scrivere il tuo nome né dati di altre persone.')]), el('div', { class: 'zona libera' }));
+  main.append(chiusuraVista);
+  function apriChiusura () {
+    S.vista = 'chiusura';
+    const k = primoDaFare();
+    const manca = [];
+    if (k >= 0) manca.push('alcuni argomenti non sono finiti');
+    if (CORSO.test && !S.test.esito) manca.push('non hai fatto il test finale');
+    avvisoChiusura.classList.toggle('nascosto', !manca.length);
+    avvisoChiusura.replaceChildren(el('strong', null, 'Il corso non è completo: '), manca.join(' e ') + '. Se chiudi adesso, nei risultati il corso risulta da completare. Per continuare, torna all\'indice del corso.');
+    mostra(chiusuraVista);
+  }
+  function chiudiCorso () {
+    G.mandato = true; commentoG.readOnly = true;
+    // prima si cambia pagina, poi si avvisa il tutor: così la sua risposta compare nella pagina finale
+    S.vista = 'fine'; mostra(fineVista);
+    lavoro.invia({ evento: 'fine_corso', test_fatto: !!S.test.esito, gradimento: { voto: G.voto, commento: commentoG.value.trim() } });
+  }
+
+  const fineVista = el('section', { class: 'vista', 'data-vista': 'fine' }, el('h1', null, 'Il corso è chiuso'),
+    el('p', null, 'Grazie per il tempo che hai dedicato al corso.'),
+    el('p', null, 'Il tutor registra i tuoi risultati. Quando ha finito di scrivere qui sotto, puoi chiudere la finestra.'), el('div', { class: 'zona libera' }));
+  main.append(fineVista);
+
+  // ---------- muoversi ----------
+  function mostra (sezione) {
+    if (video && !video.paused && sezione !== video.closest('.vista')) video.pause();
+    document.querySelectorAll('.vista').forEach((s) => s.classList.remove('visibile'));
+    sezione.classList.add('visibile');
+    comandi();
+    main.scrollTop = 0;
+  }
+  function apriIndice () { S.vista = 'indice'; disegnaIndice(); mostra(indiceVista); }
+  function apriArgomento (i) {
+    S.vista = 'argomento'; S.i = i;
+    const a = arg(), x = A[a.id];
+    if (!x.costruito) costruisci(a);
+    // con «Lo sai già?» il tutor viene avvisato alla consegna delle risposte (o con «Non lo so»), non all'apertura
+    if (!x.iniziato) { x.iniziato = true; if (!a.sai) lavoro.invia({ evento: 'inizio', argomento: a.id, nome: a.nome }); }
+    if (x.inSai) { video = x.video; mostra(x.sez.sai); return; }
+    vaiPasso(x.passo);
+  }
+  function vaiPasso (n) {
+    const a = arg(), x = A[a.id];
+    x.passo = n;
+    const id = passiDi(x)[n].id;
+    video = x.video;
+    mostra(x.sez[id]);
+    if (id === 'video') {
+      adattaVideo();
+      if (CORSO.videoDaSolo && !x.videoPartito) { x.videoPartito = true; const p = x.video.play(); if (p && p.catch) p.catch(() => {}); }
+    }
+    if (id === 'prova') mappe.filter((m) => x.sez.prova.contains(m.tela)).forEach((m) => m.disegna());
+  }
+  function adattaVideo () {
+    if (S.vista !== 'argomento' || passoId(st()) !== 'video') return;
+    const spazio = main.clientHeight - 56 - 60;
+    st().video.style.maxHeight = Math.max(200, Math.min(spazio, 520)) + 'px';
+  }
+  function apriPausa () { S.vista = 'pausa'; disegnaPausa(); mostra(pausaVista); }
+  function finale () { if (CORSO.test) apriTest(); else apriChiusura(); }
+  function apriTest () { S.vista = 'test'; disegnaTest(); mostra(testVista); }
+  function primoDaFare () { const i = ARGOMENTI.findIndex((a) => !A[a.id].fine); return i; }
+
+  function comandi () {
+    const dove = $('dove'), puntini = $('puntini');
+    $('vai-indice').classList.toggle('nascosto', S.vista === 'indice' || S.vista === 'fine');
+    if (S.vista === 'argomento') {
+      const a = arg(), x = st();
+      const passi = passiDi(x);
+      dove.replaceChildren((a.moduloNome ? 'Modulo ' + a.moduloNumero + ' · ' + a.moduloNome + ' · ' : '') + 'Argomento ' + (S.i + 1) + ' di ' + ARGOMENTI.length, el('br'),
+        el('strong', null, a.nome), x.inSai ? ' · Prima di cominciare' : ' · Passo ' + (x.passo + 1) + ' di ' + passi.length + ': ' + passi[x.passo].nome);
+      puntini.replaceChildren(...(x.inSai ? [] : passi.map((_, k) => el('span', { class: k < x.passo ? 'fatto' : k === x.passo ? 'ora' : '' }))));
+    } else {
+      dove.replaceChildren(el('strong', null, S.vista === 'test' ? 'Test finale' : CORSO.titolo));
+      puntini.replaceChildren();
+    }
+    $('chiedi').classList.toggle('nascosto', S.vista === 'fine');
+    const inFila = coda.length > 0;
+    campo.disabled = inFila; mandaCampo.disabled = inFila;
+    campo.placeholder = inFila ? 'Il tutor ti risponde appena finisce di scrivere…' : 'Scrivi al tutor, se hai un dubbio su ciò che leggi';
+    document.querySelectorAll('.chiaro').forEach((b) => { b.disabled = inFila; });
+    // un solo pulsante principale, che dice che cosa succede
+    let testo = '', attivo = true, dietro = false;
+    if (S.vista === 'indice') {
+      const k = primoDaFare();
+      testo = k < 0 ? (CORSO.test ? 'Vai al test finale' : 'Avanti: chiudi il corso') : (A[ARGOMENTI[k].id].iniziato ? 'Continua: ' : 'Comincia: ') + ARGOMENTI[k].nome;
+    } else if (S.vista === 'pausa') {
+      testo = ARGOMENTI[S.i + 1] ? 'Comincia: ' + ARGOMENTI[S.i + 1].nome : (CORSO.test ? 'Vai al test finale' : 'Avanti: chiudi il corso');
+    } else if (S.vista === 'test') {
+      const T = S.test;
+      if (!T.iniziato) testo = 'Comincia il test';
+      else if (!T.domande) { testo = 'Il tutor prepara il test…'; attivo = false; }
+      else if (!T.consegnato) { testo = 'Consegna il test'; attivo = !inFila; }
+      else if (!T.esito || S.occupato) { testo = 'Il tutor corregge…'; attivo = false; }
+      else testo = 'Avanti: chiudi il corso';
+    } else if (S.vista === 'chiusura') { testo = 'Chiudi il corso'; attivo = !inFila; }
+    else if (S.vista === 'fine') { testo = S.occupato ? 'Il tutor registra i risultati…' : 'Fine'; attivo = false; }
+    else {
+      const x = st(), id = passoId(x), passi = passiDi(x);
+      dietro = !x.inSai && x.passo > 0;
+      if (id === 'sai') {
+        if (x.sai.stato === 'da-fare') { testo = 'Consegna le risposte'; attivo = !inFila; }
+        else if (x.sai.stato === 'consegnata') { testo = 'Il tutor corregge…'; attivo = false; }
+        else if (S.occupato) { testo = 'Il tutor ti sta rispondendo…'; attivo = false; }
+        else testo = x.saltato ? 'Chiudi l\'argomento' : 'Avanti: ' + passi[0].nome;
+      }
+      else if (id === 'aperta' && !x.aperta.inviata) { testo = 'Manda la risposta al tutor'; attivo = !inFila; }
+      else if (id === 'aperta' && !x.aperta.risposta) { testo = 'Il tutor ti sta rispondendo…'; attivo = false; }
+      else if (id === 'verifica') {
+        const V = x.V;
+        if (x.fine && !S.occupato) testo = 'Chiudi l\'argomento';
+        else if (!V.domande) { testo = 'Il tutor prepara le domande…'; attivo = false; }
+        else if (!V.consegnata) { testo = 'Consegna la verifica'; attivo = !inFila; }
+        else if (!V.esito) { testo = 'Il tutor corregge…'; attivo = false; }
+        else { testo = 'Leggi il commento del tutor'; attivo = false; }
+      } else testo = passi[x.passo + 1] ? 'Avanti: ' + passi[x.passo + 1].nome : 'Torna all\'indice';
+    }
+    indietro.classList.toggle('invisibile', !dietro);
+    indietro.disabled = !dietro;
+    avanti.textContent = testo;
+    avanti.disabled = !attivo;
+  }
+
+  avanti.addEventListener('click', () => {
+    if (S.vista === 'indice') { const k = primoDaFare(); if (k < 0) finale(); else apriArgomento(k); return; }
+    if (S.vista === 'chiusura') { chiudiCorso(); return; }
+    if (S.vista === 'pausa') { if (ARGOMENTI[S.i + 1]) { A[ARGOMENTI[S.i + 1].id].passo = 0; apriArgomento(S.i + 1); } else finale(); return; }
+    if (S.vista === 'test') {
+      const T = S.test;
+      if (!T.iniziato) { T.iniziato = true; disegnaTest(); lavoro.invia({ evento: 'test_inizio' }); comandi(); return; }
+      if (T.esito) { apriChiusura(); return; }
+      if (T.domande && !T.consegnato) consegnaTest();
+      return;
+    }
+    const x = st(), id = passoId(x);
+    if (id === 'sai') {
+      if (x.sai.stato === 'da-fare') consegnaSai();
+      else if (x.sai.stato === 'fatta' && x.saltato) apriPausa();
+      else if (x.sai.stato === 'fatta') { x.inSai = false; vaiPasso(0); }
+      return;
+    }
+    if (id === 'aperta' && !x.aperta.inviata) { mandaAperta(); return; }
+    if (id === 'verifica') { if (x.fine) { apriPausa(); return; } if (x.V.domande && !x.V.consegnata) consegnaVerifica(); return; }
+    if (!passiDi(x)[x.passo + 1]) { apriIndice(); return; }
+    vaiPasso(x.passo + 1);
+  });
+  indietro.addEventListener('click', () => { if (S.vista === 'argomento' && st().passo > 0) vaiPasso(st().passo - 1); });
+  $('vai-indice').addEventListener('click', apriIndice);
+
+  function chiedi () {
+    const testo = campo.value.trim();
+    if (!testo || coda.length) return;
+    campo.value = '';
+    const dove = S.vista === 'argomento' ? { argomento: arg().id, passo: passoId(st()) } : { passo: S.vista };
+    alTutor(zonaLibera(), testo, () => lavoro.invia({ evento: 'domanda', ...dove, testo }));
+  }
+  mandaCampo.addEventListener('click', chiedi);
+  campo.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); chiedi(); } });
+
+  apriIndice();
+})();
+</script>
+</body>
+</html>

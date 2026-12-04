@@ -1,5 +1,65 @@
 # Changelog
 
+## [5.7.0] - 2026-12-04
+
+### Added — learnify: il modello del corso
+
+La skill diceva come deve essere la finestra di un corso, ma non la conteneva:
+ogni corso nuovo avrebbe riscritto pagina, strumenti e banco di prova da capo,
+con una finestra ogni volta un po' diversa e con i difetti già corretti nel
+corso d'origine da ritrovare. Ora in `skills/learnify/modello/` c'è il corso
+già fatto, senza i contenuti:
+
+- **La pagina** (`pagina/aula-modello.html`): indice con i moduli, passi
+  dell'unità (video, spiegazione, «Prova tu», caso aperto, verifica), «Lo sai
+  già?», il tutor che risponde dentro il contenuto, pausa, test finale,
+  chiusura con il gradimento. Titolo, presentazione, nomi dei passi, test e
+  gradimento si decidono dai dati del corso; un passo compare solo se l'unità
+  ha quel contenuto.
+- **Il programma che costruisce** (`costruisci.py`): legge la cartella del
+  corso (`corso.json`, `domande.json`, `unita/<id>.json`, `scheda.md`,
+  `aspetto.json`), controlla i contenuti e scrive il pacchetto. Si ferma sugli
+  errori: una domanda senza risposta giusta, una storia a bivi con una strada
+  che non arriva a una fine, un'unità senza domande di verifica, un video
+  senza trascrizione.
+- **L'aspetto** (`aspetto.json`): due colori, il carattere e il logo. Le tinte
+  si ricavano dai due colori, con un avviso se il contrasto è basso. La
+  disposizione della finestra non cambia.
+- **Strumenti, istruzioni del tutor e scheda dell'agente** di serie. Le soglie
+  della correzione ora si leggono dai dati del corso.
+- **Il banco di prova pronto**, con un tutor di prova che chiama gli strumenti
+  veri: serve al giro automatico, non sostituisce la prova con il tutor vero.
+- **Un corso d'esempio** inventato, di due unità, da cui copiare la forma dei
+  file.
+
+`SKILL.md`: lo schizzo della Fase 3 parte dal modello e dice che cosa cambia;
+regola L15 («Si parte dal modello») e anti-pattern L-A14 («Ridisegnare la
+finestra a ogni corso»). Riferimento nuovo `references/modello.md`.
+
+### Fixed — learnify: il testo del tutor che si accumula
+
+Sulla piattaforma del corso d'origine il riquadro con il testo del tutor non si
+svuota fra una richiesta e l'altra: a ogni «Non mi è chiaro» il discente
+rileggeva tutte le risposte precedenti. Il banco di prova lo svuotava, quindi
+il difetto non si vedeva. La pagina del modello mostra solo il testo arrivato
+dopo la richiesta, e il ponte del banco ora accumula come la piattaforma.
+
+### Verifica
+
+- Il corso d'esempio percorso per intero nel browser, con il banco e il tutor
+  di prova: «Lo sai già?» (salta, percorso intero, «Non lo so»), i quattro tipi
+  di esercizio, il caso aperto, due giri di verifica, il test, la chiusura, il
+  registro. Nessun errore in console.
+- Il corso d'origine (12 unità, 4 moduli, 12 video) ricostruito con il modello:
+  i contenuti dentro la pagina sono uguali a quelli del corso consegnato.
+- Una variante senza test e senza gradimento, con logo e un altro carattere.
+- La CI costruisce il corso d'esempio a ogni modifica.
+
+Non provato: una piattaforma vera; un tutor vero che segue le istruzioni
+generate dal modello. Le regole prese da DataCamp (riscontro per ogni opzione,
+indizio e soluzione, «Classifica», «Completa il modello», «Esplora», ripasso)
+**non sono nel modello**.
+
 ## [5.6.0] - 2026-12-02
 
 ### Added — agentify: l'agente sempre attivo

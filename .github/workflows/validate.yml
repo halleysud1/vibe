@@ -108,6 +108,19 @@ jobs:
             "skills/learnify/scripts/inventario.py" \
             "skills/learnify/references/lingua.md" \
             "skills/learnify/references/banco-di-prova.md" \
+            "skills/learnify/references/modello.md" \
+            "skills/learnify/modello/costruisci.py" \
+            "skills/learnify/modello/pagina/aula-modello.html" \
+            "skills/learnify/modello/pacchetto/ISTRUZIONI.modello.md" \
+            "skills/learnify/modello/pacchetto/agente.modello.json" \
+            "skills/learnify/modello/pacchetto/strumenti/selezione_domande.mjs" \
+            "skills/learnify/modello/pacchetto/strumenti/calcolo_esito.mjs" \
+            "skills/learnify/modello/pacchetto/strumenti/scrivi_registro.mjs" \
+            "skills/learnify/modello/pacchetto/strumenti/leggi_registro.mjs" \
+            "skills/learnify/modello/banco/banco_server.py" \
+            "skills/learnify/modello/banco/ponte.js" \
+            "skills/learnify/modello/banco/tutor_di_prova.py" \
+            "skills/learnify/modello/esempio/corso.json" \
             "templates/modulo/CLAUDE.md" \
             "templates/modulo/PROJECT_SPEC.md" \
             "templates/modulo/PLAN.md" \
@@ -207,7 +220,26 @@ jobs:
         run: |
           echo "Compiling plugin scripts..."
           python3 -m compileall -q skills/*/scripts/ || exit 1
+          python3 -m compileall -q skills/learnify/modello/ || exit 1
           echo "All scripts compile"
+
+      - name: learnify - il corso d'esempio si costruisce dal modello
+        run: |
+          # Il modello e' il punto di partenza di ogni corso: se l'esempio non si costruisce
+          # senza errori e senza avvisi, e' rotto il modello o e' rotto l'esempio.
+          python3 skills/learnify/modello/costruisci.py skills/learnify/modello/esempio "$RUNNER_TEMP/pacchetto-esempio" | tee "$RUNNER_TEMP/costruisci.log"
+          if grep -q "AVVISI:\|ERRORI:" "$RUNNER_TEMP/costruisci.log"; then
+            echo "Il corso d'esempio ha avvisi o errori"
+            exit 1
+          fi
+          for f in risorse/aula.html risorse/domande.json risorse/percorso.json ISTRUZIONI.md agente.json skill/corso/SKILL.md; do
+            test -s "$RUNNER_TEMP/pacchetto-esempio/$f" || { echo "Manca $f nel pacchetto d'esempio"; exit 1; }
+          done
+          for f in "$RUNNER_TEMP"/pacchetto-esempio/strumenti/*.mjs; do node --check "$f" || exit 1; done
+          # il tutor sceglie le domande di verifica senza ricevere la risposta giusta (regola L1)
+          echo '{"uso":"verifica","obiettivi":["u1"],"numero":2}' | AGENTE_PACCHETTO="$RUNNER_TEMP/pacchetto-esempio" AGENTE_LAVORO="$RUNNER_TEMP" node "$RUNNER_TEMP/pacchetto-esempio/strumenti/selezione_domande.mjs" > "$RUNNER_TEMP/scelte.json"
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1]))['domande']; assert len(d)==2, d; assert not any(k in q for q in d for k in ('corrette','coppie','ordine','spiegazione')), 'lo strumento restituisce la chiave'" "$RUNNER_TEMP/scelte.json"
+          echo "Il corso d'esempio si costruisce e gli strumenti rispondono"
 
       - name: Script paths must use CLAUDE_PLUGIN_ROOT
         run: |
