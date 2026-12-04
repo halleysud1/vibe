@@ -581,6 +581,17 @@ Le domande seguono le regole di `references/lingua.md`. La risposta giusta di
 ogni domanda nuova la conferma il docente: fino ad allora la domanda è «da
 confermare».
 
+**La copertura.** Ogni domanda della verifica e del test dice quale punto della
+spiegazione la regge, e quali parole quel punto deve contenere perché il
+discente possa rispondere. Il punto è un punto suo, con il suo titolo: non una
+riga dentro un elenco che parla d'altro. E almeno un esercizio fa usare quel
+punto prima della verifica. Il programma che costruisce la pagina controlla le
+tre cose e si ferma se una manca. Nel primo corso costruito da una cartella
+(finanziamenti alle startup, 04/12/2026) il docente ha trovato in verifica una
+domanda sui finanziatori retta da una riga sola, mentre i settori finanziati
+avevano un punto e un esercizio loro. Le sue parole: «la copertura dei
+contenuti deve essere migliorata e controllata dalla skill».
+
 Ogni esercizio con una risposta da dare si scrive con quattro pezzi: il
 riscontro di ogni risposta sbagliata, il riscontro della risposta giusta,
 l'indizio e la soluzione spiegata. Senza uno di questi pezzi l'esercizio non
@@ -665,7 +676,9 @@ non trova più il suo testo.
    arriva a una fine, nessun elemento è irraggiungibile, nessun rimando va
    verso qualcosa che non esiste. Ogni risposta sbagliata ha il suo
    riscontro, ogni esercizio ha indizio e soluzione, i limiti degli esercizi
-   (Fase 3) sono rispettati. Con il modello lo fa `costruisci.py` a ogni
+   (Fase 3) sono rispettati. Ogni domanda di verifica e di test ha
+   il suo punto nella spiegazione, con le parole che servono, e un esercizio
+   che lo fa usare (regola L17). Con il modello lo fa `costruisci.py` a ogni
    costruzione, per ciò che il modello ha. I suoi avvisi si leggono e si
    decidono uno per uno: non si ignorano.
 3. **Un ciclo completo con il tutor vero**, compresi il secondo giro di
@@ -735,6 +748,12 @@ non trova più il suo testo.
   il codice. Il discente può sempre vedere anche il resto. La pagina glielo
   dice prima di cominciare.
 
+- **L17 — Ciò che si verifica si è prima spiegato e usato.** Ogni domanda di
+  verifica e di test si appoggia a un punto della spiegazione con il suo
+  titolo, che contiene ciò che la domanda chiede, e a un esercizio che fa usare
+  quel punto. Lo controlla il programma che costruisce la pagina, non la
+  rilettura a occhio.
+
 ## Anti-pattern
 
 ### L-A1. Fare domande prima di aver letto la cartella
@@ -800,6 +819,12 @@ trovati e corretti: il tutor che copre il contenuto, il testo del tutor che si
 accumula, il discente che non sa come continuare. E due corsi dello stesso
 docente finiscono per avere due finestre diverse.
 
+### L-A15. Verificare ciò che si è solo nominato
+Una domanda di verifica retta da una riga dentro un elenco misura se il
+discente ha letto quella riga, non se ha capito. Il docente lo vede subito: un
+argomento ha il suo punto e il suo esercizio, l'altro solo una citazione. Ogni
+cosa che si verifica ha lo stesso peso nella spiegazione (regola L17).
+
 ## Checklist auto-verifica
 
 1. Ho fatto l'inventario e letto tutta la cartella prima di fare domande? La cartella è rimasta com'era?
@@ -822,3 +847,4 @@ docente finiscono per avere due finestre diverse.
 18. Le regole prese da DataCamp sono segnate come non provate nelle note di consegna, finché un corso non le ha provate?
 19. Sono partito dal modello? Ho detto al docente che cosa il modello non ha? Ogni cambiamento alla pagina sta in `DECISIONI.md` ed è provato nel browser?
 20. Se un'unità è divisa in concetti: ogni concetto ha il suo testo, una domanda in «Lo sai già?» e almeno una di verifica? Il docente ha confermato ogni domanda scritta da zero, e nessuna è rimasta «da confermare»?
+21. Ogni domanda di verifica e di test dice quale punto della spiegazione la regge, quel punto contiene ciò che la domanda chiede, e un esercizio lo fa usare? Il programma lo controlla e si ferma se manca?
