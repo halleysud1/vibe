@@ -188,12 +188,20 @@ __CONTENUTI__
     guidaSpiegazione: 'Leggi con calma. Se un punto non ti è chiaro, premi «Non mi è chiaro» sotto quel punto.',
     guidaProva: 'Prova tu. Dopo ogni scelta leggi se avevi ragione e perché.',
     guidaAperta: 'Conta il ragionamento, non la lunghezza. Il tutor ti risponde sotto la tua risposta.',
+    problema: 'Che cosa ne pensi',
+    guidaProblema: 'Prima di vedere la spiegazione, prova a rispondere a questo caso. Non importa se sbagli: la risposta non dà un voto. Alla fine dell\'argomento ritrovi la tua risposta e la puoi cambiare.',
     guidaVerifica: 'Rispondi a tutte le domande, poi consegna con il pulsante in basso. Saprai quali risposte sono giuste dopo la consegna.'
   }, CORSO.testi || {}, { tutor: 'Il tutor' });
-  const PASSI = ['video', 'spiegazione', 'prova', 'aperta', 'verifica'].map((id) => ({ id, nome: TESTI[id] }));
-  const GUIDA = { video: TESTI.guidaVideo, spiegazione: TESTI.guidaSpiegazione, prova: TESTI.guidaProva, aperta: TESTI.guidaAperta, verifica: TESTI.guidaVerifica };
+  // il caso per primo (corso.json, «caso_prima»): l'argomento si apre con il caso, e alla fine il discente lo ritrova
+  if (CORSO.casoPrima) {
+    if (!(CORSO.testi || {}).aperta) TESTI.aperta = 'Che cosa ne pensi adesso';
+    if (!(CORSO.testi || {}).guidaAperta) TESTI.guidaAperta = 'Ora hai visto l\'argomento. Rispondi di nuovo al caso. Il tutor ti risponde sotto la tua risposta.';
+  }
+  const PASSI = ['problema', 'video', 'spiegazione', 'prova', 'aperta', 'verifica'].map((id) => ({ id, nome: TESTI[id] }));
+  const GUIDA = { problema: TESTI.guidaProblema, video: TESTI.guidaVideo, spiegazione: TESTI.guidaSpiegazione, prova: TESTI.guidaProva, aperta: TESTI.guidaAperta, verifica: TESTI.guidaVerifica };
   // un argomento ha solo i passi per cui ha il contenuto: la spiegazione e la verifica ci sono sempre
-  const haPasso = (a, id) => id === 'video' ? !!a.video : id === 'prova' ? !!(a.prova && a.prova.length) : id === 'aperta' ? !!(a.aperta && a.aperta.caso) : true;
+  const haPasso = (a, id) => id === 'video' ? !!a.video : id === 'prova' ? !!(a.prova && a.prova.length) : id === 'aperta' ? !!(a.aperta && a.aperta.caso)
+    : id === 'problema' ? !!(CORSO.casoPrima && a.aperta && a.aperta.caso) : true;
   const quante = (n, una, tante) => n === 1 ? una : n + ' ' + tante;
   const elenco = (v) => v.length > 1 ? v.slice(0, -1).join(', ') + ' e ' + v[v.length - 1] : v[0] || '';
   const $ = (id) => document.getElementById(id);
@@ -205,17 +213,17 @@ __CONTENUTI__
   // vista: ingresso, indice («Il tuo percorso»), argomento, pausa (fra due argomenti), test, fine
   const S = { vista: 'ingresso', i: 0, occupato: false, test: { iniziato: false, domande: null, scelte: {}, consegnato: false, esito: null } };
   const A = {};   // lo stato di ogni argomento
-  for (const a of ARGOMENTI) A[a.id] = { a, passo: 0, iniziato: false, costruito: false, sez: {}, domande: {}, esercizi: {}, aperta: { inviata: false, risposta: false }, percorso: 'intero', daFare: null, vediTutto: false, aiuti: {}, inSai: !!a.sai, saltato: false, sai: { stato: a.sai ? 'da-fare' : 'no', scelte: {}, esito: null }, V: { giro: 0, domande: null, scelte: {}, consegnata: false, esito: null }, fine: false, videoPartito: false };
+  for (const a of ARGOMENTI) A[a.id] = { a, passo: 0, iniziato: false, costruito: false, sez: {}, domande: {}, esercizi: {}, aperta: { inviata: false, risposta: false }, prima: null, percorso: 'intero', daFare: null, vediTutto: false, aiuti: {}, inSai: !!a.sai, saltato: false, sai: { stato: a.sai ? 'da-fare' : 'no', scelte: {}, esito: null }, V: { giro: 0, domande: null, scelte: {}, consegnata: false, esito: null }, fine: false, videoPartito: false };
   const arg = () => ARGOMENTI[S.i];
   const st = () => A[arg().id];
   // il percorso dentro un argomento: intero (tutti i passi che l'argomento ha), corto (dopo «Lo sai già?», se una parte è nota),
   // ripasso (chi ha saltato l'argomento e vuole vederlo lo stesso). Lo decide lo strumento, non la pagina.
-  const PERCORSI = { intero: ['video', 'spiegazione', 'prova', 'aperta', 'verifica'], corto: ['video', 'spiegazione', 'verifica'], ripasso: ['video', 'spiegazione', 'prova'] };
+  const PERCORSI = { intero: ['problema', 'video', 'spiegazione', 'prova', 'aperta', 'verifica'], corto: ['video', 'spiegazione', 'verifica'], ripasso: ['video', 'spiegazione', 'prova'] };
   // i concetti: ogni pezzo dell'argomento dice a quali concetti serve. Dopo «Lo sai già?» lo strumento dice quali
   // concetti restano da fare (x.daFare): la pagina mostra solo i pezzi che servono a quelli. Senza, mostra tutto.
   const serve = (x, concetti) => !x.daFare || !concetti || !concetti.length || concetti.some((c) => x.daFare.includes(c));
   const passoServe = (x, id) => id === 'video' ? serve(x, x.a.video.concetti) : id === 'prova' ? x.a.prova.some((e) => serve(x, e.concetti))
-    : id === 'aperta' ? serve(x, x.a.aperta.concetti) : true;
+    : id === 'aperta' || id === 'problema' ? serve(x, x.a.aperta.concetti) : true;
   const passiDi = (x) => PERCORSI[x.percorso].filter((id) => haPasso(x.a, id) && passoServe(x, id)).map((id) => PASSI.find((p) => p.id === id));
   const segna = (concetti, ...nodi) => { const c = [].concat(concetti || []).join(' '); if (c) for (const n of nodi) if (n) n.dataset.concetti = c; return nodi; };
   function filtra (x) {
@@ -768,15 +776,28 @@ __CONTENUTI__
       }
       sez('prova', ...figli);
     }
+    // il caso per primo: il discente risponde prima della spiegazione. La pagina non chiama il tutor.
+    if (haPasso(a, 'problema')) {
+      const area = el('textarea', { id: 'problema-' + a.id, rows: '4', placeholder: 'Scrivi qui che cosa ne pensi…' });
+      const avviso = el('span', { class: 'avviso nascosto' }, 'Scrivi che cosa ne pensi, anche in poche parole. Se non ne hai idea, premi «Non lo so ancora».');
+      area.addEventListener('input', () => avviso.classList.add('nascosto'));
+      const nonSo = el('button', { type: 'button', class: 'tenue', style: 'align-self:flex-start' }, 'Non lo so ancora');
+      const dopo = el('p', { class: 'esito medio nascosto' });
+      nonSo.addEventListener('click', () => { if (x.prima !== null) return; fissaPrima(x, ''); vaiPasso(x.passo + 1); });
+      x.problemaUI = { area, avviso, nonSo, dopo };
+      sez('problema', el('h1', null, TESTI.problema), el('p', { class: 'guida' }, GUIDA.problema), el('p', null, a.aperta.caso),
+        el('label', { for: 'problema-' + a.id, class: 'domanda-testo' }, a.aperta.domanda + ' Bastano poche parole.'), area, avviso, nonSo, dopo);
+    }
     // che cosa ne pensi (se l'argomento ha un caso aperto)
     if (haPasso(a, 'aperta')) {
       const area = el('textarea', { id: 'aperta-' + a.id, rows: '5', placeholder: 'Scrivi qui la tua risposta…' });
       const avviso = el('span', { class: 'avviso nascosto' }, 'Scrivi almeno una frase, poi manda la risposta al tutor.');
       area.addEventListener('input', () => avviso.classList.add('nascosto'));
       const zona = el('div', { class: 'zona' });
-      x.apertaUI = { area, avviso, zona };
-      sez('aperta', el('h1', null, TESTI.aperta), el('p', { class: 'guida' }, GUIDA.aperta), el('p', null, a.aperta.caso),
-        el('label', { for: 'aperta-' + a.id, class: 'domanda-testo' }, a.aperta.domanda + ' Scrivi con parole tue.'),
+      const prima = el('div', { class: 'zona' });   // con il caso per primo: qui torna la prima risposta
+      x.apertaUI = { area, avviso, zona, prima };
+      sez('aperta', el('h1', null, TESTI.aperta), el('p', { class: 'guida' }, GUIDA.aperta), el('p', null, a.aperta.caso), prima,
+        el('label', { for: 'aperta-' + a.id, class: 'domanda-testo' }, a.aperta.domanda + (CORSO.casoPrima ? ' Scrivi la tua risposta di adesso.' : ' Scrivi con parole tue.')),
         area, avviso, el('p', { class: 'guida' }, 'Quando hai finito, manda la risposta con il pulsante in basso.'), zona);
     }
     // verifica
@@ -915,13 +936,24 @@ __CONTENUTI__
     if (x.sez.sai.classList.contains('visibile')) U.esito.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   function mostraEsito (ob) { const x = A[ob]; if (x.costruito) segnaRisultati(x.verUI.domande, x.V.esito.domande, x.V.scelte); }
+  // la prima risposta al caso si fissa quando il discente va avanti: da lì non cambia più
+  function fissaPrima (x, testo) {
+    const U = x.problemaUI;
+    x.prima = testo;
+    U.area.readOnly = true; U.nonSo.classList.add('nascosto'); U.avviso.classList.add('nascosto');
+    U.dopo.textContent = testo ? 'Questa è la tua prima risposta. La ritrovi alla fine dell\'argomento.' : 'Non hai risposto. Alla fine dell\'argomento ritrovi questo caso.';
+    U.dopo.classList.remove('nascosto');
+    if (x.apertaUI) x.apertaUI.prima.replaceChildren(...(testo
+      ? [el('p', { class: 'guida' }, 'All\'inizio dell\'argomento avevi scritto:'), el('div', { class: 'io' }, testo)]
+      : [el('p', { class: 'guida' }, 'All\'inizio dell\'argomento non avevi risposto a questo caso.')]));
+  }
   function mandaAperta () {
     const a = arg(), x = A[a.id], U = x.apertaUI;
     const testo = U.area.value.trim();
     if (!testo) { U.avviso.classList.remove('nascosto'); U.area.focus(); return; }
     x.aperta.inviata = true; U.area.readOnly = true;
     alTutor(U.zona, null, () => lavoro.invia({ evento: 'risposta_aperta', argomento: a.id, caso: a.aperta.caso, domanda: a.aperta.domanda,
-      criteri: a.aperta.criteri, testo, fatto: { domande: x.domande, esercizi: x.esercizi, aiuti: aiutiDi(x) } }), 'aperta:' + a.id);
+      criteri: a.aperta.criteri, testo, ...(x.prima !== null ? { prima: x.prima } : {}), fatto: { domande: x.domande, esercizi: x.esercizi, aiuti: aiutiDi(x) } }), 'aperta:' + a.id);
   }
 
   // ---------- indice, pausa, test, fine ----------
@@ -1160,6 +1192,11 @@ __CONTENUTI__
       else if (x.sai.stato === 'fatta' && x.saltato) apriPausa();
       else if (x.sai.stato === 'fatta') { x.inSai = false; vaiPasso(0); }
       return;
+    }
+    if (id === 'problema' && x.prima === null) {
+      const U = x.problemaUI, testo = U.area.value.trim();
+      if (!testo) { U.avviso.classList.remove('nascosto'); U.area.focus(); return; }
+      fissaPrima(x, testo);
     }
     if (id === 'aperta' && !x.aperta.inviata) { mandaAperta(); return; }
     if (id === 'verifica') { if (x.fine) { apriPausa(); return; } if (x.V.domande && !x.V.consegnata) consegnaVerifica(); return; }

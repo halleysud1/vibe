@@ -88,7 +88,7 @@ def tratta(ev):
         cosa = f"il punto «{c.get('punto')}»" if c.get("evento") == "non_chiaro" else "la tua domanda"
         return rispondi({"testo": f"[tutor di prova] Qui il tutor vero spiega {cosa} in un altro modo."})
     if tipo == "dati" and c.get("evento") == "risposta_aperta":
-        return rispondi({"testo": f"[tutor di prova] Qui il tutor vero commenta la risposta. Criteri ricevuti: {len(c.get('criteri') or [])}."})
+        return rispondi({"testo": f"[tutor di prova] Qui il tutor vero commenta la risposta. Criteri ricevuti: {len(c.get('criteri') or [])}. Prima risposta: {'non prevista' if 'prima' not in c else ('ricevuta' if c['prima'] else 'vuota')}."})
     if tipo == "consegna" and c.get("prova") == "verifica":
         e = strumento("calcolo_esito", {"prova": "verifica", "proposte": c["proposte"], "risposte": c["risposte"]})
         giro, raggiunto = c.get("giro", 1), e.get("esito") == "raggiunto"

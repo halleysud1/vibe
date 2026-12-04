@@ -32,7 +32,7 @@ già fatto, senza i contenuti:
 - **Un corso d'esempio** inventato, di due unità, da cui copiare la forma dei
   file.
 
-Nel modello ci sono anche tre cose nate provando il corso d'origine dopo la
+Nel modello ci sono anche quattro cose nate provando il corso d'origine dopo la
 prima stesura:
 
 - **Il percorso su misura.** Un'unità si può dividere in concetti. Ogni
@@ -46,10 +46,20 @@ prima stesura:
   (dicono al tutor che cosa fare). I punti su cui il discente ha chiesto
   aiuto finiscono nel registro.
 
+- **Il caso per primo** (`caso_prima`, di serie spento): l'unità si apre con
+  il caso aperto, prima della spiegazione; alla fine il discente ritrova la
+  sua prima risposta e il tutor commenta il cambiamento.
+
+Nelle istruzioni del tutor due regole nate dalla prova del docente: dalla
+terza richiesta di aiuto sullo stesso punto il tutor chiede che cosa blocca
+invece di spiegare ancora; un'osservazione del discente sul corso si spiega
+a parole e si registra (`segnalazioni`).
+
 Il tutor di prova, con `GIUDIZIO=<file>`, lascia a Claude solo ciò che
 chiede giudizio. Il programma che costruisce elenca fra gli avvisi le
 domande «da confermare». Non c'è ancora la verifica che segue i concetti
-visti: resta su tutta l'unità.
+visti: resta su tutta l'unità. Lo schema da completare va ridisegnato: il
+docente lo ha trovato poco chiaro.
 
 `SKILL.md`: lo schizzo della Fase 3 parte dal modello e dice che cosa cambia;
 regole L15 («Si parte dal modello») e L16 («Chi sa già non rifà»), chi scrive

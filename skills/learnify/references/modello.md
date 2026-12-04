@@ -49,6 +49,11 @@ fatta e provata.
   di un livello). Con la verifica la pagina manda al tutor l'elenco dei
   punti su cui il discente ha chiesto aiuto, e il tutor lo scrive nel
   registro;
+- se il corso lo chiede (`caso_prima`), **il caso per primo**: l'unità si
+  apre con il caso aperto, prima del video e della spiegazione. Il discente
+  scrive che cosa ne pensa, oppure preme «Non lo so ancora»; la pagina non
+  chiama il tutor. Alla fine ritrova la sua prima risposta, risponde di
+  nuovo, e il tutor commenta il cambiamento;
 - in «Prova tu», quattro tipi di esercizio: giusto o no (`note`), domande
   subito anche del tipo abbina e metti in ordine (`quiz`), storia a bivi
   (`scenario`), schema da completare (`mappa`);
@@ -72,6 +77,13 @@ Va detto al docente prima dello schizzo.
   sceglie le domande a partire dai concetti che il discente ha visto. Chi
   ha visto un concetto solo può ricevere domande sugli altri.
 - **I richiami a distanza di giorni** e l'attestazione: non ci sono.
+- **Uno schema che si legge bene.** Nella prova del corso d'origine il
+  docente ha trovato poco chiaro lo schema da completare (`mappa`): le frasi
+  delle frecce stanno dentro i riquadri, le scritte sono piccole, non si
+  capisce da dove cominciare. Va ridisegnato; fino ad allora si usa per
+  schemi piccoli, e si prova con il docente.
+- **Il riepilogo finale non mostra le segnalazioni** del discente: stanno
+  nel registro.
 - **Il riepilogo finale non mostra gli aiuti chiesti**: stanno solo nel
   registro.
 - **Altre piattaforme.** La pagina parla con la piattaforma attraverso
@@ -142,6 +154,7 @@ Servono Python 3.9 o successivo e, per gli strumenti, Node.
   "gradimento": true,
   "lode": false,
   "video_parte_da_solo": false,
+  "caso_prima": true,
   "soglie": { "raggiunto": 75, "da_rifare": 50 },
   "testi": { "prova": "Esercizi" }
 }
@@ -157,11 +170,16 @@ Servono Python 3.9 o successivo e, per gli strumenti, Node.
   giudizio sul corso. `lode`: `true` fa dare la lode al test.
 - `video_parte_da_solo`: lo decide il docente, secondo il luogo in cui si
   segue il corso.
+- `caso_prima`: `true` apre ogni unità con il suo caso aperto, prima del
+  video e della spiegazione, e lo ripropone alla fine. Vale per le unità
+  che hanno `aperta`. Il primo passo si chiama «Che cosa ne pensi», l'ultimo
+  «Che cosa ne pensi adesso». Di serie è `false`.
 - `soglie`: le percentuali della correzione. Da `raggiunto` in su l'esito è
   «raggiunto»; sotto `da_rifare` è «da rifare»; in mezzo è «da approfondire».
-- `testi`: cambia i nomi dei passi (`video`, `spiegazione`, `prova`,
-  `aperta`, `verifica`) e le righe di guida (`guidaVideo`,
-  `guidaSpiegazione`, `guidaProva`, `guidaAperta`, `guidaVerifica`).
+- `testi`: cambia i nomi dei passi (`problema`, `video`, `spiegazione`,
+  `prova`, `aperta`, `verifica`) e le righe di guida (`guidaProblema`,
+  `guidaVideo`, `guidaSpiegazione`, `guidaProva`, `guidaAperta`,
+  `guidaVerifica`). `problema` è il passo del caso per primo.
 
 ### domande.json
 
@@ -324,6 +342,10 @@ Il modello dentro il plugin non si modifica per un corso solo.
   concetti) e l'unità `u2` dell'esempio, nel browser con il tutor di prova.
   Provati: un concetto solo da fare, due percorsi diversi, tutto saputo,
   «Non lo so», «Mostra anche le parti che sai già».
+- Il caso per primo, nel browser con il tutor di prova: sull'esempio e su
+  una unità del corso d'origine. Percorso intero, «Non lo so ancora», il
+  percorso su misura con il caso e senza. Non provato: il commento di un
+  tutor vero alle due risposte.
 - I tre pulsanti dopo «Non mi è chiaro», fino al registro. Sulla prima unità
   del corso d'origine il docente li ha provati con Claude nella parte del
   tutor.

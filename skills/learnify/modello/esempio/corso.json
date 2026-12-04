@@ -17,5 +17,6 @@
   "test": true,
   "gradimento": true,
   "lode": false,
-  "video_parte_da_solo": false
+  "video_parte_da_solo": false,
+  "caso_prima": true
 }

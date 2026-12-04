@@ -419,6 +419,14 @@ strumento che corregge, non il tutor. Un concetto è una cosa sola da
 sapere: se per spiegarlo servono due titoli che non c'entrano l'uno con
 l'altro, sono due concetti.
 
+L'unità può anche **aprirsi con il caso** (`caso_prima` in `corso.json`):
+il discente prova a rispondere al caso aperto prima della spiegazione, e
+alla fine ritrova la sua prima risposta e risponde di nuovo. Il contenuto
+non si accorcia: cambia l'ordine. Serve un caso che si capisce senza aver
+letto niente, e che ha una risposta sbagliata plausibile. La prima risposta
+non si corregge e non dà un voto. Lo decide il docente, ed è uguale per
+tutte le unità che hanno un caso.
+
 **I video**, se ci sono e sono buoni, sono il primo contenuto: corti, un
 concetto per video (nel corso d'origine, meno di un minuto l'uno). Se c'è un
 video per unità, apre l'unità. Un video lungo o con l'audio cattivo non si usa
@@ -488,7 +496,13 @@ vuole queste cose le aggiunge a una copia della pagina (`references/modello.md`,
   tutor: la pagina risponde subito e tiene il conto. Gli altri due dicono
   al tutor che cosa fare: cambiare strada, oppure scendere di un livello.
   L'elenco dei punti su cui il discente ha chiesto aiuto parte con la
-  verifica e finisce nel registro. Nel modello c'è già.
+  verifica e finisce nel registro. Nel modello c'è già. Anche questo ciclo
+  ha un limite (L5): dalla terza richiesta sullo stesso punto il tutor non
+  dà un'altra spiegazione intera, chiede che cosa blocca e ricorda che si
+  può andare avanti.
+- **Il discente può dire che una parte del corso non va.** Il tutor non la
+  difende e non promette di cambiarla: la spiega a parole e registra
+  l'osservazione (`segnalazioni`). Chi cura il corso la legge nel registro.
 - **La pagina non sveglia il tutor a ogni clic.** Lo chiama solo per ciò che
   ha bisogno di lui: l'inizio di una unità (per preparare la verifica), «Non
   mi è chiaro», un messaggio scritto, il caso aperto, una consegna. Ciò che il

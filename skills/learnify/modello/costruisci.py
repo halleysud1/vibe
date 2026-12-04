@@ -371,7 +371,7 @@ def main():
     if errori:
         fine()
 
-    TESTI = ("video", "spiegazione", "prova", "aperta", "verifica", "guidaVideo", "guidaSpiegazione", "guidaProva", "guidaAperta", "guidaVerifica")
+    TESTI = ("problema", "video", "spiegazione", "prova", "aperta", "verifica", "guidaProblema", "guidaVideo", "guidaSpiegazione", "guidaProva", "guidaAperta", "guidaVerifica")
     for k in corso.get("testi") or {}:
         if k not in TESTI:
             errori.append(f"corso.json: in «testi» la voce «{k}» non è prevista; si possono cambiare: {', '.join(TESTI)}")
@@ -550,13 +550,16 @@ def main():
         avvisi.append("manca scheda.md: il tutor non avrà la skill «corso» e non saprà che cosa si insegna")
     elif not scheda.read_text(encoding="utf-8").startswith("---"):
         errori.append("scheda.md: deve cominciare con l'intestazione di una skill (--- name: \"corso\" … ---)")
+    if corso.get("caso_prima") and not any(a.get("aperta") for a in argomenti):
+        avvisi.append("corso.json: «caso_prima» è acceso ma nessuna unità ha un caso aperto: non cambia niente")
     if errori:
         fine()
 
     # ---------- si scrive ----------
     dati = {"corso": {"titolo": corso["titolo"], "presentazione": corso.get("presentazione", []),
                       "test": {"domande": n_test} if con_test else None, "gradimento": corso.get("gradimento", True),
-                      "videoDaSolo": bool(corso.get("video_parte_da_solo", False)), "testi": corso.get("testi", {}), "durata": corso.get("durata", "")},
+                      "videoDaSolo": bool(corso.get("video_parte_da_solo", False)), "testi": corso.get("testi", {}), "durata": corso.get("durata", ""),
+                      "casoPrima": bool(corso.get("caso_prima", False))},
             "argomenti": argomenti}
     pagina = (MODELLO / "pagina/aula-modello.html").read_text(encoding="utf-8")
     for segno, valore in (("__TITOLO__", html.escape(corso["titolo"])), ("__CARATTERE__", link), ("__ASPETTO__", css), ("__LOGO__", logo),
