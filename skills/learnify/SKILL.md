@@ -376,9 +376,10 @@ già: servono quando si cambia la pagina, o quando il modello non si può usare.
   richiesta. Chiedere al tutor non toglie il contenuto dagli occhi.
 - **Un solo pulsante principale**, sempre nello stesso posto, che dice che
   cosa succede dopo. Non si confonde con i pulsanti per cambiare unità.
-- **Si vede sempre dove si è e come continuare**: un indice con lo stato di
-  ogni unità, un'intestazione che dice il punto del percorso, una schermata
-  di pausa fra una unità e l'altra.
+- **Si vede sempre dove si è e come continuare**: una schermata d'ingresso
+  che dice quanto dura il corso e come funziona, un indice con lo stato di
+  ogni unità («Il tuo percorso»), un'intestazione che dice il punto del
+  percorso, una schermata di pausa fra una unità e l'altra.
 - **Si agisce sull'oggetto.** In un esercizio le scelte stanno dentro
   l'oggetto (il riquadro di uno schema, il campo di una schermata), non in
   caselle sotto.
@@ -404,8 +405,19 @@ spiegazioni intere.**
 
 Nel corso d'origine la forma era più semplice: un video, la spiegazione con
 domande subito in mezzo, uno o due esercizi, il caso aperto, la verifica.
-Quella forma è provata, ed è **quella del modello**. I concetti con i loro
-esercizi non sono ancora provati, e nel modello non ci sono.
+Quella forma è provata, ed è **quella del modello**. La successione «un
+concetto, subito i suoi esercizi» non è ancora provata, e nel modello non
+c'è.
+
+Nel modello un'unità si può però **dividere in concetti** per dare a
+ciascuno solo ciò che gli manca (`references/modello.md`, «L'unità divisa in
+concetti»). Ogni parte della spiegazione, il video, gli esercizi e il caso
+aperto dicono a quali concetti servono. Ogni domanda di «Lo sai già?» dice
+quale concetto verifica. Chi sbaglia una domanda vede solo le parti di quel
+concetto; i passi che non servono spariscono. La regola la applica lo
+strumento che corregge, non il tutor. Un concetto è una cosa sola da
+sapere: se per spiegarlo servono due titoli che non c'entrano l'uno con
+l'altro, sono due concetti.
 
 **I video**, se ci sono e sono buoni, sono il primo contenuto: corti, un
 concetto per video (nel corso d'origine, meno di un minuto l'uno). Se c'è un
@@ -470,6 +482,13 @@ vuole queste cose le aggiunge a una copia della pagina (`references/modello.md`,
   esercizio blocca.
 - **«Non mi è chiaro» resta**, e porta al tutor: serve a chi non capisce
   nemmeno con la soluzione davanti.
+- **Dopo la spiegazione del tutor si chiede se ora è chiaro.** Sotto la
+  spiegazione la pagina mette tre pulsanti: «Ora mi è chiaro», «Ancora non
+  mi è chiaro», «Semplifica ancora il concetto». Il primo non chiama il
+  tutor: la pagina risponde subito e tiene il conto. Gli altri due dicono
+  al tutor che cosa fare: cambiare strada, oppure scendere di un livello.
+  L'elenco dei punti su cui il discente ha chiesto aiuto parte con la
+  verifica e finisce nel registro. Nel modello c'è già.
 - **La pagina non sveglia il tutor a ogni clic.** Lo chiama solo per ciò che
   ha bisogno di lui: l'inizio di una unità (per preparare la verifica), «Non
   mi è chiaro», un messaggio scritto, il caso aperto, una consegna. Ciò che il
@@ -593,6 +612,21 @@ Le sezioni che sono servite nel corso d'origine:
 - **I criteri delle risposte aperte si scrivono insieme al caso.** La pagina
   li manda al tutor con la risposta; il discente non li vede. Così il tutor
   commenta con criteri uguali per tutti.
+- **Domande e spiegazioni le scrive la skill, il docente le conferma.** Dai
+  contenuti del docente si scrivono le spiegazioni, le domande con la
+  risposta giusta e la lacuna che ogni risposta sbagliata rivela, gli
+  esercizi. Una domanda scritta da zero porta in `domande.json` la voce
+  `da_confermare`, con il motivo, finché il docente non ha confermato la
+  risposta giusta: il programma che costruisce le elenca fra gli avvisi.
+  Una domanda ben scritta può essere sbagliata nella sostanza: la conferma
+  non si salta.
+- **Se l'unità è divisa in concetti, ogni concetto ha le sue domande**: una
+  per «Lo sai già?» e almeno una di verifica. Le domande di «Lo sai già?»
+  non tornano nella verifica: se si prendono dalla banca della verifica, la
+  banca deve averne abbastanza anche dopo.
+- **Le domande che danno un esito non si scrivono mentre il corso gira.**
+  Vengono dalla banca confermata e le corregge il codice. Sul momento il
+  tutor scrive solo spiegazioni e domande di prova che non contano.
 - **Riscrivere non è aggiungere.** I contenuti del docente si possono
   riscrivere per essere letti (titoli, paragrafi brevi, domande in mezzo). I
   fatti restano i suoi. Un testo scritto da zero si segnala al docente, che
@@ -682,6 +716,10 @@ non trova più il suo testo.
   dal modello. Di un corso cambiano i contenuti, i nomi, i colori, il
   carattere, il logo. Ciò che il docente vuole di diverso si fa su una copia
   del modello, si scrive in `DECISIONI.md` e si prova.
+- **L16 — Chi sa già non rifà.** Se l'unità è divisa in concetti, le
+  domande di «Lo sai già?» decidono che cosa vede il discente, e lo decide
+  il codice. Il discente può sempre vedere anche il resto. La pagina glielo
+  dice prima di cominciare.
 
 ## Anti-pattern
 
@@ -769,3 +807,4 @@ docente finiscono per avere due finestre diverse.
 17. Mentre si impara, le domande subito sono al più una per concetto, e gli esercizi rispettano i loro limiti?
 18. Le regole prese da DataCamp sono segnate come non provate nelle note di consegna, finché un corso non le ha provate?
 19. Sono partito dal modello? Ho detto al docente che cosa il modello non ha? Ogni cambiamento alla pagina sta in `DECISIONI.md` ed è provato nel browser?
+20. Se un'unità è divisa in concetti: ogni concetto ha il suo testo, una domanda in «Lo sai già?» e almeno una di verifica? Il docente ha confermato ogni domanda scritta da zero, e nessuna è rimasta «da confermare»?

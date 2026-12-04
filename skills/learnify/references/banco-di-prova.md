@@ -84,7 +84,13 @@ prove, che non hanno bisogno del tutor vero:
   scrive un commento, scrive una riga che comincia con «[tutor di prova]».
   Serve al giro automatico, per arrivare in fondo a un'unità e al test senza
   svegliare Claude a ogni clic. **Non prova il tutor**: quella prova resta da
-  fare, con Claude che segue le istruzioni e il docente che fa il discente;
+  fare, con Claude che segue le istruzioni e il docente che fa il discente.
+  Con la variabile `GIUDIZIO=<file>` le due prove si fanno insieme: il tutor
+  di prova fa subito la parte meccanica, e ciò che chiede giudizio («Non mi
+  è chiaro», una domanda scritta, la risposta al caso aperto) finisce in
+  quel file. Claude lo aspetta con `aspetta.py <file> <quanti già letti>` e
+  risponde con `rispondi.py`. Così il docente aspetta Claude solo dove nel
+  corso vero aspetterebbe il tutor;
 - **il giro automatico**: uno script nel browser apre ogni unità e fa ogni
   cosa che la pagina sa fare da sola: ogni esercizio fino al messaggio
   finale, ogni risposta sbagliata almeno una volta (deve comparire il suo

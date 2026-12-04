@@ -26,15 +26,29 @@ fatta e provata.
 
 È la forma **provata** nel corso d'origine:
 
-- un indice con lo stato di ogni unità, e i moduli se il corso li ha;
+- una schermata d'ingresso: il titolo, la presentazione, quanto dura il
+  corso e come funziona;
+- «Il tuo percorso»: l'indice con lo stato di ogni unità, e i moduli se il
+  corso li ha;
 - per ogni unità, i passi in quest'ordine: video, spiegazione, «Prova tu»,
   caso aperto, verifica. Spiegazione e verifica ci sono sempre. Gli altri
   passi compaiono solo se l'unità ha quel contenuto;
 - prima dell'unità, se il corso lo prevede, «Lo sai già?»: chi risponde bene
   a tutte le domande salta l'unità, chi ne sbaglia una parte fa un percorso
   più corto;
+- se l'unità è divisa in **concetti**, il percorso più corto è su misura: il
+  discente vede solo le parti della spiegazione, il video, gli esercizi e il
+  caso aperto che servono ai concetti che non sa. Un pulsante «Mostra anche
+  le parti che sai già» fa vedere il resto;
 - nella spiegazione: testo a blocchi, ognuno con il suo «Non mi è chiaro»,
   domande subito ed esempi svolti in mezzo al testo;
+- sotto la spiegazione che il tutor dà dopo «Non mi è chiaro», la domanda
+  «Adesso questo punto ti è chiaro?» con tre pulsanti: «Ora mi è chiaro»
+  (risponde la pagina, senza chiamare il tutor), «Ancora non mi è chiaro»
+  (il tutor cambia strada), «Semplifica ancora il concetto» (il tutor scende
+  di un livello). Con la verifica la pagina manda al tutor l'elenco dei
+  punti su cui il discente ha chiesto aiuto, e il tutor lo scrive nel
+  registro;
 - in «Prova tu», quattro tipi di esercizio: giusto o no (`note`), domande
   subito anche del tipo abbina e metti in ordine (`quiz`), storia a bivi
   (`scenario`), schema da completare (`mappa`);
@@ -54,6 +68,12 @@ Va detto al docente prima dello schizzo.
   modello una risposta sbagliata mostra la spiegazione della domanda, uguale
   per ogni opzione. Chi vuole queste cose le aggiunge alla pagina: è lavoro
   nuovo, da provare.
+- **La verifica per concetti.** La verifica resta su tutta l'unità: non
+  sceglie le domande a partire dai concetti che il discente ha visto. Chi
+  ha visto un concetto solo può ricevere domande sugli altri.
+- **I richiami a distanza di giorni** e l'attestazione: non ci sono.
+- **Il riepilogo finale non mostra gli aiuti chiesti**: stanno solo nel
+  registro.
 - **Altre piattaforme.** La pagina parla con la piattaforma attraverso
   `window.lavoro` e gli strumenti sono script Node. Con un altro contratto la
   pagina e gli strumenti vanno adattati.
@@ -111,7 +131,8 @@ Servono Python 3.9 o successivo e, per gli strumenti, Node.
   "titolo": "Prenotare le sale riunioni",
   "descrizione": "Una frase per chi installa il corso.",
   "destinatari": "Chi segue il corso lavora in ufficio ed è appena arrivato in azienda.",
-  "presentazione": ["Un paragrafo che il discente legge nell'indice.", "Un altro paragrafo."],
+  "presentazione": ["Un paragrafo che il discente legge all'ingresso.", "Un altro paragrafo."],
+  "durata": "da 5 a 15 minuti",
   "moduli": [{ "id": "m1", "nome": "Le basi" }],
   "unita": [
     { "id": "u1", "nome": "Prenotare una sala", "obiettivo": "Prenotare la sala giusta…", "modulo": "m1" }
@@ -128,6 +149,8 @@ Servono Python 3.9 o successivo e, per gli strumenti, Node.
 
 - `id`: lettere minuscole, cifre e trattini. `unita`: nell'ordine del corso.
 - `destinatari` entra nelle istruzioni del tutor: dice a chi scrive.
+- `durata`: quanto dura il corso, a parole. Compare nella schermata
+  d'ingresso. Se non c'è, la riga non compare. Va misurata, non stimata.
 - `moduli` e `modulo` si mettono solo se le unità sono tante.
 - `verifica.domande`: quante domande ha un giro di verifica (di serie 3).
 - `test`: `false` toglie il test finale. `gradimento`: `false` toglie il
@@ -184,6 +207,8 @@ Tutte le voci sono facoltative, tranne `spiegazione`.
 - `sai`: gli id delle domande di «Lo sai già?», prese dalla banca (uso
   `diagnosi` o `verifica`, tipo `singola` o `multipla`). Ne servono almeno
   due.
+- `concetti`: se si vuole il percorso su misura. Vedi sotto, «L'unità
+  divisa in concetti».
 - `video`: la `trascrizione` serve sempre. `domande` sono le domande subito
   dopo il video, con la risposta giusta dentro.
 - `spiegazione`: o `file` (un testo `.md` nella stessa cartella) o `blocchi`
@@ -203,6 +228,51 @@ Tutte le voci sono facoltative, tranne `spiegazione`.
 | `quiz` | `domande`: come quelle della banca, con la risposta giusta e la `spiegazione` |
 | `scenario` | `inizio` (l'id del primo nodo), `nodi`: per ogni id un `testo` e le `scelte`; ogni scelta ha `testo`, `esito` (`ottimo`, `accettabile`, `errato`), `commento`, `va_a`. Un nodo senza scelte è una fine |
 | `mappa` | `nodi` (ognuno con `id`, `etichetta`, `definizione`), `archi` (ognuno con `da`, `a`, `etichetta`), `completa` (gli id dei riquadri da completare, al più 4). Un riquadro da completare può avere le sue `scelte`; se no le sceglie il programma fra le altre etichette |
+
+### L'unità divisa in concetti
+
+Un concetto è una cosa sola da sapere, con un nome che il discente capisce.
+Un'unità ne ha di solito da due a quattro. L'unità `u2` dell'esempio è
+divisa in concetti.
+
+```json
+{
+  "concetti": [
+    { "id": "salta", "nome": "Che cosa fare se la riunione salta" },
+    { "id": "cambia", "nome": "Che cosa fare se la riunione cambia orario" }
+  ],
+  "sai": [
+    { "domanda": "diag-u2-1", "concetti": ["salta"] },
+    { "domanda": "diag-u2-3", "concetti": ["cambia"], "per_opzione": { "b": ["salta"] } }
+  ],
+  "video": { "file": "video/sale.mp4", "concetti": ["salta", "cambia"] },
+  "spiegazione": { "blocchi": [{ "tipo": "testo", "concetto": "salta", "titolo": "…", "testo": "…" }] },
+  "prova": [{ "tipo": "scenario", "id": "…", "concetti": ["cambia"] }],
+  "aperta": { "caso": "…", "concetti": ["salta"] }
+}
+```
+
+- `concetti`: ogni concetto ha un `id` e un `nome`. Il nome compare al
+  discente dopo «Lo sai già?»: «Ti resta da vedere: «…»».
+- Ogni blocco della spiegazione dice il suo `concetto`. In un file `.md` la
+  riga `[concetto <id>]` vale per tutti i blocchi che seguono, fino alla
+  prossima riga uguale.
+- Video, esercizi e caso aperto dicono a quali `concetti` servono. Senza
+  questa voce si vedono sempre.
+- In `sai` ogni voce dice quale concetto verifica la `domanda`. Con
+  `per_opzione` una risposta sbagliata può mandare a un altro concetto:
+  quello che l'opzione scelta rivela.
+
+Le regole le applica lo strumento che corregge, non il tutor:
+
+- una risposta sbagliata manda al concetto della domanda, oppure a quello
+  che `per_opzione` indica per l'opzione scelta;
+- un concetto senza domanda in «Lo sai già?» si fa sempre (il programma
+  avvisa);
+- tutte giuste: l'unità è fatta. Tutti i concetti da fare: percorso intero.
+
+Il programma si ferma se un blocco non dice il suo concetto, se un concetto
+non ha nessun testo, o se una voce cita un concetto che non c'è.
 
 ### aspetto.json
 
@@ -250,6 +320,15 @@ Il modello dentro il plugin non si modifica per un corso solo.
   con il modello: i contenuti nella pagina sono uguali a quelli del corso
   consegnato.
 - Una variante senza test e senza gradimento, con logo e un altro carattere.
+- L'unità divisa in concetti: una unità del corso d'origine (quattro
+  concetti) e l'unità `u2` dell'esempio, nel browser con il tutor di prova.
+  Provati: un concetto solo da fare, due percorsi diversi, tutto saputo,
+  «Non lo so», «Mostra anche le parti che sai già».
+- I tre pulsanti dopo «Non mi è chiaro», fino al registro. Sulla prima unità
+  del corso d'origine il docente li ha provati con Claude nella parte del
+  tutor.
 
 Non provato: una piattaforma vera; un tutor vero che segue le istruzioni
-generate dal modello (nelle prove del modello il tutor era quello di prova).
+generate dal modello per un corso intero (nelle prove del modello il tutor
+era quello di prova, oppure Claude per le sole spiegazioni); un discente
+vero che salta una parte e poi fa la verifica.

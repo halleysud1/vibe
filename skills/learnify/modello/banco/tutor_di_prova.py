@@ -17,6 +17,7 @@ PACCHETTO, EVENTI = Path(sys.argv[1]).resolve(), Path(sys.argv[2])
 RISPOSTE = EVENTI.with_name(EVENTI.stem + ".risposte.jsonl")
 LAVORO = Path(os.environ.get("LAVORO") or Path.cwd() / "banco-lavoro")
 LAVORO.mkdir(parents=True, exist_ok=True)
+GIUDIZIO = os.environ.get("GIUDIZIO")
 percorso = json.loads((PACCHETTO / "risorse/percorso.json").read_text(encoding="utf-8"))
 N_VER = (percorso.get("verifica") or {}).get("domande", 3)
 APPLICAZIONE = (percorso.get("verifica") or {}).get("applicazione", 1)
@@ -56,6 +57,12 @@ def tratta(ev):
     global primo
     c, tipo = ev.get("corpo") or {}, ev.get("tipo")
     arg = c.get("argomento") if isinstance(c, dict) else None
+    # Con GIUDIZIO=<file> il tutor di prova fa solo la parte meccanica: ciò che chiede giudizio (un punto non chiaro,
+    # una domanda, la risposta al caso) finisce in quel file e risponde chi fa il tutor vero, con rispondi.py.
+    if GIUDIZIO and (tipo == "messaggio" or (tipo == "dati" and c.get("evento") in ("non_chiaro", "domanda", "risposta_aperta"))):
+        with open(GIUDIZIO, "a", encoding="utf-8") as f:
+            f.write(json.dumps(ev, ensure_ascii=False) + "\n")
+        return
     if tipo == "messaggio":
         return rispondi({"testo": "[tutor di prova] Qui il tutor vero risponde al messaggio."})
     if tipo == "dati" and c.get("evento") == "inizio":
@@ -72,8 +79,11 @@ def tratta(ev):
         if p == "salta":
             ob.update(esito="raggiunto", affidabilita="verificato", tentativi=0)
         registra({"stato": "apprendimento", "obiettivo": arg, "obiettivi": {arg: ob}})
-        return rispondi({"dati": {"sai": {"argomento": arg, "percorso": p, "domande": righe(e)}}}, None if p == "salta" else verifica(arg, 1),
-                        {"testo": f"[tutor di prova] Percorso deciso dallo strumento: {p}."})
+        sai = {"argomento": arg, "percorso": p, "domande": righe(e)}
+        if e.get("concetti"):
+            sai["concetti"] = e["concetti"]
+        return rispondi({"dati": {"sai": sai}}, None if p == "salta" else verifica(arg, 1),
+                        {"testo": f"[tutor di prova] Percorso deciso dallo strumento: {p}. Concetti da fare: {(e.get('concetti') or {}).get('da_fare', 'non divisi')}."})
     if tipo == "dati" and c.get("evento") in ("non_chiaro", "domanda"):
         cosa = f"il punto «{c.get('punto')}»" if c.get("evento") == "non_chiaro" else "la tua domanda"
         return rispondi({"testo": f"[tutor di prova] Qui il tutor vero spiega {cosa} in un altro modo."})
@@ -82,7 +92,7 @@ def tratta(ev):
     if tipo == "consegna" and c.get("prova") == "verifica":
         e = strumento("calcolo_esito", {"prova": "verifica", "proposte": c["proposte"], "risposte": c["risposte"]})
         giro, raggiunto = c.get("giro", 1), e.get("esito") == "raggiunto"
-        registra({"obiettivi": {arg: {"esito": e.get("esito"), "affidabilita": "verificato", "tentativi": giro}}})
+        registra({"obiettivi": {arg: {"esito": e.get("esito"), "affidabilita": "verificato", "tentativi": giro, "aiuti": c.get("aiuti") or []}}})
         passi = [{"dati": {"esito": {"argomento": arg, "giro": giro, "esito": e.get("esito"), "domande": righe(e)}}}]
         dopo = None if raggiunto or giro >= 2 else verifica(arg, giro + 1)
         if dopo:

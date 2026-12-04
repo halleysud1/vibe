@@ -71,6 +71,17 @@
       "spiegazione": "Una sala vuota 15 minuti dopo l'inizio della prenotazione si considera libera."
     },
     {
+      "id": "diag-u2-3", "obiettivo": "u2", "uso": "diagnosi", "tipo": "singola",
+      "testo": "La riunione di lunedì alle 9 passa a martedì alle 9. Hai già la prenotazione di lunedì. Che cosa fai nel calendario «Sale»?",
+      "opzioni": [
+        { "id": "a", "testo": "Creo una prenotazione per martedì e lascio quella di lunedì" },
+        { "id": "b", "testo": "Cancello la prenotazione di lunedì e non faccio altro" },
+        { "id": "c", "testo": "Sposto a martedì la prenotazione che ho già" }
+      ],
+      "corrette": ["c"],
+      "spiegazione": "Una riunione che cambia giorno si sposta nel calendario: resta una prenotazione sola, nel giorno giusto."
+    },
+    {
       "id": "ver-u2-1", "obiettivo": "u2", "uso": "verifica", "tipo": "singola", "applicazione": true,
       "testo": "La riunione di domani alle 9 si sposta a domani alle 14, nella stessa sala. Che cosa fai?",
       "opzioni": [

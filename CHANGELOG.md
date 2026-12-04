@@ -32,8 +32,28 @@ già fatto, senza i contenuti:
 - **Un corso d'esempio** inventato, di due unità, da cui copiare la forma dei
   file.
 
+Nel modello ci sono anche tre cose nate provando il corso d'origine dopo la
+prima stesura:
+
+- **Il percorso su misura.** Un'unità si può dividere in concetti. Ogni
+  domanda di «Lo sai già?» dice quale concetto verifica; chi ne sbaglia una
+  vede solo le parti di quel concetto (spiegazione, video, esercizi, caso
+  aperto), e i passi che non servono spariscono. Lo decide lo strumento che
+  corregge. Un pulsante fa vedere anche il resto.
+- **La schermata d'ingresso** e l'indice che diventa «Il tuo percorso».
+- **Tre pulsanti dopo «Non mi è chiaro»**: «Ora mi è chiaro» (risponde la
+  pagina), «Ancora non mi è chiaro» e «Semplifica ancora il concetto»
+  (dicono al tutor che cosa fare). I punti su cui il discente ha chiesto
+  aiuto finiscono nel registro.
+
+Il tutor di prova, con `GIUDIZIO=<file>`, lascia a Claude solo ciò che
+chiede giudizio. Il programma che costruisce elenca fra gli avvisi le
+domande «da confermare». Non c'è ancora la verifica che segue i concetti
+visti: resta su tutta l'unità.
+
 `SKILL.md`: lo schizzo della Fase 3 parte dal modello e dice che cosa cambia;
-regola L15 («Si parte dal modello») e anti-pattern L-A14 («Ridisegnare la
+regole L15 («Si parte dal modello») e L16 («Chi sa già non rifà»), chi scrive
+domande e spiegazioni e chi le conferma (Fase 6), anti-pattern L-A14 («Ridisegnare la
 finestra a ogni corso»). Riferimento nuovo `references/modello.md`.
 
 ### Fixed — learnify: il testo del tutor che si accumula

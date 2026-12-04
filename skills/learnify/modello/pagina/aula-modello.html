@@ -122,6 +122,8 @@ __CARATTERE__
   .io { align-self: flex-end; max-width: 80%; padding: 10px 16px; border-radius: 12px; background: var(--accento-chiaro); color: var(--accento-scuro); white-space: pre-line; }
   .zona { display: flex; flex-direction: column; gap: 14px; }
   .zona:empty { display: none; }
+  .ancora { display: flex; flex-direction: column; gap: 8px; }
+  .ancora .due { display: flex; flex-wrap: wrap; gap: 8px; }
   .indice-moduli { display: flex; flex-direction: column; gap: 18px; }
   .modulo-gruppo { display: flex; flex-direction: column; gap: 8px; }
   .modulo-gruppo .nome-modulo { font-size: 15px; font-weight: 700; color: var(--secondario); }
@@ -143,6 +145,7 @@ __CARATTERE__
   .voti button { width: 52px; height: 44px; border-radius: 8px; border: 1px solid var(--linea-forte); background: #fff; font-size: 17px; color: var(--inchiostro); }
   .voti button.premuto { background: var(--accento); color: #fff; border-color: var(--accento); }
   .nascosto { display: none !important; }
+  .fuori { display: none !important; }   /* un pezzo che non serve ai concetti da fare */
   .invisibile { visibility: hidden; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
@@ -153,7 +156,7 @@ __CARATTERE__
     <div class="testa">
       __LOGO__<span class="dove" id="dove"></span>
       <div class="puntini" id="puntini" aria-hidden="true"></div>
-      <button type="button" class="vai-indice" id="vai-indice">Indice del corso</button>
+      <button type="button" class="vai-indice" id="vai-indice">Il tuo percorso</button>
     </div>
     <main id="main"></main>
     <div class="chiedi nascosto" id="chiedi">
@@ -199,16 +202,36 @@ __CONTENUTI__
   const lavoro = window.lavoro;
 
   // ---------- lo stato ----------
-  // vista: indice, argomento, pausa (fra due argomenti), test, fine
-  const S = { vista: 'indice', i: 0, occupato: false, test: { iniziato: false, domande: null, scelte: {}, consegnato: false, esito: null } };
+  // vista: ingresso, indice («Il tuo percorso»), argomento, pausa (fra due argomenti), test, fine
+  const S = { vista: 'ingresso', i: 0, occupato: false, test: { iniziato: false, domande: null, scelte: {}, consegnato: false, esito: null } };
   const A = {};   // lo stato di ogni argomento
-  for (const a of ARGOMENTI) A[a.id] = { a, passo: 0, iniziato: false, costruito: false, sez: {}, domande: {}, esercizi: {}, aperta: { inviata: false, risposta: false }, percorso: 'intero', inSai: !!a.sai, saltato: false, sai: { stato: a.sai ? 'da-fare' : 'no', scelte: {}, esito: null }, V: { giro: 0, domande: null, scelte: {}, consegnata: false, esito: null }, fine: false, videoPartito: false };
+  for (const a of ARGOMENTI) A[a.id] = { a, passo: 0, iniziato: false, costruito: false, sez: {}, domande: {}, esercizi: {}, aperta: { inviata: false, risposta: false }, percorso: 'intero', daFare: null, vediTutto: false, aiuti: {}, inSai: !!a.sai, saltato: false, sai: { stato: a.sai ? 'da-fare' : 'no', scelte: {}, esito: null }, V: { giro: 0, domande: null, scelte: {}, consegnata: false, esito: null }, fine: false, videoPartito: false };
   const arg = () => ARGOMENTI[S.i];
   const st = () => A[arg().id];
   // il percorso dentro un argomento: intero (tutti i passi che l'argomento ha), corto (dopo «Lo sai già?», se una parte è nota),
   // ripasso (chi ha saltato l'argomento e vuole vederlo lo stesso). Lo decide lo strumento, non la pagina.
   const PERCORSI = { intero: ['video', 'spiegazione', 'prova', 'aperta', 'verifica'], corto: ['video', 'spiegazione', 'verifica'], ripasso: ['video', 'spiegazione', 'prova'] };
-  const passiDi = (x) => PERCORSI[x.percorso].filter((id) => haPasso(x.a, id)).map((id) => PASSI.find((p) => p.id === id));
+  // i concetti: ogni pezzo dell'argomento dice a quali concetti serve. Dopo «Lo sai già?» lo strumento dice quali
+  // concetti restano da fare (x.daFare): la pagina mostra solo i pezzi che servono a quelli. Senza, mostra tutto.
+  const serve = (x, concetti) => !x.daFare || !concetti || !concetti.length || concetti.some((c) => x.daFare.includes(c));
+  const passoServe = (x, id) => id === 'video' ? serve(x, x.a.video.concetti) : id === 'prova' ? x.a.prova.some((e) => serve(x, e.concetti))
+    : id === 'aperta' ? serve(x, x.a.aperta.concetti) : true;
+  const passiDi = (x) => PERCORSI[x.percorso].filter((id) => haPasso(x.a, id) && passoServe(x, id)).map((id) => PASSI.find((p) => p.id === id));
+  const segna = (concetti, ...nodi) => { const c = [].concat(concetti || []).join(' '); if (c) for (const n of nodi) if (n) n.dataset.concetti = c; return nodi; };
+  function filtra (x) {
+    if (!x.costruito) return;
+    let nascosti = 0;
+    for (const id of ['spiegazione', 'prova']) {
+      if (!x.sez[id]) continue;
+      x.sez[id].querySelectorAll(':scope > [data-concetti]').forEach((n) => {
+        const via = !(id === 'spiegazione' && x.vediTutto) && !serve(x, n.dataset.concetti.split(' '));
+        n.classList.toggle('fuori', via);
+        if (via && id === 'spiegazione') nascosti++;
+      });
+    }
+    x.spUI.solo.classList.toggle('nascosto', !nascosti);
+    x.spUI.tutte.classList.toggle('nascosto', !nascosti);
+  }
   const passoId = (x) => (x.inSai ? 'sai' : passiDi(x)[x.passo].id);
   const NUMERI = { 1: 'una domanda', 2: 'due domande', 3: 'tre domande', 4: 'quattro domande' };
 
@@ -256,7 +279,7 @@ __CONTENUTI__
   // testo nuovo si aggiunge in coda a quello di prima. Per questo la pagina lascia quell'elemento dov'è, segna che
   // cosa conteneva al momento della richiesta, e nel riquadro del tutor copia solo ciò che è arrivato dopo.
   const blocchi = () => [...risposta.childNodes].filter((n) => n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim()));
-  let vivo = null, chiesto = false, vivoPer = null;
+  let vivo = null, chiesto = false, vivoPer = null, vivoDopo = null;
   let quadro = null, base = [];   // il riquadro che riceve il testo, e i blocchi che c'erano già prima della richiesta
   function soloNuovi () {
     const b = blocchi(), copia = (v) => v.map((n) => n.cloneNode(true));
@@ -281,34 +304,34 @@ __CONTENUTI__
     if (vivo && chiesto) vivo.scrollIntoView({ block: 'nearest' });
   }
   new MutationObserver(mostraTutor).observe(risposta, { childList: true, subtree: true, characterData: true });
-  function ancora (contenitore, frase, scorri = true, per = null) {
+  function ancora (contenitore, frase, scorri = true, per = null, dopo = null) {
     chiudiVivo();
     if (frase) contenitore.append(el('div', { class: 'io' }, frase));
     base = blocchi().map((n) => n.textContent);
     vivo = quadro = el('div', { class: 'tutor' }, chiTutor(), el('div', { class: 'attesa' }, 'Il tutor sta leggendo…'), el('div', { class: 'corpo' }));
     contenitore.append(vivo);
-    chiesto = scorri; vivoPer = per;
+    chiesto = scorri; vivoPer = per; vivoDopo = dopo;
     if (scorri) vivo.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   const coda = [];
-  function alTutor (zona, frase, manda, per = null) {
+  function alTutor (zona, frase, manda, per = null, dopo = null) {
     if (S.occupato) {
       if (frase) zona.append(el('div', { class: 'io' }, frase));
       const attesa = el('div', { class: 'tutor' }, chiTutor(), el('div', { class: 'attesa' }, 'Il tutor ti risponde appena finisce di scrivere.'));
       zona.append(attesa);
       attesa.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      coda.push({ zona, attesa, manda, per });
+      coda.push({ zona, attesa, manda, per, dopo });
       comandi();
       return;
     }
-    ancora(zona, frase, true, per);
+    ancora(zona, frase, true, per, dopo);
     manda();
   }
   function prossimo () {
     if (S.occupato || !coda.length) return;
     const c = coda.shift();
     c.attesa.remove();
-    ancora(c.zona, null, true, c.per);
+    ancora(c.zona, null, true, c.per, c.dopo);
     c.manda();
   }
   function chiudiVivo () {
@@ -319,7 +342,8 @@ __CONTENUTI__
     if (a) a.remove();
     // il riquadro chiuso resta legato al testo fino alla richiesta dopo: se un pezzo arriva in ritardo, compare lo stesso
     if (!vivo.querySelector('.corpo').childNodes.length) { vivo.remove(); quadro = null; }
-    vivo = null; vivoPer = null;
+    else if (vivoDopo) vivoDopo(vivo);
+    vivo = null; vivoPer = null; vivoDopo = null;
   }
   function zonaLibera () {
     if (S.vista === 'argomento') return st().sez[passoId(st())].querySelector(':scope > .zona.libera');
@@ -337,8 +361,13 @@ __CONTENUTI__
       if (x.sai.stato === 'consegnata') {
         x.sai.esito = d.sai; x.sai.stato = 'fatta';
         if (d.sai.percorso === 'salta') { x.fine = true; x.saltato = true; x.percorso = 'ripasso'; }
+        else if (d.sai.concetti && x.a.concetti) {
+          // il percorso su misura: restano i passi che servono ai concetti da fare
+          const daFare = d.sai.concetti.da_fare || [];
+          x.percorso = 'intero'; x.daFare = daFare.length && daFare.length < x.a.concetti.length ? daFare : null;
+        }
         else x.percorso = d.sai.percorso === 'corto' ? 'corto' : 'intero';
-        mostraSai(d.sai.argomento); disegnaIndice();
+        filtra(x); mostraSai(d.sai.argomento); disegnaIndice();
       }
     }
     if (d.verifica && A[d.verifica.argomento]) {
@@ -660,12 +689,36 @@ __CONTENUTI__
       el('p', { class: 'domanda-testo' }, b.problema), el('p', { class: 'guida' }, 'Prova a pensare tu alla soluzione, poi scopri i passi uno alla volta.'), lista, bottone);
   }
 
+  const aiutiDi = (x) => Object.entries(x.aiuti).map(([punto, v]) => ({ punto, volte: v.volte, chiarito: v.chiarito }));
   function bottoneChiaro (ob, passo, punto, testo, zona) {
-    const b = el('button', { type: 'button', class: 'chiaro' }, 'Non mi è chiaro');
-    b.addEventListener('click', () => {
+    // dopo la spiegazione del tutor: due pulsanti per dire che il punto non è ancora chiaro
+    let volta = 0;
+    const chiedi = (frase, richiesta) => {
       if (coda.length) return;
-      alTutor(zona, 'Non mi è chiaro questo punto: «' + punto + '».', () => lavoro.invia({ evento: 'non_chiaro', argomento: ob, passo, punto, testo: semplice(testo) }));
-    });
+      volta++;
+      A[ob].aiuti[punto] = { volte: volta, chiarito: false };
+      const vecchi = zona.querySelector('.ancora');
+      if (vecchi) vecchi.remove();
+      const dati = { evento: 'non_chiaro', argomento: ob, passo, punto, testo: semplice(testo), volta };
+      if (richiesta) dati.richiesta = richiesta;
+      alTutor(zona, frase + ' «' + punto + '».', () => lavoro.invia(dati), null, dopo);
+    };
+    const dopo = (riquadro) => {
+      const altra = el('button', { type: 'button', class: 'chiaro' }, 'Ancora non mi è chiaro');
+      const semplifica = el('button', { type: 'button', class: 'chiaro' }, 'Semplifica ancora il concetto');
+      altra.addEventListener('click', () => chiedi('Ancora non mi è chiaro questo punto:', 'altra_strada'));
+      semplifica.addEventListener('click', () => chiedi('Spiegami in modo ancora più semplice questo punto:', 'piu_semplice'));
+      // «Ora mi è chiaro» non chiama il tutor: la pagina risponde subito e il segnale parte con la verifica
+      const ora = el('button', { type: 'button', class: 'chiaro' }, 'Ora mi è chiaro');
+      const riga = el('div', { class: 'ancora' }, el('p', { class: 'guida' }, 'Adesso questo punto ti è chiaro?'), el('div', { class: 'due' }, ora, altra, semplifica));
+      ora.addEventListener('click', () => {
+        A[ob].aiuti[punto].chiarito = true;
+        riga.replaceWith(el('p', { class: 'guida ancora' }, 'Bene. Puoi andare avanti.'));
+      });
+      riquadro.after(riga);
+    };
+    const b = el('button', { type: 'button', class: 'chiaro' }, 'Non mi è chiaro');
+    b.addEventListener('click', () => chiedi('Non mi è chiaro questo punto:', null));
     return b;
   }
 
@@ -689,25 +742,29 @@ __CONTENUTI__
     }
     // spiegazione
     {
-      const figli = [el('h1', null, a.spiegazione.titolo), el('p', { class: 'guida' }, GUIDA.spiegazione)];
+      const solo = el('p', { class: 'guida nascosto' }, 'Qui trovi solo le parti che ti servono. Le altre le sai già.');
+      const tutte = el('button', { type: 'button', class: 'tenue nascosto', style: 'align-self:flex-start' }, 'Mostra anche le parti che sai già');
+      tutte.addEventListener('click', () => { x.vediTutto = true; filtra(x); });
+      x.spUI = { solo, tutte };
+      const figli = [el('h1', null, a.spiegazione.titolo), el('p', { class: 'guida' }, GUIDA.spiegazione), solo];
       for (const b of a.spiegazione.blocchi) {
         if (b.tipo === 'testo') {
           const zona = el('div', { class: 'zona' });
-          figli.push(b.titolo ? el('h2', null, b.titolo) : null, ricco(b.testo), bottoneChiaro(a.id, 'spiegazione', b.titolo || a.spiegazione.titolo, b.testo, zona), zona);
-        } else if (b.tipo === 'titolo') figli.push(el('h2', null, b.titolo));
-        else if (b.tipo === 'domanda') figli.push(domandaSubito(b.domanda, (ok) => { x.domande[b.domanda.id] = ok; }));
-        else if (b.tipo === 'esempio') figli.push(esempio(b));
+          figli.push(...segna(b.concetto, b.titolo ? el('h2', null, b.titolo) : null, ricco(b.testo), bottoneChiaro(a.id, 'spiegazione', b.titolo || a.spiegazione.titolo, b.testo, zona), zona));
+        } else if (b.tipo === 'titolo') figli.push(...segna(b.concetto, el('h2', null, b.titolo)));
+        else if (b.tipo === 'domanda') figli.push(...segna(b.concetto, domandaSubito(b.domanda, (ok) => { x.domande[b.domanda.id] = ok; })));
+        else if (b.tipo === 'esempio') figli.push(...segna(b.concetto, esempio(b)));
       }
-      sez('spiegazione', ...figli);
+      sez('spiegazione', ...figli, tutte);
     }
     // prova tu (se l'argomento ha esercizi)
     if (haPasso(a, 'prova')) {
       const figli = [el('h1', null, TESTI.prova), el('p', { class: 'guida' }, GUIDA.prova)];
       for (const e of a.prova) {
-        if (e.tipo === 'note') figli.push(esercizioNote(e, x));
-        else if (e.tipo === 'quiz') figli.push(esercizioQuiz(e, x));
-        else if (e.tipo === 'scenario') figli.push(esercizioScenario(e, x));
-        else if (e.tipo === 'mappa') figli.push(esercizioMappa(e, x));
+        if (e.tipo === 'note') figli.push(...segna(e.concetti, esercizioNote(e, x)));
+        else if (e.tipo === 'quiz') figli.push(...segna(e.concetti, esercizioQuiz(e, x)));
+        else if (e.tipo === 'scenario') figli.push(...segna(e.concetti, esercizioScenario(e, x)));
+        else if (e.tipo === 'mappa') figli.push(...segna(e.concetti, esercizioMappa(e, x)));
       }
       sez('prova', ...figli);
     }
@@ -745,13 +802,14 @@ __CONTENUTI__
       domande.append(...a.sai.map((d, i) => domandaDaConsegnare(d, i, x.sai.scelte, () => x.sai.stato !== 'da-fare', () => { avviso.classList.add('nascosto'); comandi(); })));
       sez('sai', el('h1', null, 'Lo sai già?'),
         el('p', null, 'Prima di cominciare, rispondi a ' + (NUMERI[a.sai.length] || a.sai.length + ' domande') + ' su questo argomento.'),
-        el('p', null, 'Se rispondi bene a tutte, l\'argomento è già fatto e passi al prossimo. Se ne sbagli qualcuna, segui l\'argomento. Queste domande non danno un voto.'),
+        el('p', null, 'Se rispondi bene a tutte, l\'argomento è già fatto e passi al prossimo. ' + (a.concetti ? 'Se ne sbagli qualcuna, vedi solo le parti che ti servono.' : 'Se ne sbagli qualcuna, segui l\'argomento.') + ' Queste domande non danno un voto.'),
         el('p', { class: 'guida' }, 'Consegna le risposte con il pulsante in basso. Saprai quali sono giuste dopo la consegna. Se l\'argomento è nuovo per te, premi «Non lo so: comincio dall\'inizio».'),
         nonSo, domande, avviso, esito, zona, loStesso);
       main.append(x.sez.sai);
     }
     for (const p of PASSI) if (x.sez[p.id]) main.append(x.sez[p.id]);
     x.costruito = true;
+    filtra(x);
     disegnaVerifica(a.id);
   }
 
@@ -832,7 +890,7 @@ __CONTENUTI__
     if (V.domande.some((d) => !(V.scelte[d.id] || []).length)) { x.verUI.avviso.classList.remove('nascosto'); return; }
     V.consegnata = true;
     alTutor(x.verUI.zona, null, () => lavoro.consegna({ prova: 'verifica', argomento: a.id, giro: V.giro, proposte: V.domande.map((d) => d.id),
-      risposte: V.domande.map((d) => ({ domanda: d.id, scelte: V.scelte[d.id] || [] })) }));
+      risposte: V.domande.map((d) => ({ domanda: d.id, scelte: V.scelte[d.id] || [] })), aiuti: aiutiDi(x) }));
   }
   function consegnaSai () {
     const a = arg(), x = A[a.id], U = x.saiUI;
@@ -846,6 +904,11 @@ __CONTENUTI__
     segnaRisultati(U.domande, x.sai.esito.domande, x.sai.scelte);
     U.esito.className = 'esito ' + (p === 'salta' ? 'ok' : 'medio');
     if (p === 'salta') U.esito.replaceChildren(el('strong', null, 'Lo sapevi già. '), 'Hai risposto bene a tutte le domande: questo argomento è fatto.');
+    else if (x.daFare) {
+      const nomi = x.a.concetti.filter((c) => x.daFare.includes(c.id)).map((c) => '«' + c.nome + '»');
+      U.esito.replaceChildren(el('strong', null, 'Una parte la sai già. '), (nomi.length === 1 ? 'Ti resta da vedere: ' : 'Ti restano da vedere: ') + elenco(nomi) + '. '
+        + 'I passi sono: ' + elenco(passiDi(x).map((p) => p.nome.toLowerCase())) + '.');
+    }
     else if (p === 'corto') U.esito.replaceChildren(el('strong', null, 'Una parte la sai già. '), 'Per te questo argomento è più corto: ' + elenco(passiDi(x).map((p) => p.nome.toLowerCase())) + '.');
     else U.esito.replaceChildren(el('strong', null, 'Questo argomento è da seguire. '), 'Per cominciare, premi il pulsante in basso.');
     U.loStesso.classList.toggle('nascosto', p !== 'salta');
@@ -858,19 +921,29 @@ __CONTENUTI__
     if (!testo) { U.avviso.classList.remove('nascosto'); U.area.focus(); return; }
     x.aperta.inviata = true; U.area.readOnly = true;
     alTutor(U.zona, null, () => lavoro.invia({ evento: 'risposta_aperta', argomento: a.id, caso: a.aperta.caso, domanda: a.aperta.domanda,
-      criteri: a.aperta.criteri, testo, fatto: { domande: x.domande, esercizi: x.esercizi } }), 'aperta:' + a.id);
+      criteri: a.aperta.criteri, testo, fatto: { domande: x.domande, esercizi: x.esercizi, aiuti: aiutiDi(x) } }), 'aperta:' + a.id);
   }
 
   // ---------- indice, pausa, test, fine ----------
   const indiceVista = el('section', { class: 'vista', 'data-vista': 'indice' });
   const listaIndice = el('div', { class: 'indice-moduli' });
   indiceVista.append(
-    el('h1', null, CORSO.titolo),
-    ...(CORSO.presentazione || []).map((p) => el('p', null, inLinea(p))),
-    el('p', null, TESTI.tutor + ' è dentro questa finestra: puoi scrivergli quando vuoi dal campo in basso. Non ci sono tempi da rispettare.'),
-    ...(CORSO.videoDaSolo && ARGOMENTI.some((a) => a.video) ? [el('p', { class: 'guida' }, 'I video partono da soli, con l\'audio: controlla il volume.')] : []),
+    el('h1', null, 'Il tuo percorso'),
+    el('p', { class: 'guida' }, 'Qui vedi a che punto sei. Puoi aprire un argomento quando vuoi.'),
     listaIndice, el('div', { class: 'zona libera' }));
   main.append(indiceVista);
+  // l'ingresso: una schermata sola, poi si comincia. Dice quanto dura il corso e che ciò che si sa già non si rifà
+  const ingressoVista = el('section', { class: 'vista', 'data-vista': 'ingresso' });
+  const conSai = ARGOMENTI.filter((a) => a.sai).length;
+  ingressoVista.append(
+    el('h1', null, CORSO.titolo),
+    ...(CORSO.presentazione || []).map((p) => el('p', null, inLinea(p))),
+    CORSO.durata ? el('p', null, 'Il corso dura ' + CORSO.durata + (conSai ? ': dipende da ciò che sai già.' : '.')) : null,
+    conSai ? el('p', null, (ARGOMENTI.length === 1 ? 'Prima di cominciare' : conSai === ARGOMENTI.length ? 'Prima di ogni argomento' : 'Prima di alcuni argomenti') + ' trovi qualche domanda. Ciò che sai già non lo rifai.') : null,
+    el('p', null, TESTI.tutor + ' è dentro questa finestra: puoi scrivergli quando vuoi dal campo in basso. Non ci sono tempi da rispettare.'),
+    ...(CORSO.videoDaSolo && ARGOMENTI.some((a) => a.video) ? [el('p', { class: 'guida' }, 'I video partono da soli, con l\'audio: controlla il volume.')] : []),
+    el('div', { class: 'zona libera' }));
+  main.append(ingressoVista);
   function statoArg (a) { const x = A[a.id]; return x.fine ? 'fatto' : x.iniziato ? 'in-corso' : 'da-fare'; }
   function disegnaIndice () {
     const gruppi = [];
@@ -899,14 +972,14 @@ __CONTENUTI__
     const a = arg(), dopo = ARGOMENTI[S.i + 1];
     pausaVista.replaceChildren(el('h1', null, (A[a.id].saltato ? 'Lo sapevi già: «' : 'Hai finito «') + a.nome + '»'),
       dopo ? el('p', null, 'Il prossimo argomento è «' + dopo.nome + '».') : el('p', null, CORSO.test ? 'Hai finito tutti gli argomenti. Ora c\'è il test finale.' : 'Hai finito tutti gli argomenti. Ora puoi chiudere il corso.'),
-      el('p', { class: 'guida' }, 'Puoi fare una pausa quando vuoi: dall\'indice del corso riprendi da dove eri.'), el('div', { class: 'zona libera' }));
+      el('p', { class: 'guida' }, 'Puoi fare una pausa quando vuoi: da «Il tuo percorso», in alto, riprendi da dove eri.'), el('div', { class: 'zona libera' }));
   }
 
   const testVista = el('section', { class: 'vista', 'data-vista': 'test' });
   const testDomande = el('div', { class: 'zona' }), testAvviso = el('span', { class: 'avviso nascosto' }, 'Rispondi a tutte le domande, poi consegna.'), testZona = el('div', { class: 'zona libera' });
   testVista.append(el('h1', null, 'Test finale'),
     el('p', null, 'Il test ha ' + quante((CORSO.test || {}).domande || 0, 'una domanda', 'domande') + '. Non ci sono tempi da rispettare. Durante il test il tutor non aiuta: saprai quali risposte sono giuste dopo la consegna.'),
-    el('p', null, 'Il test si fa una volta sola. Se vuoi ripassare prima di cominciare, apri gli argomenti dall\'indice del corso.'),
+    el('p', null, 'Il test si fa una volta sola. Se vuoi ripassare prima di cominciare, apri gli argomenti da «Il tuo percorso», in alto.'),
     testDomande, testAvviso, testZona);   // una zona sola: i riquadri del tutor restano nell'ordine in cui arrivano
   main.append(testVista);
   function disegnaTest () {
@@ -955,7 +1028,7 @@ __CONTENUTI__
     if (k >= 0) manca.push('alcuni argomenti non sono finiti');
     if (CORSO.test && !S.test.esito) manca.push('non hai fatto il test finale');
     avvisoChiusura.classList.toggle('nascosto', !manca.length);
-    avvisoChiusura.replaceChildren(el('strong', null, 'Il corso non è completo: '), manca.join(' e ') + '. Se chiudi adesso, nei risultati il corso risulta da completare. Per continuare, torna all\'indice del corso.');
+    avvisoChiusura.replaceChildren(el('strong', null, 'Il corso non è completo: '), manca.join(' e ') + '. Se chiudi adesso, nei risultati il corso risulta da completare. Per continuare, apri «Il tuo percorso», in alto.');
     mostra(chiusuraVista);
   }
   function chiudiCorso () {
@@ -1030,7 +1103,7 @@ __CONTENUTI__
     document.querySelectorAll('.chiaro').forEach((b) => { b.disabled = inFila; });
     // un solo pulsante principale, che dice che cosa succede
     let testo = '', attivo = true, dietro = false;
-    if (S.vista === 'indice') {
+    if (S.vista === 'indice' || S.vista === 'ingresso') {
       const k = primoDaFare();
       testo = k < 0 ? (CORSO.test ? 'Vai al test finale' : 'Avanti: chiudi il corso') : (A[ARGOMENTI[k].id].iniziato ? 'Continua: ' : 'Comincia: ') + ARGOMENTI[k].nome;
     } else if (S.vista === 'pausa') {
@@ -1062,7 +1135,7 @@ __CONTENUTI__
         else if (!V.consegnata) { testo = 'Consegna la verifica'; attivo = !inFila; }
         else if (!V.esito) { testo = 'Il tutor corregge…'; attivo = false; }
         else { testo = 'Leggi il commento del tutor'; attivo = false; }
-      } else testo = passi[x.passo + 1] ? 'Avanti: ' + passi[x.passo + 1].nome : 'Torna all\'indice';
+      } else testo = passi[x.passo + 1] ? 'Avanti: ' + passi[x.passo + 1].nome : 'Torna al tuo percorso';
     }
     indietro.classList.toggle('invisibile', !dietro);
     indietro.disabled = !dietro;
@@ -1071,7 +1144,7 @@ __CONTENUTI__
   }
 
   avanti.addEventListener('click', () => {
-    if (S.vista === 'indice') { const k = primoDaFare(); if (k < 0) finale(); else apriArgomento(k); return; }
+    if (S.vista === 'indice' || S.vista === 'ingresso') { const k = primoDaFare(); if (k < 0) finale(); else apriArgomento(k); return; }
     if (S.vista === 'chiusura') { chiudiCorso(); return; }
     if (S.vista === 'pausa') { if (ARGOMENTI[S.i + 1]) { A[ARGOMENTI[S.i + 1].id].passo = 0; apriArgomento(S.i + 1); } else finale(); return; }
     if (S.vista === 'test') {
@@ -1106,7 +1179,7 @@ __CONTENUTI__
   mandaCampo.addEventListener('click', chiedi);
   campo.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); chiedi(); } });
 
-  apriIndice();
+  S.vista = 'ingresso'; mostra(ingressoVista);
 })();
 </script>
 </body>

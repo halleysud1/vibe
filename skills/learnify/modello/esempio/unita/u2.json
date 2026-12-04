@@ -1,20 +1,32 @@
 {
-  "sai": ["diag-u2-1", "diag-u2-2"],
+  "concetti": [
+    { "id": "salta", "nome": "Che cosa fare se la riunione salta" },
+    { "id": "cambia", "nome": "Che cosa fare se la riunione cambia orario" },
+    { "id": "quindici", "nome": "La regola dei 15 minuti" }
+  ],
+  "sai": [
+    { "domanda": "diag-u2-1", "concetti": ["salta"] },
+    { "domanda": "diag-u2-3", "concetti": ["cambia"] },
+    { "domanda": "diag-u2-2", "concetti": ["quindici"] }
+  ],
   "spiegazione": {
     "titolo": "Quando la riunione cambia o salta",
     "blocchi": [
       {
         "tipo": "testo",
+        "concetto": "salta",
         "titolo": "Se la riunione salta",
         "testo": "Se la riunione non si fa più, **cancelli la prenotazione appena lo sai**. Non aspetti il giorno della riunione.\n\nUna prenotazione che resta nel calendario tiene occupata la sala. Un collega che cerca una sala la vede occupata e rinuncia, anche se la sala resterà vuota."
       },
       {
         "tipo": "testo",
+        "concetto": "cambia",
         "titolo": "Se la riunione cambia orario",
         "testo": "Se la riunione cambia giorno o ora, **modifichi la prenotazione che hai già fatto**. Non ne crei una seconda.\n\nSe crei una seconda prenotazione e lasci la prima, per un po' occupi due sale, oppure la stessa sala in due orari. Una delle due è occupata per niente."
       },
       {
         "tipo": "domanda",
+        "concetto": "cambia",
         "domanda": {
           "id": "sposta-riunione",
           "tipo": "singola",
@@ -30,6 +42,7 @@
       },
       {
         "tipo": "testo",
+        "concetto": "quindici",
         "titolo": "La regola dei 15 minuti",
         "testo": "Se una sala prenotata è ancora vuota **15 minuti dopo l'inizio** della prenotazione, la sala si considera libera. Chi ne ha bisogno la può usare.\n\nPer questo, se sei in ritardo di più di 15 minuti, avvisi un collega che partecipa alla riunione: chiedi a lui di entrare in sala all'ora giusta."
       }
@@ -39,6 +52,7 @@
     {
       "tipo": "scenario",
       "id": "cliente-in-ritardo",
+      "concetti": ["cambia", "quindici"],
       "titolo": "Il cliente avvisa che non viene",
       "inizio": "avviso",
       "nodi": {
@@ -72,6 +86,7 @@
     {
       "tipo": "mappa",
       "id": "mappa-che-cosa-fare",
+      "concetti": ["salta", "cambia"],
       "titolo": "Che cosa fare, caso per caso",
       "nodi": [
         { "id": "prenotazione", "etichetta": "La prenotazione", "definizione": "L'appuntamento nel calendario «Sale», con il titolo, le persone e chi prenota." },

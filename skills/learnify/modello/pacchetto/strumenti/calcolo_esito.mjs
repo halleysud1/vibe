@@ -5,6 +5,7 @@
 // Uscita: punteggio, percentuale, esito (raggiunto, da approfondire, da rifare; null se interrotta), motivo,
 //   esito per obiettivo e, per ogni domanda, se è corretta, la risposta giusta, la spiegazione e la lacuna.
 //   Per la diagnosi anche «percorso»: salta (tutte giuste), corto (qualcuna giusta), intero (nessuna giusta).
+//   Se l'argomento è diviso in concetti (percorso.json), anche «concetti»: {da_fare, saputi}.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -88,4 +89,25 @@ const uscita = { prova, punteggio: `${giuste} su ${totale}`, giuste, totale, per
   interrotta, motivo, per_obiettivo: perObiettivo, domande: righe, sconosciute }
 // il percorso lo decide una regola fissa, uguale per tutti: per saltare servono almeno due domande, tutte giuste
 if (prova === 'diagnosi') uscita.percorso = interrotta || giuste === 0 ? 'intero' : giuste === totale && totale >= 2 ? 'salta' : 'corto'
+// i concetti da fare: anche questa è una regola fissa. Una risposta sbagliata manda al concetto della domanda, oppure,
+// se il corso lo dice, al concetto che l'opzione scelta rivela. Un concetto senza domande resta da fare:
+// nessuno ha verificato che il discente lo sappia.
+const obiettivo = prova === 'diagnosi' && !interrotta ? percorso.obiettivi.find((o) => o.id === righe[0].obiettivo) : null
+if (obiettivo?.concetti?.length) {
+  const perDomanda = new Map((obiettivo.sai ?? []).map((s) => [s.domanda, s]))
+  const tutti = obiettivo.concetti.map((c) => c.id)
+  const coperti = new Set()
+  const sbagliati = new Set()
+  for (const x of righe) {
+    const s = perDomanda.get(x.domanda)
+    if (!s) continue
+    for (const c of s.concetti ?? []) coperti.add(c)
+    if (x.corretta) continue
+    const mirati = (date.get(x.domanda)?.scelte ?? []).flatMap((o) => s.per_opzione?.[o] ?? [])
+    for (const c of (mirati.length ? mirati : s.concetti ?? [])) sbagliati.add(c)
+  }
+  const daFare = tutti.filter((c) => sbagliati.has(c) || !coperti.has(c))
+  uscita.concetti = { da_fare: daFare, saputi: tutti.filter((c) => !daFare.includes(c)) }
+  uscita.percorso = daFare.length === 0 ? 'salta' : daFare.length === tutti.length ? 'intero' : 'corto'
+}
 process.stdout.write(JSON.stringify(uscita))

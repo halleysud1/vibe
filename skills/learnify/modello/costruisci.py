@@ -192,25 +192,32 @@ def esercizio(e, dove):
 
 
 # ---------- la spiegazione ----------
+def con_concetto(fuori, b):
+    """Il concetto a cui serve un blocco: la pagina lo usa per mostrare solo ciò che resta da fare."""
+    if b.get("concetto"):
+        fuori["concetto"] = b["concetto"]
+    return fuori
+
+
 def blocco(b, inserti, dove):
     t = b.get("tipo")
     if t == "testo":
         if not b.get("testo", "").strip():
             errori.append(f"{dove}: un blocco di testo è vuoto"); return None
-        return {"tipo": "testo", "titolo": b.get("titolo", ""), "testo": b["testo"].strip()}
+        return con_concetto({"tipo": "testo", "titolo": b.get("titolo", ""), "testo": b["testo"].strip()}, b)
     if t == "titolo":
-        return {"tipo": "titolo", "titolo": b.get("titolo", "")}
+        return con_concetto({"tipo": "titolo", "titolo": b.get("titolo", "")}, b)
     if t == "domanda":
         q = b.get("domanda") or inserti.get(b.get("id"))
         if not q:
             errori.append(f"{dove}: la domanda «{b.get('id')}» non è fra gli inserti"); return None
         d = domanda_per_imparare(q, dove)
-        return {"tipo": "domanda", "domanda": d} if d else None
+        return con_concetto({"tipo": "domanda", "domanda": d}, b) if d else None
     if t == "esempio":
         e = b if b.get("passi") else inserti.get(b.get("id")) or {}
         if not e.get("problema") or not e.get("passi"):
             errori.append(f"{dove}: un esempio svolto vuole «problema» e «passi»"); return None
-        return {"tipo": "esempio", "problema": e["problema"], "passi": e["passi"]}
+        return con_concetto({"tipo": "esempio", "problema": e["problema"], "passi": e["passi"]}, b)
     errori.append(f"{dove}: blocco di tipo «{t}» non previsto (testo, titolo, domanda, esempio)")
     return None
 
@@ -218,27 +225,29 @@ def blocco(b, inserti, dove):
 def blocchi_da_markdown(testo, dove):
     """«## Titolo» apre un blocco di testo; [domanda id] e [esempio id] mettono lì un inserto dell'unità."""
     testo = re.sub(r"<!--.*?-->", "", testo, flags=re.S)
-    fuori, corrente = [], None
+    fuori, corrente, concetto = [], None, None
 
     def chiudi():
         nonlocal corrente
         if corrente and corrente["testo"].strip():
             fuori.append(corrente)
         elif corrente and corrente["titolo"]:
-            fuori.append({"tipo": "titolo", "titolo": corrente["titolo"]})
+            fuori.append({"tipo": "titolo", "titolo": corrente["titolo"], "concetto": corrente.get("concetto")})
         corrente = None
     for riga in testo.splitlines():
-        if m := re.match(r"^## (.+)$", riga):
-            chiudi(); corrente = {"tipo": "testo", "titolo": m.group(1).strip(), "testo": ""}
+        if m := re.match(r"^\[concetto (\S+)\]\s*$", riga):
+            chiudi(); concetto = m.group(1)
+        elif m := re.match(r"^## (.+)$", riga):
+            chiudi(); corrente = {"tipo": "testo", "titolo": m.group(1).strip(), "testo": "", "concetto": concetto}
         elif m := re.match(r"^\[(domanda|esempio) (\S+)\]\s*$", riga):
-            chiudi(); fuori.append({"tipo": m.group(1), "id": m.group(2)})
+            chiudi(); fuori.append({"tipo": m.group(1), "id": m.group(2), "concetto": concetto})
         elif riga.startswith("# "):
             continue   # il titolo del file non entra nella pagina: il titolo della spiegazione sta nel JSON
         elif re.match(r"^\[[a-zà-ù]+ ", riga):
             errori.append(f"{dove}: riga non capita: {riga}")
         else:
             if corrente is None:
-                corrente = {"tipo": "testo", "titolo": "", "testo": ""}
+                corrente = {"tipo": "testo", "titolo": "", "testo": "", "concetto": concetto}
             corrente["testo"] += "\n" + riga
     chiudi()
     return fuori
@@ -388,6 +397,9 @@ def main():
         controlla_domanda(q, "domande.json")
     n_ver = int((corso.get("verifica") or {}).get("domande", 3))
     con_test = bool(corso.get("test", True))
+    da_confermare = [str(q.get("id")) for q in domande if q.get("da_confermare")]
+    if da_confermare:
+        avvisi.append("domande.json: domande «da confermare»: " + ", ".join(da_confermare) + ". Il docente conferma la risposta giusta prima della consegna")
     n_test = sum(1 for q in domande if q.get("uso") == "test")
     if con_test and not n_test:
         errori.append("domande.json: il corso ha il test finale ma la banca non ha domande con «uso»: «test». Aggiungile, oppure metti «test»: false in corso.json")
@@ -406,7 +418,7 @@ def main():
         avvisi.append("domande.json: non tutte le unità hanno una domanda di verifica con «applicazione»: true; la verifica non ne chiederà")
 
     # le unità
-    argomenti, ha_sai, video_da_copiare = [], False, []
+    argomenti, ha_sai, video_da_copiare, percorso_concetti = [], False, [], {}
     for u in unita:
         uid = u["id"]
         dove = f"unità {uid}"
@@ -421,6 +433,20 @@ def main():
             continue
         inserti = c.get("inserti") or {}
         a = {"id": uid, "nome": u.get("nome", uid)}
+        concetti = c.get("concetti") or []
+        cid = [k.get("id") for k in concetti]
+        if concetti:
+            if None in cid or len(set(cid)) != len(cid) or any(not k.get("nome") for k in concetti):
+                errori.append(f"{dove}: ogni concetto vuole un «id», diverso dagli altri, e un «nome»")
+            a["concetti"] = [{"id": k.get("id"), "nome": k.get("nome", "")} for k in concetti]
+
+        def dei_concetti(voce, che_cosa):
+            """I concetti a cui serve un pezzo (video, esercizio, caso aperto): devono esistere."""
+            suoi = voce.get("concetti") or []
+            for k in suoi:
+                if k not in cid:
+                    errori.append(f"{dove}: {che_cosa} cita il concetto «{k}», che non è fra i concetti dell'unità")
+            return suoi
         if u.get("modulo") in nome_modulo:
             a["modulo"] = u["modulo"]; a["moduloNumero"], a["moduloNome"] = nome_modulo[u["modulo"]]
         if v := c.get("video"):
@@ -434,6 +460,8 @@ def main():
             a["video"] = {"titolo": v.get("titolo") or u.get("nome", uid), "src": ["video/" + f.name, "risorse/video/" + f.name],
                           "trascrizione": v.get("trascrizione", ""),
                           "domande": [d for d in (domanda_per_imparare(q, dove + ", dopo il video") for q in v.get("domande") or []) if d]}
+            if dei_concetti(v, "il video"):
+                a["video"]["concetti"] = v["concetti"]
         sp = c.get("spiegazione") or {}
         if sp.get("file"):
             f = corso_dir / "unita" / sp["file"]
@@ -446,15 +474,37 @@ def main():
         if not any(b["tipo"] == "testo" for b in blocchi):
             errori.append(f"{dove}: la spiegazione non ha testo")
         a["spiegazione"] = {"titolo": sp.get("titolo") or u.get("nome", uid), "blocchi": blocchi}
-        a["prova"] = [e for e in (esercizio(x, dove) for x in c.get("prova") or []) if e]
+        if concetti:
+            for b in blocchi:
+                if b.get("concetto") not in cid:
+                    errori.append(f"{dove}, spiegazione: il blocco «{b.get('titolo') or b['tipo']}» non dice a quale concetto serve, o cita un concetto che non c'è")
+            for k in cid:
+                if not any(b.get("concetto") == k and b["tipo"] == "testo" for b in blocchi):
+                    errori.append(f"{dove}: il concetto «{k}» non ha nessun testo nella spiegazione")
+        a["prova"] = []
+        for x in c.get("prova") or []:
+            e = esercizio(x, dove)
+            if e:
+                if dei_concetti(x, f"l'esercizio {x.get('id')}"):
+                    e["concetti"] = x["concetti"]
+                a["prova"].append(e)
         if ap := c.get("aperta"):
             if not ap.get("caso") or not ap.get("domanda") or not ap.get("criteri"):
                 errori.append(f"{dove}: il caso aperto vuole «caso», «domanda» e «criteri» (che cosa contiene una buona risposta)")
             a["aperta"] = {"caso": ap.get("caso", ""), "domanda": ap.get("domanda", ""), "criteri": ap.get("criteri", [])}
+            if dei_concetti(ap, "il caso aperto"):
+                a["aperta"]["concetti"] = ap["concetti"]
         if c.get("sai"):
             ha_sai = True
             a["sai"] = []
-            for i in c["sai"]:
+            mappa_sai = []
+            for voce in c["sai"]:
+                i = voce.get("domanda") if isinstance(voce, dict) else voce
+                if isinstance(voce, dict):
+                    for k in (voce.get("concetti") or []) + [y for v2 in (voce.get("per_opzione") or {}).values() for y in v2]:
+                        if k not in cid:
+                            errori.append(f"{dove}: in «Lo sai già?» la domanda {i} cita il concetto «{k}», che non c'è")
+                    mappa_sai.append({"domanda": i, "concetti": voce.get("concetti") or [], "per_opzione": voce.get("per_opzione") or {}})
                 q = per_id.get(i)
                 if not q or q.get("obiettivo") != uid or q.get("uso") not in ("diagnosi", "verifica"):
                     errori.append(f"{dove}: «Lo sai già?» cita la domanda {i}, che non è nella banca per questa unità (uso diagnosi o verifica)")
@@ -464,6 +514,14 @@ def main():
                     a["sai"].append({k: q[k] for k in ("id", "obiettivo", "tipo", "testo", "opzioni")})
             if len(a["sai"]) < 2:
                 avvisi.append(f"{dove}: «Lo sai già?» ha meno di due domande: lo strumento non farà mai saltare l'unità")
+            if concetti:
+                verificati = {k for m in mappa_sai for k in m["concetti"]}
+                for k in cid:
+                    if k not in verificati:
+                        avvisi.append(f"{dove}: nessuna domanda di «Lo sai già?» verifica il concetto «{k}»: quel concetto si farà sempre")
+                percorso_concetti[uid] = {"concetti": a["concetti"], "sai": mappa_sai}
+        elif concetti:
+            avvisi.append(f"{dove}: ha i concetti ma non «Lo sai già?»: i concetti non cambiano niente")
         argomenti.append(a)
 
     # i ritocchi di lingua approvati: le trascrizioni dei video non si toccano, devono restare uguali all'audio
@@ -498,7 +556,7 @@ def main():
     # ---------- si scrive ----------
     dati = {"corso": {"titolo": corso["titolo"], "presentazione": corso.get("presentazione", []),
                       "test": {"domande": n_test} if con_test else None, "gradimento": corso.get("gradimento", True),
-                      "videoDaSolo": bool(corso.get("video_parte_da_solo", False)), "testi": corso.get("testi", {})},
+                      "videoDaSolo": bool(corso.get("video_parte_da_solo", False)), "testi": corso.get("testi", {}), "durata": corso.get("durata", "")},
             "argomenti": argomenti}
     pagina = (MODELLO / "pagina/aula-modello.html").read_text(encoding="utf-8")
     for segno, valore in (("__TITOLO__", html.escape(corso["titolo"])), ("__CARATTERE__", link), ("__ASPETTO__", css), ("__LOGO__", logo),
@@ -513,6 +571,8 @@ def main():
     percorso = {"corso": corso["id"], "versione": corso["versione"], "titolo": corso["titolo"],
                 "obiettivi": [{"id": u["id"], "testo": u["obiettivo"], "modulo": u.get("modulo", ""), "livello_atteso": u.get("livello_atteso", "")} for u in unita]}
     percorso["verifica"] = {"domande": n_ver, "applicazione": applicazione}
+    for o in percorso["obiettivi"]:   # lo strumento che corregge legge da qui i concetti e le domande che li verificano
+        o.update(percorso_concetti.get(o["id"], {}))
     if corso.get("soglie"):
         percorso["soglie"] = corso["soglie"]
     (pacchetto / "risorse/percorso.json").write_text(json.dumps(percorso, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
