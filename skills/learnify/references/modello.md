@@ -24,15 +24,20 @@ fatta e provata.
 
 ## Che cosa fa la pagina del modello
 
-È la forma **provata** nel corso d'origine:
+La forma viene dal corso d'origine. Ciò che è entrato dopo è segnato in
+fondo, in «Che cosa è stato provato del modello».
 
 - una schermata d'ingresso: il titolo, la presentazione, quanto dura il
   corso e come funziona;
 - «Il tuo percorso»: l'indice con lo stato di ogni unità, e i moduli se il
   corso li ha;
-- per ogni unità, i passi in quest'ordine: video, spiegazione, «Prova tu»,
-  caso aperto, verifica. Spiegazione e verifica ci sono sempre. Gli altri
-  passi compaiono solo se l'unità ha quel contenuto;
+- per ogni unità, i passi. Con `forma: "concetti"`: video o audio, un passo
+  per ogni concetto (la sua spiegazione e subito i suoi esercizi), «Metti
+  insieme» (gli esercizi che usano più concetti), caso aperto, verifica. Con
+  `forma: "passi"`: video o audio, spiegazione, «Prova tu», caso aperto,
+  verifica. La verifica c'è sempre. Gli altri passi compaiono solo se l'unità
+  ha quel contenuto. In alto la pagina dice sempre il numero del passo e il
+  suo nome: «Passo 2 di 6: Come si prenota»;
 - prima dell'unità, se il corso lo prevede, «Lo sai già?»: chi risponde bene
   a tutte le domande salta l'unità, chi ne sbaglia una parte fa un percorso
   più corto;
@@ -40,8 +45,19 @@ fatta e provata.
   discente vede solo le parti della spiegazione, il video, gli esercizi e il
   caso aperto che servono ai concetti che non sa. Un pulsante «Mostra anche
   le parti che sai già» fa vedere il resto;
-- nella spiegazione: testo a blocchi, ognuno con il suo «Non mi è chiaro»,
-  domande subito ed esempi svolti in mezzo al testo;
+- nella spiegazione: testo a blocchi, ognuno con il suo «Non mi è chiaro».
+  In mezzo al testo: domande subito, esempi svolti, tabelle semplici, brani
+  di audio o di video;
+- un video o un audio per intero, oppure un brano «da qui a qui» di un file
+  lungo: in apertura dell'unità o dentro la spiegazione. La trascrizione è
+  chiusa e si apre con un pulsante. Suona un file alla volta, e si ferma
+  quando il discente cambia passo;
+- in ogni esercizio: un riscontro diverso per ogni risposta sbagliata, e il
+  discente riprova; i pulsanti «Un indizio» e «Mostra la soluzione»; una
+  risposta giusta chiude con il concetto in una frase;
+- con il caso aperto e con la verifica, la pagina manda al tutor gli esercizi
+  in cui il discente ha sbagliato o ha chiesto un indizio o la soluzione,
+  anche quelli lasciati a metà. Il tutor li scrive nel registro (`esercizi`);
 - sotto la spiegazione che il tutor dà dopo «Non mi è chiaro», la domanda
   «Adesso questo punto ti è chiaro?» con tre pulsanti: «Ora mi è chiaro»
   (risponde la pagina, senza chiamare il tutor), «Ancora non mi è chiaro»
@@ -54,9 +70,9 @@ fatta e provata.
   scrive che cosa ne pensa, oppure preme «Non lo so ancora»; la pagina non
   chiama il tutor. Alla fine ritrova la sua prima risposta, risponde di
   nuovo, e il tutor commenta il cambiamento;
-- in «Prova tu», quattro tipi di esercizio: giusto o no (`note`), domande
-  subito anche del tipo abbina e metti in ordine (`quiz`), storia a bivi
-  (`scenario`), schema da completare (`mappa`);
+- cinque tipi di esercizio: giusto o no (`note`), domande subito anche del
+  tipo abbina e metti in ordine (`quiz`), classifica (`classifica`), storia
+  a bivi (`scenario`), schema da completare (`mappa`);
 - il tutor che risponde dentro il contenuto, nel punto da cui è partita la
   richiesta, e un campo in basso per scrivergli;
 - la verifica con al più due giri, la schermata di pausa fra le unità, il
@@ -67,20 +83,14 @@ fatta e provata.
 
 Va detto al docente prima dello schizzo.
 
-- **Le novità prese da DataCamp** (Fase 3): il riscontro diverso per ogni
-  risposta sbagliata, i pulsanti «Un indizio» e «Mostra la soluzione», gli
-  esercizi «Classifica», «Completa il modello» ed «Esplora», il ripasso. Nel
-  modello una risposta sbagliata mostra la spiegazione della domanda, uguale
-  per ogni opzione. Chi vuole queste cose le aggiunge alla pagina: è lavoro
-  nuovo, da provare.
-- **L'audio, e i brani di un file lungo.** Il modello mostra un video per
-  unità, per intero. Non ha un lettore per l'audio e non sa suonare un brano
-  «da qui a qui» di un file lungo, né riprendere lo stesso file in più
-  punti. Un file audio messo al posto del video viene accettato, con un
-  avviso: finisce per intero nel riquadro del video.
-- **Le tabelle nella spiegazione.** La spiegazione ha paragrafi, elenchi e
-  grassetto. Una tabella dei materiali del docente va riscritta come elenco,
-  oppure aggiunta alla pagina.
+- **Tre cose prese da DataCamp** (Fase 3): gli esercizi «Completa il
+  modello» ed «Esplora», e il ripasso. Chi le vuole le aggiunge alla pagina:
+  è lavoro nuovo, da provare.
+- **I sottotitoli che scorrono sul video.** La pagina ha la trascrizione,
+  che si apre con un pulsante.
+- **Le tabelle complicate.** La spiegazione ha paragrafi, elenchi, grassetto
+  e tabelle semplici: righe e colonne, senza celle unite. Una tabella larga
+  si spezza in due, oppure diventa un elenco.
 - **La verifica per concetti.** La verifica resta su tutta l'unità: non
   sceglie le domande a partire dai concetti che il discente ha visto. Chi
   ha visto un concetto solo può ricevere domande sugli altri.
@@ -136,7 +146,7 @@ Servono Python 3.9 o successivo e, per gli strumenti, Node.
 | `unita/<nome>.md` | se si vuole | la spiegazione dell'unità scritta come testo |
 | `scheda.md` | per il tutor | la scheda del corso (Fase 2): diventa `skill/corso/SKILL.md` |
 | `aspetto.json` | se si vuole | colori, carattere, logo |
-| `video/` | se ci sono video | i file dei video |
+| `video/` | se ci sono video o audio | i file dei video e degli audio |
 | `risorse/` | se si vuole | altri file da mettere nel pacchetto così come sono (per esempio le fonti) |
 | `ritocchi.json` | dopo la rilettura | le sostituzioni approvate: `[{"da", "a", "perche"}]` |
 | `ISTRUZIONI.md` | dopo la Fase 5 | le istruzioni del tutor riscritte: sostituiscono quelle generate |
@@ -155,8 +165,10 @@ Servono Python 3.9 o successivo e, per gli strumenti, Node.
   "durata": "da 5 a 15 minuti",
   "moduli": [{ "id": "m1", "nome": "Le basi" }],
   "unita": [
-    { "id": "u1", "nome": "Prenotare una sala", "obiettivo": "Prenotare la sala giusta…", "modulo": "m1" }
+    { "id": "u1", "nome": "Prenotare una sala", "obiettivo": "Prenotare la sala giusta…", "modulo": "m1",
+      "fonti": ["slide/03-sale.pptx"] }
   ],
+  "forma": "concetti",
   "verifica": { "domande": 3 },
   "test": true,
   "gradimento": true,
@@ -169,9 +181,17 @@ Servono Python 3.9 o successivo e, per gli strumenti, Node.
 ```
 
 - `id`: lettere minuscole, cifre e trattini. `unita`: nell'ordine del corso.
+  Durante la prova di una unità sola (Fase 4) in `unita` c'è solo quella: le
+  altre si aggiungono quando sono scritte.
+- `forma`: **serve sempre**. `"concetti"`: un concetto alla volta, con subito
+  i suoi esercizi; ogni unità vuole i suoi `concetti`. `"passi"`: tutta la
+  spiegazione, poi tutti gli esercizi. È uguale per tutte le unità.
+- `fonti`, in ogni unità: i file della cartella del docente da cui l'unità
+  viene. Se manca, il programma avvisa.
 - `destinatari` entra nelle istruzioni del tutor: dice a chi scrive.
 - `durata`: quanto dura il corso, a parole. Compare nella schermata
-  d'ingresso. Se non c'è, la riga non compare. Va misurata, non stimata.
+  d'ingresso. Se non c'è, la riga non compare. Si mette solo dopo averla
+  misurata in una prova: una durata stimata non si scrive.
 - `moduli` e `modulo` si mettono solo se le unità sono tante.
 - `verifica.domande`: quante domande ha un giro di verifica (di serie 3).
 - `test`: `false` toglie il test finale. `gradimento`: `false` toglie il
@@ -186,8 +206,10 @@ Servono Python 3.9 o successivo e, per gli strumenti, Node.
   «raggiunto»; sotto `da_rifare` è «da rifare»; in mezzo è «da approfondire».
 - `testi`: cambia i nomi dei passi (`problema`, `video`, `spiegazione`,
   `prova`, `aperta`, `verifica`) e le righe di guida (`guidaProblema`,
-  `guidaVideo`, `guidaSpiegazione`, `guidaProva`, `guidaAperta`,
-  `guidaVerifica`). `problema` è il passo del caso per primo.
+  `guidaVideo`, `guidaSpiegazione`, `guidaConcetto`, `guidaProva`,
+  `guidaAperta`, `guidaVerifica`). `problema` è il passo del caso per primo.
+  Con `forma: "concetti"` il passo `prova` si chiama di serie «Metti
+  insieme», e il passo di un concetto ha il nome del concetto.
 
 ### domande.json
 
@@ -216,6 +238,10 @@ Servono Python 3.9 o successivo e, per gli strumenti, Node.
   tutor quando commenta, non il discente.
 - Ogni unità vuole domande di verifica: almeno il doppio di
   `verifica.domande`, se no il secondo giro non ha domande nuove.
+- Per il test (`uso`: `test`), un valore da cui partire è una o due domande
+  per unità.
+- `da_confermare`: il motivo per cui la domanda aspetta la conferma del
+  docente. Vedi «Da confermare».
 - `copre` (serve nelle domande di verifica e del test): i punti della
   spiegazione che reggono la domanda. Un punto è il titolo di un blocco
   `## Titolo` dell'unità della domanda; `parole` sono le parole che quel
@@ -234,7 +260,11 @@ Tutte le voci sono facoltative, tranne `spiegazione`.
   "sai": ["diag-u2-1", "diag-u2-2"],
   "video": { "file": "video/sale.mp4", "titolo": "Le tre sale", "trascrizione": "…", "domande": [] },
   "spiegazione": { "titolo": "Come si prenota una sala", "file": "u1.md" },
-  "inserti": { "sala-per-sei": { "id": "sala-per-sei", "tipo": "singola", "testo": "…", "opzioni": [], "corrette": ["b"], "spiegazione": "…" } },
+  "inserti": {
+    "sala-per-sei": { "tipo": "singola", "testo": "…", "opzioni": [], "corrette": ["b"],
+                      "indizio": "…", "riscontri": { "a": "…", "c": "…" }, "spiegazione": "…" },
+    "dal-vivo": { "file": "video/riunione.m4a", "da": "2:00", "a": "2:40", "titolo": "…", "trascrizione": "…" }
+  },
   "prova": [],
   "aperta": { "caso": "…", "domanda": "…", "criteri": ["…", "…"] }
 }
@@ -245,34 +275,95 @@ Tutte le voci sono facoltative, tranne `spiegazione`.
   due.
 - `concetti`: se si vuole il percorso su misura. Vedi sotto, «L'unità
   divisa in concetti».
-- `video`: la `trascrizione` serve sempre. `domande` sono le domande subito
-  dopo il video, con la risposta giusta dentro.
+- `video`: il video o l'audio che apre l'unità. La `trascrizione` serve
+  sempre. `domande` sono le domande subito dopo, con la risposta giusta
+  dentro. Vedi «Video, audio e brani».
 - `spiegazione`: o `file` (un testo `.md` nella stessa cartella) o `blocchi`
   (l'elenco scritto nel JSON). Nel file `.md`:
   - `## Titolo` apre un blocco, che avrà il suo «Non mi è chiaro»;
   - `[domanda <id>]` mette in quel punto una domanda subito;
   - `[esempio <id>]` mette in quel punto un esempio svolto;
-  - domande ed esempi stanno in `inserti`. Un esempio ha `problema` e
-    `passi`.
+  - `[brano <id>]` mette in quel punto un brano di audio o di video;
+  - domande, esempi e brani stanno in `inserti`: l'id è il nome che hanno
+    lì. Un esempio ha `problema` e `passi`;
+  - le righe che cominciano con `|` fanno una tabella. Se la seconda riga è
+    fatta di trattini (`|---|---|`), la prima riga è l'intestazione.
 - `aperta`: il caso aperto. I `criteri` dicono che cosa contiene una buona
   risposta: la pagina li manda al tutor, il discente non li vede.
-- `prova`: gli esercizi, nell'ordine. Ognuno ha `tipo`, `id`, `titolo`.
+- `prova`: gli esercizi, nell'ordine. Ognuno ha `tipo`, `id`, `titolo`,
+  `perche` (una frase: a che cosa serve; se manca, il programma avvisa) e
+  `consegna` (una frase: che cosa fare; se manca, la pagina mette quella di
+  serie per quel tipo).
   `copre` (facoltativo) è l'elenco dei titoli dei punti che l'esercizio fa
   usare. Un esercizio usa anche, senza dirlo, i punti dei suoi `concetti`; una
   domanda dentro la spiegazione usa il punto sotto cui sta.
 
 | Tipo | Voci |
 |---|---|
-| `note` | `contesto`, `consegna`, `etichette` (le due scelte, per esempio «Va bene» e «Non va bene»), `righe`: ognuna con `id`, `testo`, `errore` (true o false), `spiegazione` |
-| `quiz` | `domande`: come quelle della banca, con la risposta giusta e la `spiegazione` |
+| `note` | `contesto`, `etichette` (le due scelte, per esempio «Va bene» e «Non va bene»), `righe` (al più 6): ognuna con `id`, `testo`, `errore` (true o false), `spiegazione`; `indizio` |
+| `quiz` | `domande`: come quelle della banca, con la risposta giusta, la `spiegazione`, l'`indizio` e i `riscontri` |
+| `classifica` | `gruppi` (di solito 2 o 3): ognuno con `id` e `nome`; `voci` (al più 6, al più 150 caratteri l'una): ognuna con `id`, `testo`, `gruppo` (l'id del suo gruppo) e `riscontro` (che cosa dire a chi la mette nel gruppo sbagliato, senza dare la soluzione); `indizio`; `spiegazione` (la soluzione spiegata); `giusta` (se si vuole: la frase che chiude) |
 | `scenario` | `inizio` (l'id del primo nodo), `nodi`: per ogni id un `testo` e le `scelte`; ogni scelta ha `testo`, `esito` (`ottimo`, `accettabile`, `errato`), `commento`, `va_a`. Un nodo senza scelte è una fine |
-| `mappa` | `nodi` (ognuno con `id`, `etichetta`, `definizione`), `archi` (ognuno con `da`, `a`, `etichetta`), `completa` (gli id dei riquadri da completare, al più 4). Un riquadro da completare può avere le sue `scelte`; se no le sceglie il programma fra le altre etichette |
+| `mappa` | `nodi` (ognuno con `id`, `etichetta`, `definizione`), `archi` (ognuno con `da`, `a`, `etichetta`), `completa` (gli id dei riquadri da completare, al più 4); `indizio`. Un riquadro da completare può avere le sue `scelte`; se no le sceglie il programma fra le altre etichette |
+
+### Riscontro, indizio e soluzione
+
+Valgono per le domande con cui si impara: quelle dentro la spiegazione
+(`inserti`), quelle dopo il video e quelle di un `quiz`. Non valgono per la
+banca (`domande.json`): nella verifica e nel test non ci sono aiuti.
+
+| Voce | Serve | Che cosa contiene |
+|---|---|---|
+| `riscontri` | sempre | un testo per ogni risposta sbagliata: parte dalla scelta del discente e dice dove guardare, senza dare la soluzione |
+| `indizio` | sempre | porta a metà strada, senza dare la risposta |
+| `spiegazione` | sempre | la soluzione spiegata: la risposta e il perché. Compare con «Mostra la soluzione» |
+| `giusta` | se si vuole | la frase che chiude una risposta giusta, con il concetto. Se manca, la pagina usa `spiegazione` |
+
+In `riscontri` le chiavi cambiano con il tipo della domanda:
+
+- `singola` e `multipla`: l'id di ogni opzione sbagliata;
+- `abbina`: l'id di ogni voce di sinistra. Lo vede chi abbina male quella
+  voce;
+- `ordina`: l'id di ogni voce, tranne la prima dell'ordine giusto. Lo vede
+  chi mette quella voce troppo presto.
+
+Negli altri esercizi il riscontro ha un altro nome: la `spiegazione` di ogni
+riga in `note`, il `riscontro` di ogni voce in `classifica`, il `commento`
+di ogni scelta in `scenario`. Nella `mappa` è la `definizione` della parola
+scelta.
+
+Il programma si ferma se manca un riscontro o un indizio. Avvisa se un
+riscontro non serve, per esempio se è scritto per l'opzione giusta.
+
+### Video, audio e brani
+
+Un file di `video/` può essere un video oppure un audio (`.m4a`, `.mp3`,
+`.wav`, `.ogg` e simili). Si usa in due posti:
+
+- in `video`, per aprire l'unità;
+- dentro la spiegazione, come brano: `[brano <id>]` nel file `.md`, e fra
+  gli `inserti` la voce con `file`, `titolo` e `trascrizione`.
+
+In tutti e due i posti si può far sentire solo un pezzo, con `da` e `a`: in
+secondi (`95`) oppure in minuti e secondi (`"1:35"`). Lo stesso file può
+servire a più brani.
+
+- La `trascrizione` serve sempre. È quella del pezzo che si sente, non di
+  tutto il file. Nella pagina è chiusa: si apre con un pulsante.
+- Il video o l'audio che apre un passo parte da solo, se
+  `video_parte_da_solo` è acceso.
+- Un brano più lungo di tre minuti fa un avviso: un brano breve si segue
+  meglio.
+- Per partire dal punto giusto con qualunque server, la pagina scarica una
+  volta il file intero. Lo fa fino a 60 MB. Con un file più pesante il
+  programma avvisa: il brano parte dal punto giusto solo se il server sa
+  dare un pezzo di file. Meglio tagliare il file.
 
 ### L'unità divisa in concetti
 
 Un concetto è una cosa sola da sapere, con un nome che il discente capisce.
-Un'unità ne ha di solito da due a quattro. L'unità `u2` dell'esempio è
-divisa in concetti.
+Un'unità ne ha di solito da due a quattro. Le due unità dell'esempio sono
+divise in concetti.
 
 ```json
 {
@@ -302,7 +393,18 @@ divisa in concetti.
   `per_opzione` una risposta sbagliata può mandare a un altro concetto:
   quello che l'opzione scelta rivela.
 
-Le regole le applica lo strumento che corregge, non il tutor:
+Con `forma: "concetti"` i concetti decidono anche i passi:
+
+- ogni concetto è un passo, nell'ordine di `concetti`, con il `nome` come
+  titolo. Lì stanno i blocchi della spiegazione di quel concetto e, subito
+  sotto, gli esercizi che in `concetti` hanno solo quello;
+- gli esercizi con più concetti, o senza `concetti`, stanno nel passo
+  «Metti insieme»;
+- il programma avvisa se un concetto non ha nessun esercizio suo, e se ha
+  più di una domanda a scelta (regola L14 della skill).
+
+Per «Lo sai già?» le regole le applica lo strumento che corregge, non il
+tutor:
 
 - una risposta sbagliata manda al concetto della domanda, oppure a quello
   che `per_opzione` indica per l'opzione scelta;
@@ -312,6 +414,16 @@ Le regole le applica lo strumento che corregge, non il tutor:
 
 Il programma si ferma se un blocco non dice il suo concetto, se un concetto
 non ha nessun testo, o se una voce cita un concetto che non c'è.
+
+### Da confermare
+
+Ciò che è scritto da zero aspetta la conferma del docente. In un file JSON è
+la voce `da_confermare`, con il motivo, dentro la cosa da confermare: una
+domanda, un esercizio, un inserto, tutta l'unità. In `scheda.md` è una riga
+con le parole «da confermare». In un file `.md` della spiegazione la riga
+sta dentro un commento (`<!-- da confermare: … -->`), così il discente non
+la legge. Il programma le cerca in tutti i file del corso e le elenca in un
+avviso solo. Quando il docente conferma, la voce o la riga si toglie.
 
 ### aspetto.json
 
@@ -355,6 +467,16 @@ Il modello dentro il plugin non si modifica per un corso solo.
   prova: le due unità, «Lo sai già?» (salta, percorso intero, «Non lo so»),
   i quattro tipi di esercizio, il caso aperto, due giri di verifica, il test,
   la chiusura, il registro.
+- La forma per concetti, i riscontri, l'indizio e la soluzione, la
+  classifica, le tabelle: sul corso d'esempio, nel browser. Con il giro
+  automatico: ogni risposta sbagliata con il suo riscontro, ogni indizio,
+  ogni soluzione. A mano con il tutor di prova: le due unità fino al
+  registro, con il percorso su misura, la verifica, il test.
+- La forma `passi`, riprovata su una variante dell'esempio con una domanda a
+  scelta multipla.
+- Un brano di audio in apertura e uno dentro la spiegazione, presi da un file
+  di venti minuti: partono da soli dal punto giusto, si fermano alla fine,
+  «Riascolta», la trascrizione, lo stop quando si cambia passo.
 - Il corso d'origine (dodici unità, quattro moduli, dodici video) ricostruito
   con il modello: i contenuti nella pagina sono uguali a quelli del corso
   consegnato.
@@ -374,4 +496,9 @@ Il modello dentro il plugin non si modifica per un corso solo.
 Non provato: una piattaforma vera; un tutor vero che segue le istruzioni
 generate dal modello per un corso intero (nelle prove del modello il tutor
 era quello di prova, oppure Claude per le sole spiegazioni); un discente
-vero che salta una parte e poi fa la verifica.
+vero che salta una parte e poi fa la verifica. Delle parti entrate per
+ultime: nessuna è stata provata da un docente o da discenti; nella
+classifica è provato il clic sulla voce e poi sul gruppo, non il
+trascinamento con il mouse; non è provato un brano di video; non è provato
+nel browser un file più pesante di 60 MB (è provato solo che il server del
+banco dà un pezzo di file).

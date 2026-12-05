@@ -23,11 +23,14 @@ cartella del banco nel modello.
 | `python <banco>/aspetta.py eventi.jsonl <quanti già letti>` | aspetta la prossima azione del discente e la stampa |
 | `python <banco>/rispondi.py eventi.jsonl <file json o ->` | manda la risposta del tutor: un elenco di passi, per esempio `[{"dati": {...}}, {"testo": "..."}]` |
 | `python <banco>/strumento.py <pacchetto> <nome> <file json o ->` | chiama uno strumento vero del pacchetto |
-| `python <banco>/tutor_di_prova.py <pacchetto> eventi.jsonl` | il tutor di prova, per il giro automatico (più sotto) |
+| `python <banco>/tutor_di_prova.py <pacchetto> eventi.jsonl` | il tutor di prova: fa la parte meccanica del tutor (più sotto) |
+| aprire `http://localhost:<porta>/banco.html?giro` | il giro automatico (più sotto) |
 
 La cartella di sessione è `banco-lavoro`, dentro la cartella da cui si
 lancia: va svuotata prima di ogni prova. Il server si avvia come ogni altro
-server di sviluppo della sessione, non in primo piano nel terminale.
+server di sviluppo della sessione, non in primo piano nel terminale. Il
+server sa dare anche un pezzo di file quando il browser lo chiede: serve per
+saltare a un punto di un video o di un audio pesante.
 
 ## Le parti
 
@@ -82,8 +85,10 @@ prove, che non hanno bisogno del tutor vero:
   veri e manda alla pagina ciò che le istruzioni di serie prevedono: le
   domande della verifica, gli esiti, il test, il registro. Dove il tutor vero
   scrive un commento, scrive una riga che comincia con «[tutor di prova]».
-  Serve al giro automatico, per arrivare in fondo a un'unità e al test senza
-  svegliare Claude a ogni clic. **Non prova il tutor**: quella prova resta da
+  Serve ad arrivare in fondo a un'unità e al test senza svegliare Claude a
+  ogni clic. Quando la pagina si ricarica e un'unità ricomincia, ricomincia
+  anche lui a scegliere fra tutte le domande. **Non prova il tutor**: quella
+  prova resta da
   fare, con Claude che segue le istruzioni e il docente che fa il discente.
   Con la variabile `GIUDIZIO=<file>` le due prove si fanno insieme: il tutor
   di prova fa subito la parte meccanica, e ciò che chiede giudizio («Non mi
@@ -96,7 +101,14 @@ prove, che non hanno bisogno del tutor vero:
   finale, ogni risposta sbagliata almeno una volta (deve comparire il suo
   riscontro), l'indizio e la soluzione. Se un esercizio è una storia a bivi, in cui ogni scelta
   porta a un seguito diverso, lo script la percorre su almeno due strade. Alla
-  fine conta ciò che ha fatto e legge la console: nessun errore;
+  fine conta ciò che ha fatto e legge la console: nessun errore. Nel banco
+  del modello il giro è pronto (`giro.js`): si apre
+  `http://localhost:<porta>/banco.html?giro` e si aspetta il riquadro con il
+  risultato. Lo stesso risultato è in `window.__giro`: `testo` è il
+  riassunto, `mancano` elenca ciò che non ha risposto come doveva, `errori`
+  ciò che è finito nella console. Il giro si ferma dove serve il tutor (il
+  caso aperto, la verifica, il test). Non prova i video e gli audio, né il
+  trascinamento con il mouse: quelli si provano a mano;
 - **il controllo dei dati**: un programma legge i contenuti e verifica la loro
   forma:
   - ogni strada di una storia a bivi arriva a una fine;

@@ -1,4 +1,8 @@
 {
+  "concetti": [
+    { "id": "sala", "nome": "Quale sala scegliere" },
+    { "id": "prenota", "nome": "Come si prenota" }
+  ],
   "spiegazione": { "titolo": "Come si prenota una sala", "file": "u1.md" },
   "inserti": {
     "sala-per-sei": {
@@ -11,6 +15,11 @@
         { "id": "c", "testo": "La Sala Grande" }
       ],
       "corrette": ["b"],
+      "indizio": "Conta i posti di ogni sala, dalla più piccola alla più grande. Fermati alla prima che basta.",
+      "riscontri": {
+        "a": "Guarda quanti posti ha la Sala Verde: bastano per 6 persone?",
+        "c": "Nella Sala Grande ci state. Ma c'è una sala più piccola che basta per 6 persone?"
+      },
       "spiegazione": "La Sala Verde ha 4 posti e non basta. La Sala Blu ne ha 8: è la più piccola che basta per 6 persone."
     },
     "riunione-di-giovedi": {
@@ -25,9 +34,34 @@
   },
   "prova": [
     {
+      "tipo": "classifica",
+      "id": "sala-per-riunione",
+      "concetti": ["sala"],
+      "titolo": "A ogni riunione la sua sala",
+      "perche": "Scegliere la sala è la prima cosa che fai quando prenoti.",
+      "consegna": "Metti ogni riunione nella sala da prenotare.",
+      "gruppi": [
+        { "id": "verde", "nome": "Sala Verde" },
+        { "id": "blu", "nome": "Sala Blu" },
+        { "id": "grande", "nome": "Sala Grande" }
+      ],
+      "voci": [
+        { "id": "v1", "testo": "Colloquio: tu e un candidato", "gruppo": "verde", "riscontro": "Siete in 2. Cerca la sala più piccola che basta per 2 persone." },
+        { "id": "v2", "testo": "Punto sul progetto: 4 persone", "gruppo": "verde", "riscontro": "Guarda la sala più piccola: i suoi posti bastano per 4 persone?" },
+        { "id": "v3", "testo": "Riunione di reparto: tu e 5 colleghi", "gruppo": "blu", "riscontro": "Conta anche te: quante persone siete in tutto? Poi guarda i posti di ogni sala." },
+        { "id": "v4", "testo": "Incontro con un cliente: 8 persone", "gruppo": "blu", "riscontro": "Guarda quanti posti ha ogni sala: una ne ha proprio 8." },
+        { "id": "v5", "testo": "Formazione: 12 persone", "gruppo": "grande", "riscontro": "Conta i posti di questa sala: bastano per 12 persone?" }
+      ],
+      "indizio": "Per ogni riunione conta le persone. Poi parti dalla sala più piccola e chiediti: basta?",
+      "giusta": "Hai scelto ogni volta la sala più piccola che basta.",
+      "spiegazione": "La Sala Verde ha 4 posti: va bene fino a 4 persone. La Sala Blu ne ha 8: serve da 5 a 8 persone. Sopra le 8 persone serve la Sala Grande. Si sceglie sempre la sala più piccola che basta."
+    },
+    {
       "tipo": "note",
       "id": "prenotazioni-da-controllare",
       "copre": ["Le tre sale", "Quale sala scegliere", "Come si prenota", "Due limiti"],
+      "perche": "Qui usi insieme tutte le regole dell'argomento, come quando controlli una prenotazione vera.",
+      "indizio": "Per ogni prenotazione controlla quattro cose: la sala rispetto alle persone, il giorno, la durata, i tre dati da scrivere.",
       "titolo": "Queste prenotazioni vanno bene?",
       "contesto": "Oggi è lunedì. Nel calendario «Sale» trovi queste quattro prenotazioni, fatte da colleghi.",
       "consegna": "Per ogni prenotazione, decidi se rispetta le regole.",
@@ -42,7 +76,9 @@
     {
       "tipo": "quiz",
       "id": "ordine-dei-passi",
+      "concetti": ["prenota"],
       "copre": ["Quale sala scegliere", "Come si prenota"],
+      "perche": "Chi segue sempre lo stesso ordine non dimentica nessun dato.",
       "titolo": "I passi nell'ordine giusto",
       "domande": [
         {
@@ -56,6 +92,12 @@
             { "id": "d", "testo": "Scrivi il titolo, le persone e il tuo nome" }
           ],
           "ordine": ["a", "b", "c", "d"],
+          "indizio": "Pensa a che cosa ti serve sapere prima di aprire il calendario.",
+          "riscontri": {
+            "b": "Per scegliere la sala ti serve un numero. Quale?",
+            "c": "Nell'appuntamento devi indicare la sala. In questo punto sai già quale sala ti serve?",
+            "d": "Questi dati si scrivono dentro l'appuntamento. In questo punto l'appuntamento c'è già?"
+          },
           "spiegazione": "Prima sai quante persone siete, poi scegli la sala. Solo dopo crei l'appuntamento e lo completi con i tre dati."
         }
       ]

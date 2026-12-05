@@ -109,6 +109,7 @@ jobs:
             "skills/learnify/references/lingua.md" \
             "skills/learnify/references/banco-di-prova.md" \
             "skills/learnify/references/modello.md" \
+            "skills/learnify/references/preferenze-modello.md" \
             "skills/learnify/modello/costruisci.py" \
             "skills/learnify/modello/pagina/aula-modello.html" \
             "skills/learnify/modello/pacchetto/ISTRUZIONI.modello.md" \
@@ -119,6 +120,7 @@ jobs:
             "skills/learnify/modello/pacchetto/strumenti/leggi_registro.mjs" \
             "skills/learnify/modello/banco/banco_server.py" \
             "skills/learnify/modello/banco/ponte.js" \
+            "skills/learnify/modello/banco/giro.js" \
             "skills/learnify/modello/banco/tutor_di_prova.py" \
             "skills/learnify/modello/esempio/corso.json" \
             "templates/modulo/CLAUDE.md" \

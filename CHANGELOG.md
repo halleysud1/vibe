@@ -69,6 +69,45 @@ domande «da confermare». Non c'è ancora la verifica che segue i concetti
 visti: resta su tutta l'unità. Lo schema da completare va ridisegnato: il
 docente lo ha trovato poco chiaro.
 
+Dopo una prova a freddo su una cartella vera, nel modello sono entrate le
+cose che valgono per ogni corso:
+
+- **Un concetto alla volta** (`forma` in `corso.json`, obbligatoria): con
+  `concetti` ogni concetto è un passo, con la sua spiegazione e subito i suoi
+  esercizi; gli esercizi che usano più concetti stanno in «Metti insieme».
+  Con `passi` resta la forma di prima.
+- **Riscontro, indizio e soluzione** in ogni esercizio: un riscontro per ogni
+  risposta sbagliata, poi si riprova; i pulsanti «Un indizio» e «Mostra la
+  soluzione». `costruisci.py` si ferma se manca un riscontro o un indizio.
+- **L'esercizio «Classifica»**: ogni voce nel suo gruppo, con un clic o
+  trascinando.
+- **Audio e brani**: un video o un audio per intero, oppure un brano «da qui
+  a qui» di un file lungo, in apertura dell'unità o dentro la spiegazione,
+  con la trascrizione che si apre a richiesta. Il server del banco dà un
+  pezzo di file quando il browser lo chiede.
+- **Tabelle semplici** nella spiegazione.
+- **Ciò che il discente fa negli esercizi** (errori, indizi, soluzioni) va al
+  tutor con il caso aperto e con la verifica, e finisce nel registro.
+- **Il giro automatico** pronto nel banco: `banco.html?giro`.
+- `fonti` per ogni unità, `perche` e `consegna` per ogni esercizio,
+  `da_confermare` cercato in tutti i file del corso.
+
+Un corso già scritto per il modello va aggiornato: servono `forma` in
+`corso.json`, e `indizio` e `riscontri` nelle domande con cui si impara.
+Queste parti sono provate nel browser sul corso d'esempio, non con un
+docente né con discenti.
+
+**Le preferenze del docente**: le risposte che valgono per tutti i suoi corsi
+stanno in `~/.claude/learnify/preferenze.md`, fuori dalla skill e fuori dai
+corsi. La skill le legge prima di fare domande e propone di aggiornarle
+(`references/preferenze-modello.md`, anti-pattern L-A16).
+
+`SKILL.md` non si contraddice più su ciò che il modello ha. Dice dove si
+scrivono la proposta, le domande e lo schizzo, e che cosa fare se la
+piattaforma non è decisa, se due file dicono cose diverse, se una
+trascrizione l'ha fatta un programma. `inventario.py` misura anche gli audio
+`.m4a` e riconosce una trascrizione dal nome del file.
+
 `SKILL.md`: lo schizzo della Fase 3 parte dal modello e dice che cosa cambia;
 regole L15 («Si parte dal modello»: nella skill solo i principi e gli strumenti che valgono per ogni corso), L16 («Chi sa già non rifà») e L17 («Ciò che si verifica si è prima spiegato e usato»), chi scrive
 domande e spiegazioni e chi le conferma (Fase 6), anti-pattern L-A14 («Ridisegnare la

@@ -70,11 +70,12 @@ def tratta(ev):
         if primo:
             agg["inizio"] = int(time.time() * 1000); primo = False
         registra(agg)
+        proposte[arg] = []   # l'argomento ricomincia (per esempio dopo aver ricaricato la pagina): le domande tornano tutte
         return rispondi(verifica(arg, 1))
     if tipo == "consegna" and c.get("prova") == "sai_gia":
         e = strumento("calcolo_esito", {"prova": "diagnosi", "proposte": c["proposte"], "risposte": c["risposte"]})
         p = e.get("percorso", "intero")
-        proposte.setdefault(arg, []).extend(c["proposte"])
+        proposte[arg] = list(c["proposte"])   # anche qui l'argomento ricomincia
         ob = {"livello_iniziale": {"salta": "già acquisito", "corto": "in parte"}.get(p, "da imparare")}
         if p == "salta":
             ob.update(esito="raggiunto", affidabilita="verificato", tentativi=0)
@@ -88,11 +89,12 @@ def tratta(ev):
         cosa = f"il punto «{c.get('punto')}»" if c.get("evento") == "non_chiaro" else "la tua domanda"
         return rispondi({"testo": f"[tutor di prova] Qui il tutor vero spiega {cosa} in un altro modo."})
     if tipo == "dati" and c.get("evento") == "risposta_aperta":
-        return rispondi({"testo": f"[tutor di prova] Qui il tutor vero commenta la risposta. Criteri ricevuti: {len(c.get('criteri') or [])}. Prima risposta: {'non prevista' if 'prima' not in c else ('ricevuta' if c['prima'] else 'vuota')}."})
+        return rispondi({"testo": f"[tutor di prova] Qui il tutor vero commenta la risposta. Criteri ricevuti: {len(c.get('criteri') or [])}. Esercizi con errori o aiuti: {len((c.get('fatto') or {}).get('riassunto') or [])}. Prima risposta: {'non prevista' if 'prima' not in c else ('ricevuta' if c['prima'] else 'vuota')}."})
     if tipo == "consegna" and c.get("prova") == "verifica":
         e = strumento("calcolo_esito", {"prova": "verifica", "proposte": c["proposte"], "risposte": c["risposte"]})
         giro, raggiunto = c.get("giro", 1), e.get("esito") == "raggiunto"
-        registra({"obiettivi": {arg: {"esito": e.get("esito"), "affidabilita": "verificato", "tentativi": giro, "aiuti": c.get("aiuti") or []}}})
+        registra({"obiettivi": {arg: {"esito": e.get("esito"), "affidabilita": "verificato", "tentativi": giro, "aiuti": c.get("aiuti") or [],
+                                      "esercizi": c.get("esercizi") or []}}})
         passi = [{"dati": {"esito": {"argomento": arg, "giro": giro, "esito": e.get("esito"), "domande": righe(e)}}}]
         dopo = None if raggiunto or giro >= 2 else verifica(arg, giro + 1)
         if dopo:

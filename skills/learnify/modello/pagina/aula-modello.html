@@ -144,6 +144,35 @@ __CARATTERE__
   .voti { display: flex; gap: 8px; }
   .voti button { width: 52px; height: 44px; border-radius: 8px; border: 1px solid var(--linea-forte); background: #fff; font-size: 17px; color: var(--inchiostro); }
   .voti button.premuto { background: var(--accento); color: #fff; border-color: var(--accento); }
+  .tabella-box { overflow-x: auto; }
+  .tabella { border-collapse: collapse; width: 100%; font-size: 16px; line-height: 1.45; }
+  .tabella th, .tabella td { border: 1px solid var(--linea-forte); padding: 8px 12px; text-align: left; vertical-align: top; }
+  .tabella th { background: #F5F6F8; }
+  .perche { color: var(--secondario); }
+  .aiuti { display: flex; gap: 8px; flex-wrap: wrap; }
+  .aiuti button { background: #fff; color: var(--medio); border: 1px solid var(--medio-bordo); border-radius: 8px; padding: 7px 14px; font-size: 15px; }
+  .aiuti button:hover:not(:disabled) { background: var(--medio-chiaro); }
+  .aiuti button:disabled { opacity: .55; }
+  .nota.sol { background: var(--medio-chiaro); border-color: var(--medio-bordo); }
+  .coppia .nota-riscontro { font-size: 15px; color: var(--errato); }
+  .classi { display: grid; gap: 12px; }
+  .classe { border: 2px dashed var(--accento-bordo); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; min-height: 104px; background: #F4F7FD; }
+  .classe.pronta { border-color: var(--accento); cursor: pointer; }
+  .classe.sopra { background: var(--accento-chiaro); }
+  .classe .nome-classe { font-weight: 700; }
+  .voci { display: flex; flex-wrap: wrap; gap: 8px; min-height: 44px; align-items: flex-start; }
+  .voce { text-align: left; font-size: 15px; line-height: 1.35; padding: 8px 12px; border-radius: 10px; background: #fff; color: var(--inchiostro); border: 1px solid var(--linea-forte); cursor: grab; }
+  .voce:hover { border-color: var(--accento); }
+  .voce.presa { background: var(--accento-chiaro); color: var(--accento-scuro); border: 2px solid var(--accento); }
+  .voce.no { background: var(--errato-chiaro); color: var(--errato); border-color: var(--errato-bordo); }
+  .voce.a-posto { background: var(--giusto-chiaro); color: var(--giusto); border-color: var(--giusto-bordo); cursor: default; }
+  .lettore { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border: 1px solid var(--linea-forte); border-radius: 12px; background: #fff; }
+  .lettore .suona { background: var(--accento); color: #fff; border: 1px solid var(--accento); border-radius: 8px; padding: 9px 18px; font-size: 16px; font-weight: 700; min-width: 8.5em; }
+  .lettore .suona:disabled { background: #E8EBF1; color: var(--secondario); border-color: #E8EBF1; font-weight: 400; }
+  .lettore input[type=range] { flex: 1; min-width: 140px; accent-color: var(--accento); }
+  .lettore .tempo { font-size: 15px; color: var(--secondario); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .video.brano { max-height: 340px; }
+  audio.audio { display: block; width: 100%; }
   .nascosto { display: none !important; }
   .fuori { display: none !important; }   /* un pezzo che non serve ai concetti da fare */
   .invisibile { visibility: hidden; }
@@ -186,22 +215,35 @@ __CONTENUTI__
     video: 'Video', spiegazione: 'Spiegazione', prova: 'Prova tu', aperta: 'Che cosa ne pensi', verifica: 'Verifica',
     guidaVideo: 'Guarda il video.',
     guidaSpiegazione: 'Leggi con calma. Se un punto non ti è chiaro, premi «Non mi è chiaro» sotto quel punto.',
+    guidaConcetto: 'Leggi con calma, poi fai gli esercizi qui sotto: usano ciò che hai appena letto. Se un punto non ti è chiaro, premi «Non mi è chiaro» sotto quel punto.',
     guidaProva: 'Prova tu. Dopo ogni scelta leggi se avevi ragione e perché.',
     guidaAperta: 'Conta il ragionamento, non la lunghezza. Il tutor ti risponde sotto la tua risposta.',
     problema: 'Che cosa ne pensi',
     guidaProblema: 'Prima di vedere la spiegazione, prova a rispondere a questo caso. Non importa se sbagli: la risposta non dà un voto. Alla fine dell\'argomento ritrovi la tua risposta e la puoi cambiare.',
     guidaVerifica: 'Rispondi a tutte le domande, poi consegna con il pulsante in basso. Saprai quali risposte sono giuste dopo la consegna.'
   }, CORSO.testi || {}, { tutor: 'Il tutor' });
+  const cambiato = (k) => !!(CORSO.testi || {})[k];
   // il caso per primo (corso.json, «caso_prima»): l'argomento si apre con il caso, e alla fine il discente lo ritrova
   if (CORSO.casoPrima) {
-    if (!(CORSO.testi || {}).aperta) TESTI.aperta = 'Che cosa ne pensi adesso';
-    if (!(CORSO.testi || {}).guidaAperta) TESTI.guidaAperta = 'Ora hai visto l\'argomento. Rispondi di nuovo al caso. Il tutor ti risponde sotto la tua risposta.';
+    if (!cambiato('aperta')) TESTI.aperta = 'Che cosa ne pensi adesso';
+    if (!cambiato('guidaAperta')) TESTI.guidaAperta = 'Ora hai visto l\'argomento. Rispondi di nuovo al caso. Il tutor ti risponde sotto la tua risposta.';
   }
-  const PASSI = ['problema', 'video', 'spiegazione', 'prova', 'aperta', 'verifica'].map((id) => ({ id, nome: TESTI[id] }));
-  const GUIDA = { problema: TESTI.guidaProblema, video: TESTI.guidaVideo, spiegazione: TESTI.guidaSpiegazione, prova: TESTI.guidaProva, aperta: TESTI.guidaAperta, verifica: TESTI.guidaVerifica };
-  // un argomento ha solo i passi per cui ha il contenuto: la spiegazione e la verifica ci sono sempre
-  const haPasso = (a, id) => id === 'video' ? !!a.video : id === 'prova' ? !!(a.prova && a.prova.length) : id === 'aperta' ? !!(a.aperta && a.aperta.caso)
-    : id === 'problema' ? !!(CORSO.casoPrima && a.aperta && a.aperta.caso) : true;
+  // un concetto alla volta (corso.json, «forma»: «concetti»): ogni concetto ha il suo passo, con la spiegazione e subito
+  // i suoi esercizi. In «Prova tu» restano gli esercizi che usano più concetti insieme.
+  if (CORSO.forma === 'concetti') {
+    if (!cambiato('prova')) TESTI.prova = 'Metti insieme';
+    if (!cambiato('guidaProva')) TESTI.guidaProva = 'Questi esercizi usano insieme più cose che hai visto. Dopo ogni scelta leggi se avevi ragione e perché.';
+  }
+  const GUIDA = { problema: TESTI.guidaProblema, video: TESTI.guidaVideo, spiegazione: TESTI.guidaSpiegazione, concetto: TESTI.guidaConcetto, prova: TESTI.guidaProva, aperta: TESTI.guidaAperta, verifica: TESTI.guidaVerifica };
+  // il nome di un passo: quello di un concetto è il nome del concetto; un argomento che si apre con un audio dice «Ascolto»
+  const nomePasso = (a, id) => id.startsWith('c:') ? a.concetti.find((k) => k.id === id.slice(2)).nome
+    : id === 'video' && a.video && a.video.audio && !cambiato('video') ? 'Ascolto' : TESTI[id];
+  // gli esercizi del passo «Prova tu»: tutti; con un concetto alla volta, solo quelli che non sono di un concetto solo
+  const diUnConcetto = (e) => (e.concetti || []).length === 1;
+  const esProva = (a) => (a.prova || []).filter((e) => !a.perConcetti || !diUnConcetto(e));
+  // un argomento ha solo i passi per cui ha il contenuto: la verifica c'è sempre
+  const haPasso = (a, id) => id === 'video' ? !!a.video : id === 'prova' ? !!esProva(a).length : id === 'aperta' ? !!(a.aperta && a.aperta.caso)
+    : id === 'problema' ? !!(CORSO.casoPrima && a.aperta && a.aperta.caso) : id === 'spiegazione' ? !a.perConcetti : true;
   const quante = (n, una, tante) => n === 1 ? una : n + ' ' + tante;
   const elenco = (v) => v.length > 1 ? v.slice(0, -1).join(', ') + ' e ' + v[v.length - 1] : v[0] || '';
   const $ = (id) => document.getElementById(id);
@@ -219,12 +261,15 @@ __CONTENUTI__
   // il percorso dentro un argomento: intero (tutti i passi che l'argomento ha), corto (dopo «Lo sai già?», se una parte è nota),
   // ripasso (chi ha saltato l'argomento e vuole vederlo lo stesso). Lo decide lo strumento, non la pagina.
   const PERCORSI = { intero: ['problema', 'video', 'spiegazione', 'prova', 'aperta', 'verifica'], corto: ['video', 'spiegazione', 'verifica'], ripasso: ['video', 'spiegazione', 'prova'] };
+  const ordineDi = (x) => x.a.perConcetti
+    ? PERCORSI[x.percorso].flatMap((id) => id === 'spiegazione' ? x.a.concetti.map((k) => 'c:' + k.id) : id === 'prova' && x.percorso === 'corto' ? [] : [id])
+    : PERCORSI[x.percorso];
   // i concetti: ogni pezzo dell'argomento dice a quali concetti serve. Dopo «Lo sai già?» lo strumento dice quali
   // concetti restano da fare (x.daFare): la pagina mostra solo i pezzi che servono a quelli. Senza, mostra tutto.
   const serve = (x, concetti) => !x.daFare || !concetti || !concetti.length || concetti.some((c) => x.daFare.includes(c));
-  const passoServe = (x, id) => id === 'video' ? serve(x, x.a.video.concetti) : id === 'prova' ? x.a.prova.some((e) => serve(x, e.concetti))
-    : id === 'aperta' || id === 'problema' ? serve(x, x.a.aperta.concetti) : true;
-  const passiDi = (x) => PERCORSI[x.percorso].filter((id) => haPasso(x.a, id) && passoServe(x, id)).map((id) => PASSI.find((p) => p.id === id));
+  const passoServe = (x, id) => id === 'video' ? serve(x, x.a.video.concetti) : id === 'prova' ? esProva(x.a).some((e) => serve(x, e.concetti))
+    : id === 'aperta' || id === 'problema' ? serve(x, x.a.aperta.concetti) : id.startsWith('c:') ? x.vediTutto || serve(x, [id.slice(2)]) : true;
+  const passiDi = (x) => ordineDi(x).filter((id) => haPasso(x.a, id) && passoServe(x, id)).map((id) => ({ id, nome: nomePasso(x.a, id) }));
   const segna = (concetti, ...nodi) => { const c = [].concat(concetti || []).join(' '); if (c) for (const n of nodi) if (n) n.dataset.concetti = c; return nodi; };
   function filtra (x) {
     if (!x.costruito) return;
@@ -237,8 +282,8 @@ __CONTENUTI__
         if (via && id === 'spiegazione') nascosti++;
       });
     }
-    x.spUI.solo.classList.toggle('nascosto', !nascosti);
-    x.spUI.tutte.classList.toggle('nascosto', !nascosti);
+    if (x.a.perConcetti) nascosti = x.daFare && !x.vediTutto ? x.a.concetti.filter((k) => !x.daFare.includes(k.id)).length : 0;
+    for (const U of x.spUI) { U.solo.classList.toggle('nascosto', !nascosti); U.tutte.classList.toggle('nascosto', !nascosti); }
   }
   const passoId = (x) => (x.inSai ? 'sai' : passiDi(x)[x.passo].id);
   const NUMERI = { 1: 'una domanda', 2: 'due domande', 3: 'tre domande', 4: 'quattro domande' };
@@ -263,11 +308,21 @@ __CONTENUTI__
     }
     return f;
   }
-  // testo con paragrafi (riga vuota), elenchi (righe con «- »), **grassetto** e *corsivo*
+  // una tabella: righe che cominciano con «|»; la seconda riga, fatta di trattini, dice che la prima è l'intestazione
+  function tabella (righe) {
+    const celle = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+    const conTesta = righe.length > 1 && /^[\s|:-]+$/.test(righe[1]) && righe[1].includes('-');
+    const t = el('table', { class: 'tabella' });
+    if (conTesta) t.append(el('thead', null, el('tr', null, ...celle(righe[0]).map((c) => el('th', { scope: 'col' }, inLinea(c))))));
+    t.append(el('tbody', null, ...righe.slice(conTesta ? 2 : 0).map((r) => el('tr', null, ...celle(r).map((c) => el('td', null, inLinea(c)))))));
+    return el('div', { class: 'tabella-box' }, t);
+  }
+  // testo con paragrafi (riga vuota), elenchi (righe con «- »), tabelle (righe con «|»), **grassetto** e *corsivo*
   function ricco (testo) {
     const box = el('div', { class: 'testo' });
     for (const par of String(testo).trim().split(/\n\s*\n/)) {
       const righe = par.split('\n');
+      if (righe.every((r) => /^\s*\|/.test(r))) { box.append(tabella(righe)); continue; }
       let p = null, ul = null;
       for (const r of righe) {
         if (/^\s*-\s+/.test(r)) { ul = ul || el('ul'); ul.append(el('li', null, inLinea(r.replace(/^\s*-\s+/, '')))); p = null; }
@@ -395,145 +450,372 @@ __CONTENUTI__
     comandi();
   });
 
+  // ---------- video e audio, interi o a brani ----------
+  // Un brano è un pezzo («da», «a») di un file anche lungo. Per saltare al punto giusto con qualunque server la pagina
+  // scarica il file per intero, una volta sola (m.scarica). Se il file è troppo pesante si affida al server.
+  const lettori = [], interi = {};
+  const minuti = (t) => { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  function intero (src) {
+    return interi[src[0]] || (interi[src[0]] = (async () => {
+      for (const u of src) { try { const r = await fetch(u); if (r.ok) return URL.createObjectURL(await r.blob()); } catch (e) { /* si prova l'indirizzo dopo */ } }
+      delete interi[src[0]];
+      throw new Error('il file non si carica');
+    })());
+  }
+  function lettore (m) {
+    const tag = m.audio ? 'audio' : 'video';
+    const L = { m, apre: false, partito: false, media: null, nodo: null, parti: null };
+    if (m.da == null) {
+      // il file intero: i comandi sono quelli del browser
+      const v = el(tag, { class: m.audio ? 'audio' : 'video', controls: true, preload: 'auto', playsinline: true });
+      for (const u of m.src) v.append(el('source', { src: u }));
+      L.media = L.nodo = v;
+      L.parti = () => { const q = v.play(); if (q && q.catch) q.catch(() => {}); };
+    } else {
+      const v = el(tag, { class: m.audio ? 'nascosto' : 'video brano', preload: 'none', playsinline: true });
+      const da = m.da, VAI = m.audio ? 'Ascolta' : 'Guarda', ANCORA = m.audio ? 'Riascolta' : 'Riguarda';
+      let a = m.a != null ? m.a : null, pronto = null, finito = false;
+      const suona = el('button', { type: 'button', class: 'suona' }, '▶ ' + VAI);
+      const barra = el('input', { type: 'range', min: '0', max: '1000', value: '0', 'aria-label': 'Punto del brano' });
+      const tempo = el('span', { class: 'tempo' }, a != null ? '0:00 di ' + minuti(a - da) : '');
+      const avviso = el('span', { class: 'avviso nascosto' }, 'Il file non si carica. Puoi leggere la trascrizione.');
+      const disegna = () => {
+        if (a == null) return;
+        const t = Math.min(Math.max(v.currentTime - da, 0), a - da);
+        barra.value = String(Math.round(1000 * t / (a - da)));
+        tempo.textContent = minuti(t) + ' di ' + minuti(a - da);
+      };
+      const prepara = () => pronto || (pronto = (async () => {
+        suona.disabled = true; suona.textContent = 'Carico…';
+        const arrivato = new Promise((ok, no) => { v.addEventListener('loadedmetadata', ok, { once: true }); v.addEventListener('error', no, { once: true }); setTimeout(no, 60000); });
+        if (m.scarica) v.src = await intero(m.src);
+        else { for (const u of m.src) v.append(el('source', { src: u })); v.load(); }
+        await arrivato;
+        if (a == null || a > v.duration) a = v.duration;
+        v.currentTime = da;
+        suona.disabled = false; suona.textContent = '▶ ' + VAI; disegna();
+      })().catch((e) => { pronto = null; suona.disabled = false; suona.textContent = '▶ ' + VAI; avviso.classList.remove('nascosto'); throw e; }));
+      v.addEventListener('timeupdate', () => {
+        if (a != null && v.currentTime >= a - 0.05 && !v.paused) { finito = true; v.pause(); }
+        disegna();
+      });
+      v.addEventListener('ended', () => { finito = true; suona.textContent = '▶ ' + ANCORA; });
+      v.addEventListener('play', () => { suona.textContent = 'Pausa'; });
+      v.addEventListener('pause', () => { suona.textContent = '▶ ' + (finito ? ANCORA : v.currentTime > da + 0.5 ? 'Continua' : VAI); });
+      L.parti = () => prepara().then(() => { if (finito) { finito = false; v.currentTime = da; } return v.play(); }).catch(() => {});
+      suona.addEventListener('click', () => { if (pronto && !v.paused) v.pause(); else L.parti(); });
+      barra.addEventListener('input', () => { prepara().then(() => { finito = false; v.currentTime = da + (a - da) * barra.value / 1000; disegna(); }).catch(() => {}); });
+      L.media = v;
+      L.nodo = el('div', { class: 'zona' }, v, el('div', { class: 'lettore' }, suona, barra, tempo), avviso);
+    }
+    // un solo video o audio alla volta
+    L.media.addEventListener('play', () => { L.partito = true; lettori.forEach((y) => { if (y !== L && !y.media.paused) y.media.pause(); }); });
+    lettori.push(L);
+    return L;
+  }
+  function trascrizione (m) {
+    const testo = el('div', { class: 'trascrizione nascosto' }, ricco(m.trascrizione));
+    const b = el('button', { type: 'button', class: 'tenue', style: 'margin-left:auto' }, 'Leggi la trascrizione');
+    b.addEventListener('click', () => { testo.classList.toggle('nascosto'); b.textContent = testo.classList.contains('nascosto') ? 'Leggi la trascrizione' : 'Nascondi la trascrizione'; });
+    return [b, testo];
+  }
+
+  // ---------- gli esercizi: ciò che hanno tutti ----------
+  // le due righe di ogni esercizio: perché serve, e che cosa fare
+  const testaEsercizio = (e, daFare) => [el('h2', null, e.titolo), e.perche ? el('p', { class: 'perche' }, e.perche) : null, e.contesto ? el('p', null, e.contesto) : null,
+    e.consegna || daFare ? el('p', { class: 'domanda-testo' }, e.consegna || daFare) : null];
+  // «Un indizio» e «Mostra la soluzione»: scritti prima, visibili da subito. Nessun esercizio blocca.
+  function aiutiEsercizio (indizio, suIndizio, suSoluzione) {
+    const testo = el('p', { class: 'esito medio nascosto' });
+    const bI = indizio ? el('button', { type: 'button', 'data-aiuto': 'indizio' }, 'Un indizio') : null;
+    const bS = el('button', { type: 'button', 'data-aiuto': 'soluzione' }, 'Mostra la soluzione');
+    if (bI) bI.addEventListener('click', () => { bI.disabled = true; testo.replaceChildren(el('strong', null, 'Un indizio. '), indizio); testo.classList.remove('nascosto'); suIndizio(); });
+    bS.addEventListener('click', () => suSoluzione());
+    const riga = el('div', { class: 'aiuti' }, bI, bS);
+    return { riga, testo, chiudi: () => riga.remove() };
+  }
+  // ciò che il discente ha fatto negli esercizi di un argomento: parte con il caso aperto e con la verifica
+  const aiutiDi = (x) => Object.entries(x.aiuti).map(([punto, v]) => ({ punto, volte: v.volte, chiarito: v.chiarito }));
+  function fattoDi (x) {
+    const riassunto = [];
+    for (const [id, f] of [...Object.entries(x.domande), ...Object.entries(x.esercizi)]) {
+      const r = { esercizio: id, errori: f.errori || 0, indizio: !!(f.indizio || f.indizi), soluzione: !!(f.soluzione || f.soluzioni), riscontri: f.riscontri || [] };
+      if (r.errori || r.indizio || r.soluzione) riassunto.push(r);
+    }
+    return { domande: x.domande, esercizi: x.esercizi, aiuti: aiutiDi(x), riassunto };
+  }
+
   // ---------- domande con risposta immediata (per imparare) ----------
-  // onFatto(giusta) avvisa chi la usa; la pagina corregge con la chiave, perché è una domanda per imparare
+  // La pagina corregge con la chiave, perché è una domanda per imparare. Ogni risposta sbagliata ha il suo riscontro, e
+  // il discente riprova. onFatto(R) dice a chi la usa com'è andata: giusta al primo colpo, errori, indizio, soluzione.
+  // Lo dice a ogni sbaglio e a ogni indizio, non solo alla fine: anche una domanda lasciata a metà arriva al tutor.
   function domandaSubito (d, onFatto, etichetta = 'Prova a rispondere') {
-    const box = el('section', { class: 'riquadro', 'aria-label': 'Domanda' }, el('span', { class: 'etichetta' }, etichetta), el('p', { class: 'domanda-testo' }, d.testo));
-    const esito = el('p', { class: 'esito nascosto' });
+    const box = el('section', { class: 'riquadro', 'aria-label': 'Domanda', 'data-prova': 'domanda', 'data-id': d.id || '' }, el('span', { class: 'etichetta' }, etichetta), el('p', { class: 'domanda-testo' }, d.testo));
+    const esito = el('p', { class: 'esito nascosto', 'data-esito': '' });
     const avviso = el('span', { class: 'avviso nascosto' });
-    let fatto = false;
-    const chiudi = (ok) => {
-      fatto = true;
-      esito.className = 'esito ' + (ok ? 'ok' : 'no');
-      esito.replaceChildren(el('strong', null, ok ? 'Giusto. ' : 'Non è così. '), d.spiegazione || '');
-      if (onFatto) onFatto(ok);
+    const R = { finita: false, giusta: false, errori: 0, indizio: false, soluzione: false, riscontri: [] };
+    const ris = d.riscontri || {};
+    let fatto = false, soluzione = () => {}, dopo = () => {};
+    const sbaglio = (chiavi, testo, testa = 'Non è così. ') => {
+      R.errori++;
+      for (const k of chiavi) R.riscontri.push((d.id || '') + ':' + k);
+      esito.className = 'esito no';
+      esito.replaceChildren(el('strong', null, testa), (testo || 'Guarda di nuovo il testo qui sopra.') + ' Puoi riprovare.');
+      if (onFatto) onFatto(R);
     };
+    const chiudi = (conSoluzione) => {
+      fatto = true; R.finita = true; R.soluzione = !!conSoluzione; R.giusta = !conSoluzione && !R.errori;
+      esito.className = 'esito ' + (conSoluzione ? 'medio' : 'ok');
+      esito.replaceChildren(el('strong', null, conSoluzione ? 'La soluzione. ' : 'Giusto. '), (conSoluzione ? d.spiegazione : d.giusta || d.spiegazione) || '');
+      avviso.classList.add('nascosto'); A.chiudi(); dopo();
+      if (onFatto) onFatto(R);
+    };
+    const A = aiutiEsercizio(d.indizio, () => { R.indizio = true; if (onFatto) onFatto(R); }, () => { if (!fatto) { soluzione(); chiudi(true); } });
+    const controlla = () => el('button', { type: 'button', class: 'tenue', style: 'align-self:flex-start', 'data-controlla': '' }, 'Controlla la risposta');
     if (d.tipo === 'singola' || d.tipo === 'multipla') {
-      const scelte = new Set();
-      const giuste = new Set(d.corrette);
+      const scelte = new Set(), giuste = new Set(d.corrette);
       if (d.tipo === 'multipla') box.append(el('p', { class: 'guida' }, 'Puoi scegliere più risposte.'));
+      // alla fine: le risposte giuste che il discente ha dato sono piene, quelle che non ha dato hanno solo il bordo
+      const segnaGiuste = (date) => d.opzioni.forEach((o, i) => {
+        const b = bottoni[i]; b.disabled = true; b.classList.remove('scelta');
+        if (giuste.has(o.id)) b.classList.add(date.has(o.id) ? 'giusta' : 'da-sapere');
+      });
       const bottoni = d.opzioni.map((o) => {
-        const b = el('button', { type: 'button', class: 'opzione' }, el('span', { class: 'lettera' }, o.id), el('span', null, o.testo));
+        const b = el('button', { type: 'button', class: 'opzione', 'data-opzione': o.id }, el('span', { class: 'lettera' }, o.id), el('span', null, o.testo));
         b.addEventListener('click', () => {
           if (fatto) return;
-          if (d.tipo === 'multipla') { scelte.has(o.id) ? scelte.delete(o.id) : scelte.add(o.id); b.classList.toggle('scelta'); avviso.classList.add('nascosto'); return; }
-          scelte.add(o.id); controlla();
+          avviso.classList.add('nascosto');
+          if (d.tipo === 'multipla') { scelte.has(o.id) ? scelte.delete(o.id) : scelte.add(o.id); b.classList.toggle('scelta'); return; }
+          if (giuste.has(o.id)) { segnaGiuste(new Set([o.id])); chiudi(false); }
+          else { b.classList.add('errata'); b.disabled = true; sbaglio([o.id], ris[o.id]); }
         });
         box.append(b); return b;
       });
-      const controlla = () => {
-        const ok = scelte.size === giuste.size && [...scelte].every((x) => giuste.has(x));
-        d.opzioni.forEach((o, i) => {
-          const b = bottoni[i]; b.disabled = true; b.classList.remove('scelta');
-          if (scelte.has(o.id)) b.classList.add(giuste.has(o.id) ? 'giusta' : 'errata'); else if (giuste.has(o.id)) b.classList.add('da-sapere');
-        });
-        if (bControlla) bControlla.remove();
-        chiudi(ok);
-      };
-      let bControlla = null;
+      let bC = null;
       if (d.tipo === 'multipla') {
-        bControlla = el('button', { type: 'button', class: 'tenue', style: 'align-self:flex-start' }, 'Controlla la risposta');
-        bControlla.addEventListener('click', () => { if (!scelte.size) { avviso.textContent = 'Scegli almeno una risposta.'; avviso.classList.remove('nascosto'); return; } controlla(); });
-        box.append(bControlla);
+        bC = controlla();
+        bC.addEventListener('click', () => {
+          if (fatto) return;
+          if (!scelte.size) { avviso.textContent = 'Scegli almeno una risposta.'; avviso.classList.remove('nascosto'); return; }
+          const errate = [...scelte].filter((y) => !giuste.has(y));
+          if (errate.length) {
+            for (const y of errate) { const b = bottoni[d.opzioni.findIndex((o) => o.id === y)]; b.classList.remove('scelta'); b.classList.add('errata'); b.disabled = true; scelte.delete(y); }
+            sbaglio(errate, errate.map((y) => ris[y]).filter(Boolean).join(' '));
+          } else if (scelte.size < giuste.size) sbaglio([], 'Le risposte che hai scelto sono giuste, ma ne manca almeno una.', 'Quasi. ');
+          else { segnaGiuste(scelte); chiudi(false); }
+        });
+        box.append(bC);
       }
+      soluzione = () => segnaGiuste(new Set());
+      dopo = () => { if (bC) bC.remove(); };
     } else if (d.tipo === 'abbina') {
-      const coppie = new Map(d.coppie.map(([s, x]) => [s, x]));
+      const coppie = new Map(d.coppie.map(([sin, des]) => [sin, des]));
       const sinistre = d.opzioni.filter((o) => coppie.has(o.id));
       const destre = mescola(d.opzioni.filter((o) => !coppie.has(o.id)), semeDi(d.id || d.testo));
       const scelte = {};
       box.append(el('p', { class: 'guida' }, 'Per ogni voce, scegli la risposta dentro il suo riquadro.'));
-      const righe = sinistre.map((s) => {
-        const riga = el('div', { class: 'coppia' }, el('span', null, s.testo));
+      const righe = sinistre.map((sin) => {
+        const nota = el('span', { class: 'nota-riscontro nascosto' });
         const sc = el('div', { class: 'scelte' });
+        const r = { sin, sc, nota, chiusa: false, riga: el('div', { class: 'coppia', 'data-voce': sin.id }, el('span', null, sin.testo), sc, nota) };
         for (const o of destre) {
-          const b = el('button', { type: 'button' }, o.testo);
-          b.addEventListener('click', () => { if (fatto) return; scelte[s.id] = o.id; sc.querySelectorAll('button').forEach((x) => x.classList.toggle('scelta', x === b)); avviso.classList.add('nascosto'); });
+          const b = el('button', { type: 'button', 'data-opzione': o.id }, o.testo);
+          b.addEventListener('click', () => {
+            if (fatto || r.chiusa) return;
+            scelte[sin.id] = o.id;
+            sc.querySelectorAll('button').forEach((y) => y.classList.toggle('scelta', y === b));
+            r.riga.classList.remove('errata'); nota.classList.add('nascosto'); avviso.classList.add('nascosto');
+          });
           sc.append(b);
         }
-        riga.append(sc); box.append(riga);
-        return { s, riga, sc };
+        box.append(r.riga);
+        return r;
       });
-      const b = el('button', { type: 'button', class: 'tenue', style: 'align-self:flex-start' }, 'Controlla la risposta');
-      b.addEventListener('click', () => {
-        if (righe.some((r) => !scelte[r.s.id])) { avviso.textContent = 'Scegli una risposta per ogni voce.'; avviso.classList.remove('nascosto'); return; }
-        let ok = true;
-        for (const r of righe) {
-          const giusta = scelte[r.s.id] === coppie.get(r.s.id); ok = ok && giusta;
-          r.riga.classList.add(giusta ? 'giusta' : 'errata');
-          r.sc.querySelectorAll('button').forEach((x) => { x.disabled = true; });
-          if (!giusta) r.riga.append(el('span', { class: 'nota-giusta' }, 'Giusta: ' + d.opzioni.find((o) => o.id === coppie.get(r.s.id)).testo));
+      const chiudiRiga = (r, id) => {
+        r.chiusa = true; r.riga.classList.remove('errata'); r.riga.classList.add('giusta'); r.nota.classList.add('nascosto');
+        r.sc.querySelectorAll('button').forEach((y) => { y.disabled = true; y.classList.toggle('scelta', y.dataset.opzione === id); });
+      };
+      const bC = controlla();
+      bC.addEventListener('click', () => {
+        if (fatto) return;
+        if (righe.some((r) => !r.chiusa && !scelte[r.sin.id])) { avviso.textContent = 'Scegli una risposta per ogni voce.'; avviso.classList.remove('nascosto'); return; }
+        const errate = righe.filter((r) => !r.chiusa && scelte[r.sin.id] !== coppie.get(r.sin.id));
+        for (const r of righe) if (!r.chiusa && !errate.includes(r)) chiudiRiga(r, scelte[r.sin.id]);
+        if (!errate.length) { chiudi(false); return; }
+        for (const r of errate) {
+          r.riga.classList.add('errata');
+          r.nota.textContent = ris[r.sin.id] || ''; r.nota.classList.toggle('nascosto', !ris[r.sin.id]);
+          r.sc.querySelectorAll('button').forEach((y) => { if (y.dataset.opzione === scelte[r.sin.id]) { y.classList.remove('scelta'); y.disabled = true; } });
+          delete scelte[r.sin.id];
         }
-        b.remove(); chiudi(ok);
+        sbaglio(errate.map((r) => r.sin.id), errate.length === 1 ? 'Una voce non è abbinata bene: leggi il consiglio dentro il suo riquadro.' : 'Alcune voci non sono abbinate bene: leggi il consiglio dentro il loro riquadro.');
       });
-      box.append(b);
+      box.append(bC);
+      soluzione = () => { for (const r of righe) chiudiRiga(r, coppie.get(r.sin.id)); };
+      dopo = () => bC.remove();
     } else if (d.tipo === 'ordina') {
       const giusto = d.ordine;
       let ordine = mescola(giusto, semeDi(d.id || d.testo));
       if (ordine.join() === giusto.join()) ordine = [...ordine.slice(1), ordine[0]];
+      let fuori = null;   // dopo un controllo: la prima voce fuori posto; quelle prima sono giuste
       const lista = el('div', { class: 'zona' });
       const disegna = () => {
         lista.replaceChildren(...ordine.map((id, i) => {
-          const o = d.opzioni.find((x) => x.id === id);
-          const su = el('button', { type: 'button', 'aria-label': 'Sposta su' }, '↑'), giu = el('button', { type: 'button', 'aria-label': 'Sposta giù' }, '↓');
+          const o = d.opzioni.find((y) => y.id === id);
+          const su = el('button', { type: 'button', 'aria-label': 'Sposta su', 'data-sposta': 'su' }, '↑'), giu = el('button', { type: 'button', 'aria-label': 'Sposta giù', 'data-sposta': 'giu' }, '↓');
           su.disabled = fatto || i === 0; giu.disabled = fatto || i === ordine.length - 1;
-          su.addEventListener('click', () => { [ordine[i - 1], ordine[i]] = [ordine[i], ordine[i - 1]]; disegna(); });
-          giu.addEventListener('click', () => { [ordine[i + 1], ordine[i]] = [ordine[i], ordine[i + 1]]; disegna(); });
-          const cls = fatto ? (giusto[i] === id ? ' giusta' : ' errata') : '';
-          return el('div', { class: 'ordina-voce' + cls }, el('span', { class: 'num' }, (i + 1) + '.'), el('span', { class: 'testo-voce' }, o.testo), su, giu);
+          su.addEventListener('click', () => { [ordine[i - 1], ordine[i]] = [ordine[i], ordine[i - 1]]; fuori = null; disegna(); });
+          giu.addEventListener('click', () => { [ordine[i + 1], ordine[i]] = [ordine[i], ordine[i + 1]]; fuori = null; disegna(); });
+          const cls = fatto ? ' giusta' : fuori == null ? '' : i < fuori ? ' giusta' : i === fuori ? ' errata' : '';
+          return el('div', { class: 'ordina-voce' + cls, 'data-voce': id }, el('span', { class: 'num' }, (i + 1) + '.'), el('span', { class: 'testo-voce' }, o.testo), su, giu);
         }));
       };
       box.append(el('p', { class: 'guida' }, 'Metti le voci nell\'ordine giusto con le frecce.'), lista);
       disegna();
-      const b = el('button', { type: 'button', class: 'tenue', style: 'align-self:flex-start' }, 'Controlla la risposta');
-      b.addEventListener('click', () => { const ok = ordine.join() === giusto.join(); fatto = true; disegna(); b.remove(); chiudi(ok); });
-      box.append(b);
+      const bC = controlla();
+      bC.addEventListener('click', () => {
+        if (fatto) return;
+        const k = ordine.findIndex((id, i) => id !== giusto[i]);
+        if (k < 0) { chiudi(false); return; }
+        fuori = k; disegna();
+        sbaglio([ordine[k]], ris[ordine[k]]);
+      });
+      box.append(bC);
+      soluzione = () => { ordine = [...giusto]; };
+      dopo = () => { bC.remove(); disegna(); };
     }
-    box.append(avviso, esito);
+    box.append(A.riga, A.testo, avviso, esito);
     return box;
   }
 
-  // ---------- gli esercizi della «Prova tu» ----------
+  // ---------- gli esercizi ----------
   function esercizioNote (e, x) {
-    const stato = (x.esercizi[e.id] = { tipo: 'note', decise: 0, giuste: 0, di: e.righe.length, sbagliate: [] });
+    const stato = (x.esercizi[e.id] = { tipo: 'note', decise: 0, giuste: 0, di: e.righe.length, sbagliate: [], errori: 0, indizio: false, soluzione: false, riscontri: [] });
     const contatore = el('span', { class: 'contatore' });
-    const scelte = {};
+    const scelte = {}, righe = [];
+    const etichette = [(e.etichette || [])[0] || 'Va bene', (e.etichette || [])[1] || 'Non va bene'];
     const aggiorna = () => {
       const v = Object.values(scelte); stato.decise = v.length; stato.giuste = v.filter((y) => y.giusta).length;
-      stato.sbagliate = Object.entries(scelte).filter(([, y]) => !y.giusta).map(([k]) => k);
-      contatore.textContent = 'Hai deciso ' + v.length + (v.length === 1 ? ' riga' : ' righe') + ' su ' + e.righe.length + '.' + (v.length ? ' Giuste: ' + stato.giuste + '.' : '');
+      contatore.textContent = stato.soluzione ? 'Hai guardato la soluzione. La trovi dentro ogni riga.'
+        : 'Hai deciso ' + v.length + (v.length === 1 ? ' riga' : ' righe') + ' su ' + e.righe.length + '.' + (v.length ? ' Giuste: ' + stato.giuste + '.' : '');
+      if (stato.giuste === e.righe.length) A.chiudi();
     };
+    const A = aiutiEsercizio(e.indizio, () => { stato.indizio = true; }, () => {
+      stato.soluzione = true;
+      for (const r of righe) if (!(scelte[r.r.id] && scelte[r.r.id].giusta)) r.mostra();
+      for (const r of righe) r.blocca();
+      aggiorna(); A.chiudi();
+    });
     const griglia = el('div', { class: 'note' });
     for (const r of e.righe) {
       const spiega = el('p', { class: 'spiega nascosto' });
-      const bene = el('button', { type: 'button' }, (e.etichette || [])[0] || 'Va bene'), male = el('button', { type: 'button' }, (e.etichette || [])[1] || 'Non va bene');
-      const nota = el('div', { class: 'nota' }, el('p', null, r.testo), el('div', { class: 'bottoni' }, bene, male), spiega);
-      const decidi = (s) => {
-        const giusta = (s === 'male') === r.errore;
+      const bene = el('button', { type: 'button', 'data-scelta': 'bene' }, etichette[0]), male = el('button', { type: 'button', 'data-scelta': 'male' }, etichette[1]);
+      const nota = el('div', { class: 'nota', 'data-riga': r.id }, el('p', null, r.testo), el('div', { class: 'bottoni' }, bene, male), spiega);
+      const premi = (quale) => { bene.classList.toggle('premuto', quale === 'bene'); male.classList.toggle('premuto', quale === 'male'); };
+      const decidi = (quale) => {
+        const giusta = (quale === 'male') === r.errore;
         scelte[r.id] = { giusta };
-        bene.classList.toggle('premuto', s === 'bene'); male.classList.toggle('premuto', s === 'male');
+        if (!giusta) { stato.errori++; stato.riscontri.push(e.id + ':' + r.id); if (!stato.sbagliate.includes(r.id)) stato.sbagliate.push(r.id); }
+        premi(quale);
         nota.className = 'nota ' + (giusta ? 'ok' : 'no');
         spiega.className = 'spiega';
         spiega.replaceChildren(el('strong', null, giusta ? 'Giusto. ' : 'Non è così. '), r.spiegazione);
         aggiorna();
       };
       bene.addEventListener('click', () => decidi('bene')); male.addEventListener('click', () => decidi('male'));
+      righe.push({ r, blocca: () => { bene.disabled = male.disabled = true; },
+        mostra: () => {
+          scelte[r.id] = { giusta: false }; premi(r.errore ? 'male' : 'bene');
+          nota.className = 'nota sol'; spiega.className = 'spiega';
+          spiega.replaceChildren(el('strong', null, 'La soluzione: «' + etichette[r.errore ? 1 : 0] + '». '), r.spiegazione);
+        } });
       griglia.append(nota);
     }
     aggiorna();
-    return el('section', { class: 'zona' }, el('h2', null, e.titolo), e.contesto ? el('p', null, e.contesto) : null,
-      el('p', { class: 'domanda-testo' }, e.consegna || 'Per ogni riga, decidi se va bene o no.'), contatore, griglia);
+    return el('section', { class: 'zona', 'data-prova': 'note', 'data-id': e.id }, ...testaEsercizio(e, 'Per ogni riga, decidi se va bene o no.'), contatore, griglia, A.riga, A.testo);
   }
 
   function esercizioQuiz (e, x) {
-    const stato = (x.esercizi[e.id] = { tipo: 'quiz', fatte: 0, giuste: 0, di: e.domande.length });
-    const box = el('section', { class: 'zona' }, el('h2', null, e.titolo));
-    e.domande.forEach((d, i) => box.append(domandaSubito(d, (ok) => { stato.fatte++; if (ok) stato.giuste++; }, 'Domanda ' + (i + 1) + ' di ' + e.domande.length)));
+    const stato = (x.esercizi[e.id] = { tipo: 'quiz', fatte: 0, giuste: 0, di: e.domande.length, errori: 0, indizi: 0, soluzioni: 0, riscontri: [] });
+    const box = el('section', { class: 'zona', 'data-prova': 'quiz', 'data-id': e.id }, ...testaEsercizio(e));
+    const andate = new Map();   // com'è andata ogni domanda, anche quelle lasciate a metà
+    const conta = () => {
+      const v = [...andate.values()];
+      stato.fatte = v.filter((R) => R.finita).length; stato.giuste = v.filter((R) => R.giusta).length;
+      stato.errori = v.reduce((s, R) => s + R.errori, 0); stato.indizi = v.filter((R) => R.indizio).length;
+      stato.soluzioni = v.filter((R) => R.soluzione).length; stato.riscontri = v.flatMap((R) => R.riscontri);
+    };
+    e.domande.forEach((d, i) => box.append(domandaSubito(d, (R) => { andate.set(i, R); conta(); },
+      e.domande.length > 1 ? 'Domanda ' + (i + 1) + ' di ' + e.domande.length : 'Prova a rispondere')));
     return box;
   }
 
+  // classifica: ogni voce va nel suo gruppo. Si sceglie una voce e poi il gruppo, oppure si trascina. La pagina risponde
+  // subito: la voce giusta resta nel gruppo, quella sbagliata torna fra le voci con il suo riscontro.
+  function esercizioClassifica (e, x) {
+    const stato = (x.esercizi[e.id] = { tipo: 'classifica', a_posto: 0, di: e.voci.length, errori: 0, indizio: false, soluzione: false, riscontri: [] });
+    const info = el('p', { class: 'esito medio', 'data-esito': '' }, 'Scegli una voce, poi il gruppo in cui va. Puoi anche trascinarla.');
+    const contatore = el('span', { class: 'contatore' });
+    const banco = el('div', { class: 'voci', 'aria-label': 'Le voci da mettere a posto' });
+    let presa = null, finito = false;
+    const aggiorna = () => { contatore.textContent = 'Hai messo a posto ' + stato.a_posto + (stato.a_posto === 1 ? ' voce' : ' voci') + ' su ' + e.voci.length + '.'; };
+    const prendi = (y) => {
+      presa = y;
+      voci.forEach((z) => { z.b.classList.toggle('presa', z === y); if (y) z.b.classList.remove('no'); });
+      gruppi.forEach((g) => g.nodo.classList.toggle('pronta', !!y));
+    };
+    const posa = (y, g) => { y.posto = true; y.b.classList.remove('presa', 'no'); y.b.classList.add('a-posto'); y.b.draggable = false; g.dentro.append(y.b); };
+    const fine = (conSoluzione) => {
+      finito = true; A.chiudi();
+      info.className = 'esito ' + (conSoluzione ? 'medio' : 'ok');
+      info.replaceChildren(el('strong', null, conSoluzione ? 'La soluzione. ' : 'Giusto. '), (conSoluzione ? e.spiegazione : e.giusta || e.spiegazione) || '');
+    };
+    const metti = (g) => {
+      if (!presa || finito) return;
+      const y = presa;
+      prendi(null);
+      if (y.v.gruppo === g.id) {
+        posa(y, g); stato.a_posto++; aggiorna();
+        if (stato.a_posto === e.voci.length) fine(false);
+        else { info.className = 'esito ok'; info.replaceChildren(el('strong', null, 'Giusto. '), 'Vai avanti con le altre voci.'); }
+      } else {
+        stato.errori++; stato.riscontri.push(e.id + ':' + y.v.id);
+        y.b.classList.add('no');
+        info.className = 'esito no';
+        info.replaceChildren(el('strong', null, 'Non va in «' + g.nome + '». '), (y.v.riscontro || '') + ' Puoi riprovare.');
+      }
+    };
+    const voci = mescola(e.voci, semeDi(e.id)).map((v) => {
+      const y = { v, posto: false, b: el('button', { type: 'button', class: 'voce', draggable: 'true', 'data-voce': v.id }, v.testo) };
+      y.b.addEventListener('click', () => { if (!y.posto && !finito) prendi(presa === y ? null : y); });
+      y.b.addEventListener('dragstart', (ev) => { if (y.posto || finito) { ev.preventDefault(); return; } prendi(y); ev.dataTransfer.setData('text/plain', v.id); ev.dataTransfer.effectAllowed = 'move'; });
+      banco.append(y.b);
+      return y;
+    });
+    const gruppi = e.gruppi.map((g) => {
+      const dentro = el('div', { class: 'voci' });
+      const G = { id: g.id, nome: g.nome, dentro, nodo: el('div', { class: 'classe', role: 'button', tabindex: '0', 'data-gruppo': g.id, 'aria-label': 'Gruppo: ' + g.nome }, el('span', { class: 'nome-classe' }, g.nome), dentro) };
+      G.nodo.addEventListener('click', () => metti(G));
+      G.nodo.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); metti(G); } });
+      G.nodo.addEventListener('dragover', (ev) => { ev.preventDefault(); G.nodo.classList.add('sopra'); });
+      G.nodo.addEventListener('dragleave', () => G.nodo.classList.remove('sopra'));
+      G.nodo.addEventListener('drop', (ev) => { ev.preventDefault(); G.nodo.classList.remove('sopra'); metti(G); });
+      return G;
+    });
+    const A = aiutiEsercizio(e.indizio, () => { stato.indizio = true; }, () => {
+      if (finito) return;
+      stato.soluzione = true; prendi(null);
+      for (const y of voci) if (!y.posto) posa(y, gruppi.find((g) => g.id === y.v.gruppo));
+      fine(true);
+    });
+    aggiorna();
+    return el('section', { class: 'zona', 'data-prova': 'classifica', 'data-id': e.id }, ...testaEsercizio(e, 'Metti ogni voce nel gruppo giusto.'), info, banco,
+      el('div', { class: 'classi', style: 'grid-template-columns: repeat(' + Math.min(e.gruppi.length, 4) + ', minmax(0, 1fr))' }, ...gruppi.map((g) => g.nodo)), contatore, A.riga, A.testo);
+  }
+
   function esercizioScenario (e, x) {
-    const stato = (x.esercizi[e.id] = { tipo: 'scenario', scelte: [] });
-    const box = el('section', { class: 'zona' }, el('h2', null, e.titolo), el('p', { class: 'guida' }, 'Leggi la situazione e scegli che cosa fare. La storia va avanti in base alle tue scelte.'));
+    const stato = (x.esercizi[e.id] = { tipo: 'scenario', scelte: [], errori: 0, riscontri: [] });
+    const box = el('section', { class: 'zona', 'data-prova': 'scenario', 'data-id': e.id }, ...testaEsercizio(e, 'Leggi la situazione e scegli che cosa fare. La storia va avanti in base alle tue scelte.'));
     const storia = el('div', { class: 'zona' });
     box.append(storia);
     const vai = (id) => {
@@ -548,6 +830,7 @@ __CONTENUTI__
             bottoni.forEach((y) => { y.disabled = true; });
             b.classList.add(s.esito === 'ottimo' ? 'giusta' : s.esito === 'errato' ? 'errata' : 'scelta');
             stato.scelte.push({ nodo: id, esito: s.esito });
+            if (s.esito === 'errato') { stato.errori++; stato.riscontri.push(e.id + ':' + id + ':' + i); }
             const tipo = s.esito === 'ottimo' ? 'ok' : s.esito === 'errato' ? 'no' : 'medio';
             const parola = s.esito === 'ottimo' ? 'Ottima scelta. ' : s.esito === 'errato' ? 'Non è la scelta giusta. ' : 'Va bene, ma si può fare meglio. ';
             const commento = el('p', { class: 'esito ' + tipo }, el('strong', null, parola), s.commento || '');
@@ -558,7 +841,7 @@ __CONTENUTI__
           nodo.append(b); return b;
         });
       } else {
-        const rifai = el('button', { type: 'button', class: 'tenue', style: 'align-self:flex-start' }, 'Rifai lo scenario dall\'inizio');
+        const rifai = el('button', { type: 'button', class: 'tenue', style: 'align-self:flex-start', 'data-rifai': '' }, 'Rifai la storia dall\'inizio');
         rifai.addEventListener('click', () => { storia.replaceChildren(); vai(e.inizio); });
         nodo.append(rifai);
       }
@@ -570,12 +853,18 @@ __CONTENUTI__
   // la mappa: le scelte stanno dentro i riquadri da completare
   const mappe = [];
   function esercizioMappa (e, x) {
-    const stato = (x.esercizi[e.id] = { tipo: 'mappa', da_trovare: e.nodi.filter((n) => n.scelte).length, trovati: 0, errori: 0 });
+    const stato = (x.esercizi[e.id] = { tipo: 'mappa', da_trovare: e.nodi.filter((n) => n.scelte).length, trovati: 0, errori: 0, indizio: false, soluzione: false, riscontri: [] });
     const tela = el('div', { class: 'mappa' });
     const info = el('p', { class: 'info-mappa' }, 'Completa i riquadri con il punto di domanda: scegli la parola giusta dentro ogni riquadro. La scritta in corsivo ti aiuta: dice come il riquadro si collega a quello da cui arriva la freccia. Clicca un riquadro pieno per leggere che cosa vuol dire.');
-    const box = el('section', { class: 'zona' }, el('h2', null, e.titolo), info, tela);
     const trovati = new Set();
     const m = { e, tela, disegna: null };
+    const A = aiutiEsercizio(e.indizio, () => { stato.indizio = true; }, () => {
+      stato.soluzione = true;
+      for (const n of e.nodi) if (n.scelte) trovati.add(n.id);
+      info.replaceChildren('Clicca un riquadro per leggere che cosa vuol dire.');
+      m.disegna();
+    });
+    const box = el('section', { class: 'zona', 'data-prova': 'mappa', 'data-id': e.id }, ...testaEsercizio(e), info, tela, A.riga, A.testo);
     m.disegna = () => {
       const W = tela.clientWidth;
       if (!W) return;
@@ -627,12 +916,17 @@ __CONTENUTI__
       for (const n of e.nodi) {
         let nodo;
         if (n.scelte && !trovati.has(n.id)) {
-          nodo = el('div', { class: 'nodo da-trovare' }, didascalia(n), el('span', { class: 'titolo-nodo' }, '?'));
+          nodo = el('div', { class: 'nodo da-trovare', 'data-nodo': n.id }, didascalia(n), el('span', { class: 'titolo-nodo' }, '?'));
           for (const s of n.scelte) {
             const b = el('button', { type: 'button' }, s);
             b.addEventListener('click', () => {
               if (s === n.etichetta) { trovati.add(n.id); stato.trovati = trovati.size; info.replaceChildren(el('strong', null, 'Giusto: ' + n.etichetta + '. '), n.definizione || ''); m.disegna(); }
-              else { b.classList.add('no'); b.disabled = true; stato.errori++; info.replaceChildren(el('strong', null, 'Non è «' + s + '». '), 'Rileggi la scritta in corsivo e guarda da dove arriva la freccia.'); }
+              else {
+                // il riscontro parte dalla scelta: dice che cosa vuol dire la parola scelta, e dove guardare
+                const altro = e.nodi.find((y) => y.etichetta === s);
+                b.classList.add('no'); b.disabled = true; stato.errori++; stato.riscontri.push(e.id + ':' + n.id);
+                info.replaceChildren(el('strong', null, 'Non è «' + s + '». '), (altro && altro.definizione ? '«' + s + '» vuol dire: ' + altro.definizione + ' ' : '') + 'Rileggi la scritta in corsivo e guarda da dove arriva la freccia.');
+              }
             });
             nodo.append(b);
           }
@@ -678,12 +972,14 @@ __CONTENUTI__
       }
       tela.prepend(svg);
       tela.append(...etichette);
-      if (trovati.size === stato.da_trovare && stato.da_trovare) info.prepend(el('strong', null, 'Hai completato la mappa. '));
+      if (trovati.size === stato.da_trovare && stato.da_trovare) { A.chiudi(); info.prepend(el('strong', null, stato.soluzione ? 'Questa è la soluzione. ' : 'Hai completato lo schema. ')); }
     };
     mappe.push(m);
     return box;
   }
   window.addEventListener('resize', () => { mappe.forEach((m) => m.disegna()); adattaVideo(); });
+  const nodoEsercizio = (e, x) => e.tipo === 'note' ? esercizioNote(e, x) : e.tipo === 'quiz' ? esercizioQuiz(e, x) : e.tipo === 'classifica' ? esercizioClassifica(e, x)
+    : e.tipo === 'scenario' ? esercizioScenario(e, x) : e.tipo === 'mappa' ? esercizioMappa(e, x) : null;
 
   function esempio (b) {
     const lista = el('ol', { class: 'passi-esempio' });
@@ -693,11 +989,10 @@ __CONTENUTI__
       lista.append(el('li', null, inLinea(b.passi[n++])));
       if (n >= b.passi.length) bottone.remove(); else bottone.textContent = 'Mostra il passo dopo';
     });
-    return el('section', { class: 'riquadro neutro', 'aria-label': 'Esempio svolto' }, el('span', { class: 'etichetta' }, 'Esempio svolto'),
+    return el('section', { class: 'riquadro neutro', 'aria-label': 'Esempio svolto', 'data-prova': 'esempio' }, el('span', { class: 'etichetta' }, 'Esempio svolto'),
       el('p', { class: 'domanda-testo' }, b.problema), el('p', { class: 'guida' }, 'Prova a pensare tu alla soluzione, poi scopri i passi uno alla volta.'), lista, bottone);
   }
 
-  const aiutiDi = (x) => Object.entries(x.aiuti).map(([punto, v]) => ({ punto, volte: v.volte, chiarito: v.chiarito }));
   function bottoneChiaro (ob, passo, punto, testo, zona) {
     // dopo la spiegazione del tutor: due pulsanti per dire che il punto non è ancora chiaro
     let volta = 0;
@@ -731,49 +1026,76 @@ __CONTENUTI__
   }
 
   // ---------- costruire un argomento ----------
-  let video = null;
+  // un blocco della spiegazione: testo con il suo «Non mi è chiaro», titolo, domanda subito, esempio svolto, brano
+  function nodiBlocco (a, x, b, primo) {
+    if (b.tipo === 'testo') {
+      const zona = el('div', { class: 'zona' });
+      return [b.titolo ? el('h2', null, b.titolo) : null, ricco(b.testo), bottoneChiaro(a.id, 'spiegazione', b.titolo || a.spiegazione.titolo, b.testo, zona), zona];
+    }
+    if (b.tipo === 'titolo') return [el('h2', null, b.titolo)];
+    if (b.tipo === 'domanda') return [domandaSubito(b.domanda, (R) => { x.domande[b.domanda.id] = R; })];
+    if (b.tipo === 'esempio') return [esempio(b)];
+    if (b.tipo === 'brano') {
+      const L = lettore(b), [bT, testo] = trascrizione(b), zona = el('div', { class: 'zona' });
+      L.apre = primo;   // se il corso lo prevede, parte da solo il brano che apre un passo
+      return [el('section', { class: 'riquadro neutro', 'aria-label': b.audio ? 'Audio' : 'Video' },
+        el('div', { class: 'riga' }, el('span', { class: 'etichetta' }, (b.audio ? 'Ascolta' : 'Guarda') + (b.titolo ? ' · ' + b.titolo : '')), bT),
+        L.nodo, testo, bottoneChiaro(a.id, 'spiegazione', b.titolo || (b.audio ? 'questo audio' : 'questo video'), b.trascrizione, zona), zona)];
+    }
+    return [];
+  }
   function costruisci (a) {
     const x = A[a.id];
     const sez = (id, ...figli) => (x.sez[id] = el('section', { class: 'vista', 'data-arg': a.id, 'data-passo': id }, ...figli, el('div', { class: 'zona libera' })));
-    // video (se l'argomento ne ha uno)
+    // il video o l'audio che apre l'argomento (se c'è)
     if (a.video) {
-      const v = el('video', { class: 'video', controls: true, preload: 'auto', playsinline: true });
-      for (const s of a.video.src) v.append(el('source', { src: s, type: 'video/mp4' }));
-      x.video = v;
-      const trascr = el('div', { class: 'trascrizione nascosto' }, ricco(a.video.trascrizione));
-      const bT = el('button', { type: 'button', class: 'tenue', style: 'margin-left:auto' }, 'Leggi la trascrizione');
-      bT.addEventListener('click', () => { trascr.classList.toggle('nascosto'); bT.textContent = trascr.classList.contains('nascosto') ? 'Leggi la trascrizione' : 'Nascondi la trascrizione'; });
-      const zona = el('div', { class: 'zona' });
-      const domande = a.video.domande.map((d, i) => domandaSubito(d, (ok) => { x.domande['video-' + d.id] = ok; }, 'Dopo il video · domanda ' + (i + 1) + ' di ' + a.video.domande.length));
-      sez('video', v, el('div', { class: 'riga' }, el('h1', null, a.video.titolo), bT), el('p', { class: 'guida' }, GUIDA.video + (domande.length === 1 ? ' Sotto c\'è una domanda per vedere se hai colto il punto.' : domande.length ? ' Sotto ci sono ' + domande.length + ' domande per vedere se hai colto il punto.' : '')), trascr,
-        bottoneChiaro(a.id, 'video', 'il video', a.video.trascrizione, zona), zona, ...domande);
+      const L = lettore(a.video), [bT, testo] = trascrizione(a.video), zona = el('div', { class: 'zona' });
+      L.apre = true;
+      const cosa = a.video.audio ? 'l\'audio' : 'il video';
+      const guida = a.video.audio && !cambiato('guidaVideo') ? 'Ascolta l\'audio.' : GUIDA.video;
+      const domande = a.video.domande.map((d, i) => domandaSubito(d, (R) => { x.domande['video-' + d.id] = R; }, 'Dopo ' + cosa + ' · domanda ' + (i + 1) + ' di ' + a.video.domande.length));
+      sez('video', L.nodo, el('div', { class: 'riga' }, el('h1', null, a.video.titolo), bT), el('p', { class: 'guida' }, guida + (domande.length === 1 ? ' Sotto c\'è una domanda per vedere se hai colto il punto.' : domande.length ? ' Sotto ci sono ' + domande.length + ' domande per vedere se hai colto il punto.' : '')), testo,
+        bottoneChiaro(a.id, 'video', cosa, a.video.trascrizione, zona), zona, ...domande);
     }
-    // spiegazione
-    {
+    // «Mostra anche le parti che sai già»: compare dove il percorso su misura ha tolto qualcosa
+    x.spUI = [];
+    const partiNote = () => {
       const solo = el('p', { class: 'guida nascosto' }, 'Qui trovi solo le parti che ti servono. Le altre le sai già.');
       const tutte = el('button', { type: 'button', class: 'tenue nascosto', style: 'align-self:flex-start' }, 'Mostra anche le parti che sai già');
-      tutte.addEventListener('click', () => { x.vediTutto = true; filtra(x); });
-      x.spUI = { solo, tutte };
-      const figli = [el('h1', null, a.spiegazione.titolo), el('p', { class: 'guida' }, GUIDA.spiegazione), solo];
-      for (const b of a.spiegazione.blocchi) {
-        if (b.tipo === 'testo') {
-          const zona = el('div', { class: 'zona' });
-          figli.push(...segna(b.concetto, b.titolo ? el('h2', null, b.titolo) : null, ricco(b.testo), bottoneChiaro(a.id, 'spiegazione', b.titolo || a.spiegazione.titolo, b.testo, zona), zona));
-        } else if (b.tipo === 'titolo') figli.push(...segna(b.concetto, el('h2', null, b.titolo)));
-        else if (b.tipo === 'domanda') figli.push(...segna(b.concetto, domandaSubito(b.domanda, (ok) => { x.domande[b.domanda.id] = ok; })));
-        else if (b.tipo === 'esempio') figli.push(...segna(b.concetto, esempio(b)));
+      tutte.addEventListener('click', () => {
+        const qui = passoId(x);
+        x.vediTutto = true; filtra(x);
+        const k = passiDi(x).findIndex((y) => y.id === qui);
+        if (k >= 0) x.passo = k;
+        comandi();
+      });
+      x.spUI.push({ solo, tutte });
+      return { solo, tutte };
+    };
+    if (!a.perConcetti) {
+      // la spiegazione, tutta in un passo
+      const U = partiNote();
+      const figli = [el('h1', null, a.spiegazione.titolo), el('p', { class: 'guida' }, GUIDA.spiegazione), U.solo];
+      a.spiegazione.blocchi.forEach((b, i) => figli.push(...segna(b.concetto, ...nodiBlocco(a, x, b, i === 0))));
+      sez('spiegazione', ...figli, U.tutte);
+    } else {
+      // un concetto alla volta: la sua spiegazione e subito i suoi esercizi
+      for (const k of a.concetti) {
+        const U = partiNote();
+        const suoi = a.prova.filter((e) => diUnConcetto(e) && e.concetti[0] === k.id);
+        const figli = [el('h1', null, k.nome), el('p', { class: 'guida' }, suoi.length ? GUIDA.concetto : GUIDA.spiegazione), U.solo];
+        // se il primo titolo del concetto è uguale al suo nome non si ripete: è già il titolo del passo
+        let titoli = 0;
+        const doppio = (n) => n && n.tagName === 'H2' && ++titoli === 1 && n.textContent.trim().toLowerCase() === k.nome.trim().toLowerCase();
+        a.spiegazione.blocchi.filter((b) => b.concetto === k.id).forEach((b, i) => figli.push(...nodiBlocco(a, x, b, i === 0).filter((n) => !doppio(n))));
+        for (const e of suoi) figli.push(nodoEsercizio(e, x));
+        sez('c:' + k.id, ...figli, U.tutte);
       }
-      sez('spiegazione', ...figli, tutte);
     }
-    // prova tu (se l'argomento ha esercizi)
+    // prova tu (se l'argomento ha esercizi per questo passo)
     if (haPasso(a, 'prova')) {
       const figli = [el('h1', null, TESTI.prova), el('p', { class: 'guida' }, GUIDA.prova)];
-      for (const e of a.prova) {
-        if (e.tipo === 'note') figli.push(...segna(e.concetti, esercizioNote(e, x)));
-        else if (e.tipo === 'quiz') figli.push(...segna(e.concetti, esercizioQuiz(e, x)));
-        else if (e.tipo === 'scenario') figli.push(...segna(e.concetti, esercizioScenario(e, x)));
-        else if (e.tipo === 'mappa') figli.push(...segna(e.concetti, esercizioMappa(e, x)));
-      }
+      for (const e of esProva(a)) figli.push(...segna(e.concetti, nodoEsercizio(e, x)));
       sez('prova', ...figli);
     }
     // il caso per primo: il discente risponde prima della spiegazione. La pagina non chiama il tutor.
@@ -828,7 +1150,7 @@ __CONTENUTI__
         nonSo, domande, avviso, esito, zona, loStesso);
       main.append(x.sez.sai);
     }
-    for (const p of PASSI) if (x.sez[p.id]) main.append(x.sez[p.id]);
+    for (const s of Object.values(x.sez)) main.append(s);
     x.costruito = true;
     filtra(x);
     disegnaVerifica(a.id);
@@ -911,7 +1233,7 @@ __CONTENUTI__
     if (V.domande.some((d) => !(V.scelte[d.id] || []).length)) { x.verUI.avviso.classList.remove('nascosto'); return; }
     V.consegnata = true;
     alTutor(x.verUI.zona, null, () => lavoro.consegna({ prova: 'verifica', argomento: a.id, giro: V.giro, proposte: V.domande.map((d) => d.id),
-      risposte: V.domande.map((d) => ({ domanda: d.id, scelte: V.scelte[d.id] || [] })), aiuti: aiutiDi(x) }));
+      risposte: V.domande.map((d) => ({ domanda: d.id, scelte: V.scelte[d.id] || [] })), aiuti: aiutiDi(x), esercizi: fattoDi(x).riassunto }));
   }
   function consegnaSai () {
     const a = arg(), x = A[a.id], U = x.saiUI;
@@ -927,8 +1249,9 @@ __CONTENUTI__
     if (p === 'salta') U.esito.replaceChildren(el('strong', null, 'Lo sapevi già. '), 'Hai risposto bene a tutte le domande: questo argomento è fatto.');
     else if (x.daFare) {
       const nomi = x.a.concetti.filter((c) => x.daFare.includes(c.id)).map((c) => '«' + c.nome + '»');
+      const altri = passiDi(x).filter((y) => !y.id.startsWith('c:')).map((y) => y.nome.toLowerCase());
       U.esito.replaceChildren(el('strong', null, 'Una parte la sai già. '), (nomi.length === 1 ? 'Ti resta da vedere: ' : 'Ti restano da vedere: ') + elenco(nomi) + '. '
-        + 'I passi sono: ' + elenco(passiDi(x).map((p) => p.nome.toLowerCase())) + '.');
+        + (x.a.perConcetti ? 'Poi: ' : 'I passi sono: ') + elenco(altri) + '.');
     }
     else if (p === 'corto') U.esito.replaceChildren(el('strong', null, 'Una parte la sai già. '), 'Per te questo argomento è più corto: ' + elenco(passiDi(x).map((p) => p.nome.toLowerCase())) + '.');
     else U.esito.replaceChildren(el('strong', null, 'Questo argomento è da seguire. '), 'Per cominciare, premi il pulsante in basso.');
@@ -953,7 +1276,7 @@ __CONTENUTI__
     if (!testo) { U.avviso.classList.remove('nascosto'); U.area.focus(); return; }
     x.aperta.inviata = true; U.area.readOnly = true;
     alTutor(U.zona, null, () => lavoro.invia({ evento: 'risposta_aperta', argomento: a.id, caso: a.aperta.caso, domanda: a.aperta.domanda,
-      criteri: a.aperta.criteri, testo, ...(x.prima !== null ? { prima: x.prima } : {}), fatto: { domande: x.domande, esercizi: x.esercizi, aiuti: aiutiDi(x) } }), 'aperta:' + a.id);
+      criteri: a.aperta.criteri, testo, ...(x.prima !== null ? { prima: x.prima } : {}), fatto: fattoDi(x) }), 'aperta:' + a.id);
   }
 
   // ---------- indice, pausa, test, fine ----------
@@ -973,7 +1296,12 @@ __CONTENUTI__
     ...(CORSO.durata ? [el('p', null, 'Il corso dura ' + CORSO.durata + (conSai ? ': dipende da ciò che sai già.' : '.'))] : []),
     ...(conSai ? [el('p', null, (ARGOMENTI.length === 1 ? 'Prima di cominciare' : conSai === ARGOMENTI.length ? 'Prima di ogni argomento' : 'Prima di alcuni argomenti') + ' trovi qualche domanda. Ciò che sai già non lo rifai.')] : []),
     el('p', null, TESTI.tutor + ' è dentro questa finestra: puoi scrivergli quando vuoi dal campo in basso. Non ci sono tempi da rispettare.'),
-    ...(CORSO.videoDaSolo && ARGOMENTI.some((a) => a.video) ? [el('p', { class: 'guida' }, 'I video partono da soli, con l\'audio: controlla il volume.')] : []),
+    ...(() => {
+      // se il corso lo prevede, video e audio partono da soli: il discente lo sa prima di cominciare
+      const tutti = ARGOMENTI.flatMap((a) => [a.video, ...a.spiegazione.blocchi.filter((b) => b.tipo === 'brano')].filter(Boolean));
+      const video = tutti.some((m) => !m.audio), audio = tutti.some((m) => m.audio);
+      return CORSO.videoDaSolo && tutti.length ? [el('p', { class: 'guida' }, (video && audio ? 'I video e gli audio partono da soli' : video ? 'I video partono da soli, con l\'audio' : 'Gli audio partono da soli') + ': controlla il volume.')] : [];
+    })(),
     el('div', { class: 'zona libera' }));
   main.append(ingressoVista);
   function statoArg (a) { const x = A[a.id]; return x.fine ? 'fatto' : x.iniziato ? 'in-corso' : 'da-fare'; }
@@ -1077,7 +1405,7 @@ __CONTENUTI__
 
   // ---------- muoversi ----------
   function mostra (sezione) {
-    if (video && !video.paused && sezione !== video.closest('.vista')) video.pause();
+    lettori.forEach((L) => { if (!L.media.paused && !sezione.contains(L.media)) L.media.pause(); });
     document.querySelectorAll('.vista').forEach((s) => s.classList.remove('visibile'));
     sezione.classList.add('visibile');
     comandi();
@@ -1090,25 +1418,23 @@ __CONTENUTI__
     if (!x.costruito) costruisci(a);
     // con «Lo sai già?» il tutor viene avvisato alla consegna delle risposte (o con «Non lo so»), non all'apertura
     if (!x.iniziato) { x.iniziato = true; if (!a.sai) lavoro.invia({ evento: 'inizio', argomento: a.id, nome: a.nome }); }
-    if (x.inSai) { video = x.video; mostra(x.sez.sai); return; }
+    if (x.inSai) { mostra(x.sez.sai); return; }
     vaiPasso(x.passo);
   }
   function vaiPasso (n) {
     const a = arg(), x = A[a.id];
     x.passo = n;
     const id = passiDi(x)[n].id;
-    video = x.video;
     mostra(x.sez[id]);
-    if (id === 'video') {
-      adattaVideo();
-      if (CORSO.videoDaSolo && !x.videoPartito) { x.videoPartito = true; const p = x.video.play(); if (p && p.catch) p.catch(() => {}); }
-    }
-    if (id === 'prova') mappe.filter((m) => x.sez.prova.contains(m.tela)).forEach((m) => m.disegna());
+    adattaVideo();
+    // il video o l'audio che apre il passo parte da solo la prima volta, se il corso lo prevede
+    if (CORSO.videoDaSolo) { const L = lettori.find((y) => y.apre && x.sez[id].contains(y.media)); if (L && !L.partito) { L.partito = true; L.parti(); } }
+    mappe.filter((m) => x.sez[id].contains(m.tela)).forEach((m) => m.disegna());
   }
   function adattaVideo () {
-    if (S.vista !== 'argomento' || passoId(st()) !== 'video') return;
+    // il riquadro del video che apre l'argomento sta tutto nella finestra
     const spazio = main.clientHeight - 56 - 60;
-    st().video.style.maxHeight = Math.max(200, Math.min(spazio, 520)) + 'px';
+    document.querySelectorAll('.vista.visibile > video.video').forEach((v) => { v.style.maxHeight = Math.max(200, Math.min(spazio, 520)) + 'px'; });
   }
   function apriPausa () { S.vista = 'pausa'; disegnaPausa(); mostra(pausaVista); }
   function finale () { if (CORSO.test) apriTest(); else apriChiusura(); }
@@ -1210,7 +1536,8 @@ __CONTENUTI__
     const testo = campo.value.trim();
     if (!testo || coda.length) return;
     campo.value = '';
-    const dove = S.vista === 'argomento' ? { argomento: arg().id, passo: passoId(st()) } : { passo: S.vista };
+    const qui = S.vista === 'argomento' ? passoId(st()) : '';
+    const dove = S.vista !== 'argomento' ? { passo: S.vista } : qui.startsWith('c:') ? { argomento: arg().id, passo: 'concetto', concetto: nomePasso(arg(), qui) } : { argomento: arg().id, passo: qui };
     alTutor(zonaLibera(), testo, () => lavoro.invia({ evento: 'domanda', ...dove, testo }));
   }
   mandaCampo.addEventListener('click', chiedi);

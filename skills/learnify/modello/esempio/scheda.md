@@ -28,12 +28,14 @@ che è scritto qui: non aggiungere regole, obiettivi o soluzioni. L'azienda del 
 
 ## Gli errori tipici, e la lacuna che rivelano
 
-| Errore | Lacuna |
-|---|---|
-| Prenota la sala più grande «per stare comodi» | Non vede che le sale sono di tutti: la sala grande serve a chi ha molte persone |
-| Conta i colleghi e dimentica sé stesso | Non conta le persone prima di scegliere |
-| Crea una prenotazione nuova e lascia quella vecchia | Pensa che una prenotazione in più non dia fastidio: non vede la sala occupata per niente |
-| Pensa che la sala prenotata resti sua anche se è in ritardo | Non conosce la regola dei 15 minuti |
+| Obiettivo | Errore | Lacuna |
+|---|---|---|
+| u1 | Prenota la sala più grande «per stare comodi» | Non vede che le sale sono di tutti: la sala grande serve a chi ha molte persone |
+| u1 | Conta i colleghi e dimentica sé stesso | Non conta le persone prima di scegliere |
+| u2 | Crea una prenotazione nuova e lascia quella vecchia | Pensa che una prenotazione in più non dia fastidio: non vede la sala occupata per niente |
+| u2 | Pensa che la sala prenotata resti sua anche se è in ritardo | Non conosce la regola dei 15 minuti |
+
+Da questi errori vengono i riscontri degli esercizi: la pagina li mostra a chi sbaglia, senza chiamarti.
 
 ## Il glossario
 

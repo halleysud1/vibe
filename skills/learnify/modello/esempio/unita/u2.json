@@ -37,6 +37,11 @@
             { "id": "c", "testo": "Lascio tutto com'è e avviso i colleghi" }
           ],
           "corrette": ["b"],
+          "indizio": "Alla fine nel calendario deve esserci una prenotazione sola, all'ora giusta.",
+          "riscontri": {
+            "a": "Così nel calendario hai due prenotazioni. Che cosa succede alla sala alle 10?",
+            "c": "I colleghi lo sanno, ma il calendario dice ancora che alle 10 la sala è tua. E alle 15 chi ha la sala?"
+          },
           "spiegazione": "La prenotazione delle 10 non serve più. Se ne cambi l'ora, la sala alle 10 torna libera e alle 15 è tua."
         }
       },
@@ -50,9 +55,55 @@
   },
   "prova": [
     {
+      "tipo": "note",
+      "id": "riunioni-saltate",
+      "concetti": ["salta"],
+      "titolo": "La riunione è saltata: fanno bene?",
+      "perche": "Una prenotazione dimenticata tiene occupata una sala che resterà vuota.",
+      "contesto": "Oggi è lunedì. Tre colleghi hanno appena saputo che la loro riunione di giovedì non si fa più.",
+      "consegna": "Per ogni collega, decidi se fa la cosa giusta.",
+      "etichette": ["Fa bene", "Non fa bene"],
+      "indizio": "Chiediti che cosa vede nel calendario, da oggi a giovedì, un collega che cerca una sala.",
+      "righe": [
+        { "id": "s1", "testo": "Marta cancella la prenotazione oggi stesso.", "errore": false, "spiegazione": "Marta cancella appena sa che la riunione salta. Da oggi la sala risulta libera per giovedì." },
+        { "id": "s2", "testo": "Luca dice: «La cancello giovedì mattina, tanto la sala è mia».", "errore": true, "spiegazione": "Fino a giovedì la sala risulta occupata. Un collega che la cerca rinuncia, anche se la sala resterà vuota." },
+        { "id": "s3", "testo": "Anna lascia la prenotazione e dice: «Magari la riunione si rifà».", "errore": true, "spiegazione": "La riunione oggi non c'è più, quindi la prenotazione si cancella. Se la riunione si rifà, Anna prenota di nuovo." }
+      ]
+    },
+    {
+      "tipo": "quiz",
+      "id": "sala-vuota",
+      "concetti": ["quindici"],
+      "titolo": "La sala è libera oppure no?",
+      "perche": "La regola dei 15 minuti dice quando una sala prenotata si può usare.",
+      "domande": [
+        {
+          "id": "abbina-quindici",
+          "tipo": "abbina",
+          "testo": "La Sala Blu è prenotata dalle 10. Per ogni situazione, scegli che cosa vale.",
+          "opzioni": [
+            { "id": "a", "testo": "Sono le 10:10 e la sala è vuota" },
+            { "id": "b", "testo": "Sono le 10:20 e la sala è vuota" },
+            { "id": "c", "testo": "Sono le 10:20 e in sala c'è un collega della riunione" },
+            { "id": "x", "testo": "La sala è ancora di chi ha prenotato" },
+            { "id": "y", "testo": "La sala è libera: chi ne ha bisogno la può usare" }
+          ],
+          "coppie": [["a", "x"], ["b", "y"], ["c", "x"]],
+          "indizio": "Conta i minuti passati dalle 10. Poi guarda se in sala c'è qualcuno della riunione.",
+          "riscontri": {
+            "a": "Dalle 10 sono passati 10 minuti. Quanti minuti devono passare perché la sala si consideri libera?",
+            "b": "Dalle 10 sono passati 20 minuti e in sala non c'è nessuno. Che cosa dice la regola?",
+            "c": "La regola parla di una sala vuota. Questa sala è vuota?"
+          },
+          "spiegazione": "Una sala prenotata si considera libera solo se è ancora vuota 15 minuti dopo l'inizio. Alle 10:10 non sono ancora passati 15 minuti. Alle 10:20 sì, ma se in sala c'è un collega della riunione la sala non è vuota."
+        }
+      ]
+    },
+    {
       "tipo": "scenario",
       "id": "cliente-in-ritardo",
       "concetti": ["cambia", "quindici"],
+      "perche": "In questa storia le due regole servono una dopo l'altra, come in una settimana vera.",
       "titolo": "Il cliente avvisa che non viene",
       "inizio": "avviso",
       "nodi": {
@@ -87,6 +138,8 @@
       "tipo": "mappa",
       "id": "mappa-che-cosa-fare",
       "concetti": ["salta", "cambia"],
+      "perche": "Lo schema mette uno accanto all'altro i due casi, e ciò che fai in ognuno.",
+      "indizio": "Parti dai due riquadri di mezzo: uno dice che la riunione non si fa più, l'altro che si fa in un altro momento.",
       "titolo": "Che cosa fare, caso per caso",
       "nodi": [
         { "id": "prenotazione", "etichetta": "La prenotazione", "definizione": "L'appuntamento nel calendario «Sale», con il titolo, le persone e chi prenota." },
