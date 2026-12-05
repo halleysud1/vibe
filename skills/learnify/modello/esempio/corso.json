@@ -1,0 +1,23 @@
+{
+  "id": "sale-riunioni",
+  "versione": "0.1.0",
+  "titolo": "Prenotare le sale riunioni",
+  "descrizione": "Corso d'esempio del modello di learnify: come si prenota, si cambia e si disdice una sala riunioni in un'azienda inventata.",
+  "durata": "da 5 a 15 minuti",
+  "destinatari": "Chi segue il corso lavora in ufficio ed è appena arrivato in azienda.",
+  "presentazione": [
+    "Questo corso ti dice come si prenota una sala riunioni alla **Esempio Srl**, e che cosa fare quando una riunione cambia orario o salta.",
+    "Ci sono due argomenti. In ogni argomento leggi una cosa alla volta e la usi subito in un esercizio. Poi c'è una breve verifica. Alla fine c'è un test di due domande."
+  ],
+  "unita": [
+    { "id": "u1", "nome": "Prenotare una sala", "obiettivo": "Prenotare la sala giusta per una riunione, con tutti i dati che servono", "fonti": ["corso inventato: non viene dai file di un docente"] },
+    { "id": "u2", "nome": "Cambiare o disdire", "obiettivo": "Scegliere che cosa fare quando una riunione cambia orario o salta", "fonti": ["corso inventato: non viene dai file di un docente"] }
+  ],
+  "forma": "concetti",
+  "verifica": { "domande": 2 },
+  "test": true,
+  "gradimento": true,
+  "lode": false,
+  "video_parte_da_solo": false,
+  "caso_prima": true
+}
