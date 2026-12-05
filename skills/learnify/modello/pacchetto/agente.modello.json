@@ -1,0 +1,182 @@
+{
+  "formato": "agente/1",
+  "id": "",
+  "versione": "",
+  "nome": "",
+  "descrizione": "",
+  "quando": "",
+  "modello": "ragiona",
+  "interfaccia": {
+    "tipo": "con",
+    "modi": [
+      "pagina",
+      "artefatti"
+    ],
+    "durata": "lavoro",
+    "pagina": "risorse/aula.html"
+  },
+  "usa": [
+    "node"
+  ],
+  "strumenti": [
+    {
+      "nome": "selezione_domande",
+      "descrizione": "Sceglie domande dalla banca del corso per un uso (diagnosi, verifica o test) e per gli obiettivi indicati, escludendo quelle già usate. Restituisce un JSON con le domande (id, obiettivo, tipo, testo, opzioni), senza la chiave di correzione.",
+      "script": "strumenti/selezione_domande.mjs",
+      "ingresso": {
+        "type": "object",
+        "properties": {
+          "uso": {
+            "type": "string",
+            "enum": [
+              "diagnosi",
+              "verifica",
+              "test"
+            ]
+          },
+          "obiettivi": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "numero": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Quante domande per obiettivo."
+          },
+          "applicazione": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6,
+            "description": "Quante devono essere di applicazione."
+          },
+          "gia_usate": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Gli id delle domande già proposte."
+          }
+        },
+        "required": [
+          "uso"
+        ],
+        "additionalProperties": false
+      },
+      "secondi": 20
+    },
+    {
+      "nome": "calcolo_esito",
+      "descrizione": "Corregge le risposte di «Lo sai già?» (diagnosi), di una verifica o del test con la chiave e le soglie del corso. Restituisce l'esito di ogni domanda (con risposta giusta, spiegazione e lacuna), il punteggio e l'esito complessivo. Usalo sempre: non contare a mente.",
+      "script": "strumenti/calcolo_esito.mjs",
+      "ingresso": {
+        "type": "object",
+        "properties": {
+          "prova": {
+            "type": "string",
+            "enum": [
+              "diagnosi",
+              "verifica",
+              "test"
+            ]
+          },
+          "proposte": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Gli id di tutte le domande proposte."
+          },
+          "risposte": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "domanda": {
+                  "type": "string"
+                },
+                "scelte": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "rilancio": {
+                  "type": "boolean"
+                },
+                "sicuro": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "domanda",
+                "scelte"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "prova",
+          "risposte"
+        ],
+        "additionalProperties": false
+      },
+      "secondi": 20
+    },
+    {
+      "nome": "scrivi_registro",
+      "descrizione": "Aggiunge un aggiornamento al registro della sessione. Unisce i campi: quelli di «obiettivi» per obiettivo, le liste in coda, gli altri sostituiti. Restituisce la sintesi.",
+      "script": "strumenti/scrivi_registro.mjs",
+      "ingresso": {
+        "type": "object",
+        "properties": {
+          "aggiornamento": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "aggiornamento"
+        ],
+        "additionalProperties": false
+      },
+      "secondi": 10
+    },
+    {
+      "nome": "leggi_registro",
+      "descrizione": "Rilegge il registro della sessione: «sintesi» (di serie), «completo» o «riepilogo».",
+      "script": "strumenti/leggi_registro.mjs",
+      "ingresso": {
+        "type": "object",
+        "properties": {
+          "formato": {
+            "type": "string",
+            "enum": [
+              "sintesi",
+              "completo",
+              "riepilogo"
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "secondi": 10
+    }
+  ],
+  "limiti": {
+    "token": 1500000,
+    "minuti": 120
+  },
+  "consegna": "documento",
+  "artefatti": [
+    {
+      "file": "risorse/aula.html",
+      "risposte": "ogni"
+    }
+  ]
+}

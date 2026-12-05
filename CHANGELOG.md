@@ -1,5 +1,142 @@
 # Changelog
 
+## [5.7.0] - 2026-12-04
+
+### Added — learnify: il modello del corso
+
+La skill diceva come deve essere la finestra di un corso, ma non la conteneva:
+ogni corso nuovo avrebbe riscritto pagina, strumenti e banco di prova da capo,
+con una finestra ogni volta un po' diversa e con i difetti già corretti nel
+corso d'origine da ritrovare. Ora in `skills/learnify/modello/` c'è il corso
+già fatto, senza i contenuti:
+
+- **La pagina** (`pagina/aula-modello.html`): indice con i moduli, passi
+  dell'unità (video, spiegazione, «Prova tu», caso aperto, verifica), «Lo sai
+  già?», il tutor che risponde dentro il contenuto, pausa, test finale,
+  chiusura con il gradimento. Titolo, presentazione, nomi dei passi, test e
+  gradimento si decidono dai dati del corso; un passo compare solo se l'unità
+  ha quel contenuto.
+- **Il programma che costruisce** (`costruisci.py`): legge la cartella del
+  corso (`corso.json`, `domande.json`, `unita/<id>.json`, `scheda.md`,
+  `aspetto.json`), controlla i contenuti e scrive il pacchetto. Si ferma sugli
+  errori: una domanda senza risposta giusta, una storia a bivi con una strada
+  che non arriva a una fine, un'unità senza domande di verifica, un video
+  senza trascrizione.
+- **La copertura** (regola L17): ogni domanda di verifica e del test dice in
+  `copre` quale punto della spiegazione la regge e quali parole quel punto
+  contiene. `costruisci.py` si ferma se il punto non c'è, se non contiene le
+  parole o se nessun esercizio lo fa usare, e stampa la tabella della
+  copertura. Viene dal giudizio di un docente dopo una prova: «la copertura
+  dei contenuti deve essere migliorata e controllata dalla skill». Un corso
+  già scritto per il modello deve aggiungere `copre` alle sue domande, se no
+  non si costruisce più.
+- **L'aspetto** (`aspetto.json`): due colori, il carattere e il logo. Le tinte
+  si ricavano dai due colori, con un avviso se il contrasto è basso. La
+  disposizione della finestra non cambia.
+- **Strumenti, istruzioni del tutor e scheda dell'agente** di serie. Le soglie
+  della correzione ora si leggono dai dati del corso.
+- **Il banco di prova pronto**, con un tutor di prova che chiama gli strumenti
+  veri: serve al giro automatico, non sostituisce la prova con il tutor vero.
+- **Un corso d'esempio** inventato, di due unità, da cui copiare la forma dei
+  file.
+
+Nel modello ci sono anche quattro cose nate provando il corso d'origine dopo la
+prima stesura:
+
+- **Il percorso su misura.** Un'unità si può dividere in concetti. Ogni
+  domanda di «Lo sai già?» dice quale concetto verifica; chi ne sbaglia una
+  vede solo le parti di quel concetto (spiegazione, video, esercizi, caso
+  aperto), e i passi che non servono spariscono. Lo decide lo strumento che
+  corregge. Un pulsante fa vedere anche il resto.
+- **La schermata d'ingresso** e l'indice che diventa «Il tuo percorso».
+- **Tre pulsanti dopo «Non mi è chiaro»**: «Ora mi è chiaro» (risponde la
+  pagina), «Ancora non mi è chiaro» e «Semplifica ancora il concetto»
+  (dicono al tutor che cosa fare). I punti su cui il discente ha chiesto
+  aiuto finiscono nel registro.
+
+- **Il caso per primo** (`caso_prima`, di serie spento): l'unità si apre con
+  il caso aperto, prima della spiegazione; alla fine il discente ritrova la
+  sua prima risposta e il tutor commenta il cambiamento.
+
+Nelle istruzioni del tutor due regole nate dalla prova del docente: dalla
+terza richiesta di aiuto sullo stesso punto il tutor chiede che cosa blocca
+invece di spiegare ancora; un'osservazione del discente sul corso si spiega
+a parole e si registra (`segnalazioni`).
+
+Il tutor di prova, con `GIUDIZIO=<file>`, lascia a Claude solo ciò che
+chiede giudizio. Il programma che costruisce elenca fra gli avvisi le
+domande «da confermare». Non c'è ancora la verifica che segue i concetti
+visti: resta su tutta l'unità. Lo schema da completare va ridisegnato: il
+docente lo ha trovato poco chiaro.
+
+Dopo una prova a freddo su una cartella vera, nel modello sono entrate le
+cose che valgono per ogni corso:
+
+- **Un concetto alla volta** (`forma` in `corso.json`, obbligatoria): con
+  `concetti` ogni concetto è un passo, con la sua spiegazione e subito i suoi
+  esercizi; gli esercizi che usano più concetti stanno in «Metti insieme».
+  Con `passi` resta la forma di prima.
+- **Riscontro, indizio e soluzione** in ogni esercizio: un riscontro per ogni
+  risposta sbagliata, poi si riprova; i pulsanti «Un indizio» e «Mostra la
+  soluzione». `costruisci.py` si ferma se manca un riscontro o un indizio.
+- **L'esercizio «Classifica»**: ogni voce nel suo gruppo, con un clic o
+  trascinando.
+- **Audio e brani**: un video o un audio per intero, oppure un brano «da qui
+  a qui» di un file lungo, in apertura dell'unità o dentro la spiegazione,
+  con la trascrizione che si apre a richiesta. Il server del banco dà un
+  pezzo di file quando il browser lo chiede.
+- **Tabelle semplici** nella spiegazione.
+- **Ciò che il discente fa negli esercizi** (errori, indizi, soluzioni) va al
+  tutor con il caso aperto e con la verifica, e finisce nel registro.
+- **Il giro automatico** pronto nel banco: `banco.html?giro`.
+- `fonti` per ogni unità, `perche` e `consegna` per ogni esercizio,
+  `da_confermare` cercato in tutti i file del corso.
+
+Un corso già scritto per il modello va aggiornato: servono `forma` in
+`corso.json`, e `indizio` e `riscontri` nelle domande con cui si impara.
+Queste parti sono provate nel browser sul corso d'esempio, non con un
+docente né con discenti.
+
+**Le preferenze del docente**: le risposte che valgono per tutti i suoi corsi
+stanno in `~/.claude/learnify/preferenze.md`, fuori dalla skill e fuori dai
+corsi. La skill le legge prima di fare domande e propone di aggiornarle
+(`references/preferenze-modello.md`, anti-pattern L-A16).
+
+`SKILL.md` non si contraddice più su ciò che il modello ha. Dice dove si
+scrivono la proposta, le domande e lo schizzo, e che cosa fare se la
+piattaforma non è decisa, se due file dicono cose diverse, se una
+trascrizione l'ha fatta un programma. `inventario.py` misura anche gli audio
+`.m4a` e riconosce una trascrizione dal nome del file.
+
+`SKILL.md`: lo schizzo della Fase 3 parte dal modello e dice che cosa cambia;
+regole L15 («Si parte dal modello»: nella skill solo i principi e gli strumenti che valgono per ogni corso), L16 («Chi sa già non rifà») e L17 («Ciò che si verifica si è prima spiegato e usato»), chi scrive
+domande e spiegazioni e chi le conferma (Fase 6), anti-pattern L-A14 («Ridisegnare la
+finestra a ogni corso»). Riferimento nuovo `references/modello.md`.
+
+### Fixed — learnify: il testo del tutor che si accumula
+
+Sulla piattaforma del corso d'origine il riquadro con il testo del tutor non si
+svuota fra una richiesta e l'altra: a ogni «Non mi è chiaro» il discente
+rileggeva tutte le risposte precedenti. Il banco di prova lo svuotava, quindi
+il difetto non si vedeva. La pagina del modello mostra solo il testo arrivato
+dopo la richiesta, e il ponte del banco ora accumula come la piattaforma.
+
+### Verifica
+
+- Il corso d'esempio percorso per intero nel browser, con il banco e il tutor
+  di prova: «Lo sai già?» (salta, percorso intero, «Non lo so»), i quattro tipi
+  di esercizio, il caso aperto, due giri di verifica, il test, la chiusura, il
+  registro. Nessun errore in console.
+- Il corso d'origine (12 unità, 4 moduli, 12 video) ricostruito con il modello:
+  i contenuti dentro la pagina sono uguali a quelli del corso consegnato.
+- Una variante senza test e senza gradimento, con logo e un altro carattere.
+- La CI costruisce il corso d'esempio a ogni modifica.
+
+Non provato: una piattaforma vera; un tutor vero che segue le istruzioni
+generate dal modello. Le regole prese da DataCamp (riscontro per ogni opzione,
+indizio e soluzione, «Classifica», «Completa il modello», «Esplora», ripasso)
+**non sono nel modello**.
+
 ## [5.6.0] - 2026-12-02
 
 ### Added — agentify: l'agente sempre attivo

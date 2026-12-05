@@ -1,0 +1,165 @@
+{
+  "domande": [
+    {
+      "id": "ver-u1-1", "obiettivo": "u1", "uso": "verifica", "tipo": "singola", "applicazione": true,
+      "copre": [{"punto": "Le tre sale", "parole": ["Sala Blu ha 8 posti", "Sala Grande ha 20 posti"]}, {"punto": "Quale sala scegliere", "parole": ["più piccola che basta"]}],
+      "testo": "Devi fare una riunione con 9 colleghi: in tutto siete in 10. Quale sala prenoti?",
+      "opzioni": [
+        { "id": "a", "testo": "La Sala Verde" },
+        { "id": "b", "testo": "La Sala Blu" },
+        { "id": "c", "testo": "La Sala Grande" }
+      ],
+      "corrette": ["c"],
+      "spiegazione": "La Sala Blu ha 8 posti e non basta per 10 persone. La Sala Grande è la più piccola che basta.",
+      "errori": { "a": "non conta le persone prima di scegliere la sala", "b": "conta solo i colleghi e dimentica sé stesso" }
+    },
+    {
+      "id": "ver-u1-2", "obiettivo": "u1", "uso": "verifica", "tipo": "multipla",
+      "copre": [{"punto": "Come si prenota", "parole": ["titolo della riunione", "quante persone partecipano", "tuo nome"]}],
+      "testo": "Che cosa scrivi nell'appuntamento quando prenoti una sala?",
+      "opzioni": [
+        { "id": "a", "testo": "Il titolo della riunione" },
+        { "id": "b", "testo": "Quante persone partecipano" },
+        { "id": "c", "testo": "Il tuo nome" },
+        { "id": "d", "testo": "L'elenco degli argomenti" }
+      ],
+      "corrette": ["a", "b", "c"],
+      "spiegazione": "Servono tre cose: il titolo, il numero di persone e chi prenota. L'elenco degli argomenti non serve per prenotare."
+    },
+    {
+      "id": "ver-u1-3", "obiettivo": "u1", "uso": "verifica", "tipo": "singola", "applicazione": true,
+      "copre": [{"punto": "Due limiti", "parole": ["almeno un giorno prima"]}],
+      "testo": "Oggi è lunedì. Ti serve una sala per oggi pomeriggio. Puoi prenotarla dal calendario «Sale»?",
+      "opzioni": [
+        { "id": "a", "testo": "Sì, se la sala è libera" },
+        { "id": "b", "testo": "No: si prenota almeno un giorno prima" },
+        { "id": "c", "testo": "Sì, ma solo la Sala Verde" }
+      ],
+      "corrette": ["b"],
+      "spiegazione": "La sala si prenota almeno un giorno prima della riunione. Per oggi pomeriggio è tardi.",
+      "errori": { "a": "pensa che basti trovare la sala libera e non ricorda il limite di un giorno", "c": "confonde il limite di tempo con la scelta della sala" }
+    },
+    {
+      "id": "ver-u1-4", "obiettivo": "u1", "uso": "verifica", "tipo": "singola",
+      "copre": [{"punto": "Due limiti", "parole": ["al più due ore"]}],
+      "testo": "Quanto può durare, al più, una prenotazione?",
+      "opzioni": [
+        { "id": "a", "testo": "Un'ora" },
+        { "id": "b", "testo": "Due ore" },
+        { "id": "c", "testo": "Mezza giornata" }
+      ],
+      "corrette": ["b"],
+      "spiegazione": "Una prenotazione dura al più due ore. Per una riunione più lunga si chiede alla segreteria."
+    },
+    {
+      "id": "diag-u2-1", "obiettivo": "u2", "uso": "diagnosi", "tipo": "singola",
+      "testo": "Hai prenotato una sala per giovedì. Martedì scopri che la riunione non si fa più. Quando cancelli la prenotazione?",
+      "opzioni": [
+        { "id": "a", "testo": "Martedì, appena lo so" },
+        { "id": "b", "testo": "Giovedì, all'ora della riunione" },
+        { "id": "c", "testo": "Non serve cancellarla" }
+      ],
+      "corrette": ["a"],
+      "spiegazione": "La prenotazione si cancella appena si sa che la riunione salta. Così la sala torna libera per i colleghi.",
+      "errori": { "b": "non vede che la sala resta occupata per niente fino a giovedì", "c": "pensa che una prenotazione non usata non dia fastidio a nessuno" }
+    },
+    {
+      "id": "diag-u2-2", "obiettivo": "u2", "uso": "diagnosi", "tipo": "singola",
+      "testo": "Una sala prenotata è vuota. Dopo quanti minuti dall'inizio della prenotazione si considera libera?",
+      "opzioni": [
+        { "id": "a", "testo": "Dopo 5 minuti" },
+        { "id": "b", "testo": "Dopo 15 minuti" },
+        { "id": "c", "testo": "Mai: resta di chi ha prenotato" }
+      ],
+      "corrette": ["b"],
+      "spiegazione": "Una sala vuota 15 minuti dopo l'inizio della prenotazione si considera libera."
+    },
+    {
+      "id": "diag-u2-3", "obiettivo": "u2", "uso": "diagnosi", "tipo": "singola",
+      "testo": "La riunione di lunedì alle 9 passa a martedì alle 9. Hai già la prenotazione di lunedì. Che cosa fai nel calendario «Sale»?",
+      "opzioni": [
+        { "id": "a", "testo": "Creo una prenotazione per martedì e lascio quella di lunedì" },
+        { "id": "b", "testo": "Cancello la prenotazione di lunedì e non faccio altro" },
+        { "id": "c", "testo": "Sposto a martedì la prenotazione che ho già" }
+      ],
+      "corrette": ["c"],
+      "spiegazione": "Una riunione che cambia giorno si sposta nel calendario: resta una prenotazione sola, nel giorno giusto."
+    },
+    {
+      "id": "ver-u2-1", "obiettivo": "u2", "uso": "verifica", "tipo": "singola", "applicazione": true,
+      "copre": [{"punto": "Se la riunione cambia orario", "parole": ["modifichi la prenotazione che hai già fatto"]}],
+      "testo": "La riunione di domani alle 9 si sposta a domani alle 14, nella stessa sala. Che cosa fai?",
+      "opzioni": [
+        { "id": "a", "testo": "Cambio l'ora della prenotazione che ho già" },
+        { "id": "b", "testo": "Creo una seconda prenotazione alle 14" },
+        { "id": "c", "testo": "Avviso i colleghi e lascio il calendario com'è" }
+      ],
+      "corrette": ["a"],
+      "spiegazione": "Si modifica la prenotazione che c'è già. Così alle 9 la sala torna libera.",
+      "errori": { "b": "non vede che la prenotazione delle 9 resta e occupa la sala per niente", "c": "pensa che basti avvisare le persone, senza aggiornare il calendario" }
+    },
+    {
+      "id": "ver-u2-2", "obiettivo": "u2", "uso": "verifica", "tipo": "singola",
+      "copre": [{"punto": "Se la riunione salta", "parole": ["la vede occupata e rinuncia"]}],
+      "testo": "Perché una prenotazione che non serve più va cancellata subito?",
+      "opzioni": [
+        { "id": "a", "testo": "Perché il calendario ha un numero massimo di appuntamenti" },
+        { "id": "b", "testo": "Perché i colleghi vedono la sala occupata e rinunciano" },
+        { "id": "c", "testo": "Perché la segreteria controlla le prenotazioni" }
+      ],
+      "corrette": ["b"],
+      "spiegazione": "Chi cerca una sala guarda il calendario. Se la sala risulta occupata, il collega rinuncia, anche se la sala resterà vuota."
+    },
+    {
+      "id": "ver-u2-3", "obiettivo": "u2", "uso": "verifica", "tipo": "singola", "applicazione": true,
+      "copre": [{"punto": "La regola dei 15 minuti", "parole": ["15 minuti dopo l'inizio", "entrare in sala all'ora giusta"]}],
+      "testo": "Hai la Sala Verde dalle 10. Sono le 10:05 e arriverai alle 10:25. Un collega della riunione è già in ufficio. Che cosa fai?",
+      "opzioni": [
+        { "id": "a", "testo": "Niente: la sala è prenotata a mio nome" },
+        { "id": "b", "testo": "Chiedo al collega di entrare in sala adesso" },
+        { "id": "c", "testo": "Cancello la prenotazione" }
+      ],
+      "corrette": ["b"],
+      "spiegazione": "Alle 10:15 una sala vuota si considera libera. Se il collega entra adesso, la sala resta vostra.",
+      "errori": { "a": "non ricorda che una sala vuota dopo 15 minuti si considera libera", "c": "cancella una prenotazione che serve ancora" }
+    },
+    {
+      "id": "ver-u2-4", "obiettivo": "u2", "uso": "verifica", "tipo": "abbina",
+      "copre": [{"punto": "Se la riunione salta", "parole": ["cancelli la prenotazione"]}, {"punto": "Se la riunione cambia orario", "parole": ["modifichi la prenotazione"]}],
+      "testo": "Abbina ogni situazione a ciò che fai nel calendario «Sale».",
+      "opzioni": [
+        { "id": "s1", "testo": "La riunione non si fa più" },
+        { "id": "s2", "testo": "La riunione passa da lunedì a martedì" },
+        { "id": "d1", "testo": "Cancello la prenotazione" },
+        { "id": "d2", "testo": "Sposto la prenotazione" },
+        { "id": "d3", "testo": "Creo una prenotazione nuova" }
+      ],
+      "coppie": [["s1", "d1"], ["s2", "d2"]],
+      "spiegazione": "Una riunione che salta si cancella. Una riunione che cambia giorno si sposta: non si crea una prenotazione nuova."
+    },
+    {
+      "id": "test-1", "obiettivo": "u1", "uso": "test", "tipo": "singola",
+      "copre": [{"punto": "Le tre sale", "parole": ["Sala Verde ha 4 posti"]}, {"punto": "Quale sala scegliere", "parole": ["più piccola che basta"]}],
+      "testo": "Giovedì hai una riunione di un'ora con 3 colleghi: in tutto siete in 4. Quale sala prenoti?",
+      "opzioni": [
+        { "id": "a", "testo": "La Sala Verde" },
+        { "id": "b", "testo": "La Sala Blu" },
+        { "id": "c", "testo": "La Sala Grande" }
+      ],
+      "corrette": ["a"],
+      "spiegazione": "La Sala Verde ha 4 posti: è la più piccola che basta per 4 persone."
+    },
+    {
+      "id": "test-2", "obiettivo": "u2", "uso": "test", "tipo": "singola",
+      "copre": [{"punto": "Se la riunione salta", "parole": ["cancelli la prenotazione appena lo sai"]}],
+      "testo": "La riunione di venerdì è annullata. Lo sai da mercoledì. Che cosa fai?",
+      "opzioni": [
+        { "id": "a", "testo": "Cancello la prenotazione mercoledì" },
+        { "id": "b", "testo": "Cancello la prenotazione venerdì" },
+        { "id": "c", "testo": "Lascio la prenotazione: può servire a me" }
+      ],
+      "corrette": ["a"],
+      "spiegazione": "La prenotazione si cancella appena si sa che la riunione salta: mercoledì."
+    }
+  ]
+}

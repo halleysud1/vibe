@@ -157,7 +157,7 @@ def esamina(radice: Path) -> dict:
                 voce["misura"] = misura_pptx(p)
             elif est == ".pdf":
                 voce["misura"] = misura_pdf(p)
-            elif est in (".mp4", ".mov", ".m4v"):
+            elif est in (".mp4", ".mov", ".m4v", ".m4a"):
                 secondi = durata_mp4(p)
                 voce["secondi"] = secondi
                 voce["misura"] = durata_leggibile(secondi) if secondi else "durata non letta"
@@ -171,8 +171,15 @@ def esamina(radice: Path) -> dict:
         if tipo == "altro":
             voce["note"].append("tipo non riconosciuto")
         if tipo in ("video", "audio"):
+            # la trascrizione puo' avere lo stesso nome del file, oppure la parola «trascri» nel nome
+            vicine = [q.name for q in file if q.parent == p.parent and tipo_di(q) in ("testo", "sottotitoli")
+                      and ("trascri" in q.name.lower() or "transcri" in q.name.lower())]
             if p.with_suffix("") in nomi_testi:
                 voce["note"].append("ha un testo con lo stesso nome")
+            elif vicine:
+                voce["note"].append("forse trascritto in: " + ", ".join(vicine))
+                avvisi.append(f"{rel}: nessun testo con lo stesso nome, ma accanto c'e' {', '.join(vicine)}: "
+                              "chiedere al docente se e' la sua trascrizione, e chi l'ha fatta")
             else:
                 voce["note"].append("senza trascrizione")
                 avvisi.append(f"{rel}: nessuna trascrizione con lo stesso nome")

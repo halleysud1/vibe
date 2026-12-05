@@ -119,9 +119,11 @@ Si fa quando i contenuti ci sono tutti, prima della validazione.
 
 **Ciò che non si tocca:** un testo che deve restare uguale a un'altra cosa.
 
-- La trascrizione di un video resta uguale a ciò che il video dice. Se il
-  difetto è nel video, si segnala il punto e si corregge il video, non la
-  trascrizione.
+- La trascrizione di un video o di un audio resta uguale a ciò che il file
+  dice. Se il difetto è nel file, si segnala il punto e si corregge il file,
+  non la trascrizione. Se invece la trascrizione l'ha fatta un programma e
+  ha sbagliato una parola, si corregge la trascrizione, dopo aver riascoltato
+  quel punto o averlo chiesto al docente.
 - I file della cartella del docente: non si correggono mai. Le correzioni
   valgono per i testi del corso, che stanno nella cartella di lavoro.
 - Le fonti riportate così come sono.
@@ -129,6 +131,8 @@ Si fa quando i contenuti ci sono tutti, prima della validazione.
   dei campi di un programma, le voci di un modulo, i cartelli. Si copiano
   uguali, anche se non sono parole di tutti i giorni, e si spiegano accanto.
 
-I testi scritti durante il lavoro li rilegge per intero chi li ha scritti. I
-testi riusati li rileggono i revisori. Nelle note di consegna si dice quali
+Chi scrive un testo lo rilegge per intero appena l'ha scritto. È la prima
+lettura e non basta: chi ha scritto non vede i propri difetti. Poi i revisori
+rileggono **tutti** i testi, quelli scritti e quelli riusati. Per la prova
+di una unità sola basta un revisore. Nelle note di consegna si dice quali
 testi **non** sono stati riletti, e perché.
