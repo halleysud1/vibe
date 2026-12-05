@@ -73,6 +73,14 @@ Va detto al docente prima dello schizzo.
   modello una risposta sbagliata mostra la spiegazione della domanda, uguale
   per ogni opzione. Chi vuole queste cose le aggiunge alla pagina: è lavoro
   nuovo, da provare.
+- **L'audio, e i brani di un file lungo.** Il modello mostra un video per
+  unità, per intero. Non ha un lettore per l'audio e non sa suonare un brano
+  «da qui a qui» di un file lungo, né riprendere lo stesso file in più
+  punti. Un file audio messo al posto del video viene accettato, con un
+  avviso: finisce per intero nel riquadro del video.
+- **Le tabelle nella spiegazione.** La spiegazione ha paragrafi, elenchi e
+  grassetto. Una tabella dei materiali del docente va riscritta come elenco,
+  oppure aggiunta alla pagina.
 - **La verifica per concetti.** La verifica resta su tutta l'unità: non
   sceglie le domande a partire dai concetti che il discente ha visto. Chi
   ha visto un concetto solo può ricevere domande sugli altri.

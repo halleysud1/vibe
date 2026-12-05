@@ -500,7 +500,7 @@ __CONTENUTI__
     const aggiorna = () => {
       const v = Object.values(scelte); stato.decise = v.length; stato.giuste = v.filter((y) => y.giusta).length;
       stato.sbagliate = Object.entries(scelte).filter(([, y]) => !y.giusta).map(([k]) => k);
-      contatore.textContent = 'Hai deciso ' + v.length + ' righe su ' + e.righe.length + '.' + (v.length ? ' Giuste: ' + stato.giuste + '.' : '');
+      contatore.textContent = 'Hai deciso ' + v.length + (v.length === 1 ? ' riga' : ' righe') + ' su ' + e.righe.length + '.' + (v.length ? ' Giuste: ' + stato.giuste + '.' : '');
     };
     const griglia = el('div', { class: 'note' });
     for (const r of e.righe) {
@@ -970,8 +970,8 @@ __CONTENUTI__
   ingressoVista.append(
     el('h1', null, CORSO.titolo),
     ...(CORSO.presentazione || []).map((p) => el('p', null, inLinea(p))),
-    CORSO.durata ? el('p', null, 'Il corso dura ' + CORSO.durata + (conSai ? ': dipende da ciò che sai già.' : '.')) : null,
-    conSai ? el('p', null, (ARGOMENTI.length === 1 ? 'Prima di cominciare' : conSai === ARGOMENTI.length ? 'Prima di ogni argomento' : 'Prima di alcuni argomenti') + ' trovi qualche domanda. Ciò che sai già non lo rifai.') : null,
+    ...(CORSO.durata ? [el('p', null, 'Il corso dura ' + CORSO.durata + (conSai ? ': dipende da ciò che sai già.' : '.'))] : []),
+    ...(conSai ? [el('p', null, (ARGOMENTI.length === 1 ? 'Prima di cominciare' : conSai === ARGOMENTI.length ? 'Prima di ogni argomento' : 'Prima di alcuni argomenti') + ' trovi qualche domanda. Ciò che sai già non lo rifai.')] : []),
     el('p', null, TESTI.tutor + ' è dentro questa finestra: puoi scrivergli quando vuoi dal campo in basso. Non ci sono tempi da rispettare.'),
     ...(CORSO.videoDaSolo && ARGOMENTI.some((a) => a.video) ? [el('p', { class: 'guida' }, 'I video partono da soli, con l\'audio: controlla il volume.')] : []),
     el('div', { class: 'zona libera' }));

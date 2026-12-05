@@ -431,6 +431,10 @@ tutte le unità che hanno un caso.
 concetto per video (nel corso d'origine, meno di un minuto l'uno). Se c'è un
 video per unità, apre l'unità. Un video lungo o con l'audio cattivo non si usa
 così com'è: si taglia, si sottotitola o si rifà. Lo decide il docente.
+Lo stesso vale per un audio: si usa a brani brevi, uno per concetto, con la
+trascrizione. Il modello non ha ancora il lettore per l'audio né per i brani
+di un file lungo (`references/modello.md`): va detto al docente prima dello
+schizzo.
 
 Tutte le unità hanno la stessa forma: cambiarla da una all'altra disorienta.
 È uguale la successione dei passi; i tipi di esercizio cambiano secondo il

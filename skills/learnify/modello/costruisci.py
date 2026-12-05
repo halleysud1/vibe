@@ -530,6 +530,9 @@ def main():
                 errori.append(f"{dove}: il video {v.get('file')} non c'è")
             else:
                 video_da_copiare.append(f)
+                if f.suffix.lower() in (".m4a", ".mp3", ".wav", ".ogg", ".oga", ".aac", ".flac", ".wma"):
+                    avvisi.append(f"{dove}: «{f.name}» è un audio, non un video: il modello lo mette per intero nel riquadro "
+                                  f"del video. Il modello non ha un lettore per l'audio né per un brano di un file lungo")
             if not v.get("trascrizione"):
                 errori.append(f"{dove}: il video non ha la trascrizione (serve a chi non può sentire l'audio, e al tutor)")
             a["video"] = {"titolo": v.get("titolo") or u.get("nome", uid), "src": ["video/" + f.name, "risorse/video/" + f.name],
