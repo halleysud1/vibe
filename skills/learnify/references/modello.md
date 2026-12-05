@@ -192,7 +192,9 @@ Servono Python 3.9 o successivo e, per gli strumenti, Node.
   "opzioni": [{ "id": "a", "testo": "La Sala Verde" }, { "id": "b", "testo": "La Sala Blu" }, { "id": "c", "testo": "La Sala Grande" }],
   "corrette": ["c"],
   "spiegazione": "La Sala Blu ha 8 posti e non basta per 10 persone.",
-  "errori": { "a": "non conta le persone prima di scegliere la sala" }
+  "errori": { "a": "non conta le persone prima di scegliere la sala" },
+  "copre": [{ "punto": "Le tre sale", "parole": ["Sala Blu ha 8 posti", "Sala Grande ha 20 posti"] },
+            { "punto": "Quale sala scegliere", "parole": ["più piccola che basta"] }]
 }
 ```
 
@@ -206,6 +208,14 @@ Servono Python 3.9 o successivo e, per gli strumenti, Node.
   tutor quando commenta, non il discente.
 - Ogni unità vuole domande di verifica: almeno il doppio di
   `verifica.domande`, se no il secondo giro non ha domande nuove.
+- `copre` (serve nelle domande di verifica e del test): i punti della
+  spiegazione che reggono la domanda. Un punto è il titolo di un blocco
+  `## Titolo` dell'unità della domanda; `parole` sono le parole che quel
+  punto deve contenere perché il discente possa rispondere (senza grassetti,
+  senza badare a maiuscole e minuscole). Il programma si ferma se il punto
+  non c'è, se non contiene le parole, o se nessun esercizio lo fa usare
+  (regola L17 della skill). Alla fine stampa la tabella della copertura:
+  per ogni punto, le domande che regge e gli esercizi che lo fanno usare.
 
 ### I file delle unità: `unita/<id>.json`
 
@@ -239,6 +249,9 @@ Tutte le voci sono facoltative, tranne `spiegazione`.
 - `aperta`: il caso aperto. I `criteri` dicono che cosa contiene una buona
   risposta: la pagina li manda al tutor, il discente non li vede.
 - `prova`: gli esercizi, nell'ordine. Ognuno ha `tipo`, `id`, `titolo`.
+  `copre` (facoltativo) è l'elenco dei titoli dei punti che l'esercizio fa
+  usare. Un esercizio usa anche, senza dirlo, i punti dei suoi `concetti`; una
+  domanda dentro la spiegazione usa il punto sotto cui sta.
 
 | Tipo | Voci |
 |---|---|

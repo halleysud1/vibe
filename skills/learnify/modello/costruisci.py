@@ -253,6 +253,81 @@ def blocchi_da_markdown(testo, dove):
     return fuori
 
 
+# ---------- la copertura ----------
+def pulito(s):
+    """Il testo come si legge: senza grassetti né corsivi, apostrofi diritti, spazi semplici, minuscolo."""
+    s = re.sub(r"[*_`]", "", s or "").replace("’", "'").replace("‘", "'")
+    return re.sub(r"\s+", " ", s).strip().lower()
+
+
+def punti_usati(argomento, esercizi_grezzi):
+    """Per ogni punto della spiegazione (un blocco «## Titolo»), gli esercizi che lo fanno usare. Un esercizio usa
+    un punto se lo nomina in «copre», oppure se serve al concetto di quel punto; una domanda dentro la spiegazione
+    usa il punto sotto cui sta."""
+    blocchi = argomento["spiegazione"]["blocchi"]
+    usati = {}
+    titolo = None
+    for b in blocchi:
+        if b["tipo"] == "testo" and b.get("titolo"):
+            titolo = b["titolo"]
+        elif b["tipo"] == "domanda" and titolo:
+            usati.setdefault(titolo, []).append(b["domanda"].get("id") or "domanda nella spiegazione")
+    for e in esercizi_grezzi:
+        suoi = set(e.get("copre") or [])
+        suoi |= {b["titolo"] for b in blocchi if b["tipo"] == "testo" and b.get("titolo") and b.get("concetto") in (e.get("concetti") or [])}
+        for t in suoi:
+            usati.setdefault(t, []).append(e.get("id"))
+    return usati
+
+
+def copertura(argomenti, esercizi_per_unita, domande):
+    """L17 della skill: ciò che si verifica si è prima spiegato e usato. Ogni domanda di verifica e del test dice in
+    «copre» quale punto della spiegazione la regge e quali parole quel punto contiene. Il programma si ferma se il
+    punto non c'è, se non contiene le parole, o se nessun esercizio lo fa usare."""
+    per_unita = {a["id"]: a for a in argomenti}
+    tabella = {}
+    for uid, a in per_unita.items():
+        titoli = [b["titolo"] for b in a["spiegazione"]["blocchi"] if b["tipo"] == "testo" and b.get("titolo")]
+        usati = punti_usati(a, esercizi_per_unita.get(uid, []))
+        for t in set(usati) - set(titoli):
+            errori.append(f"unità {uid}: un esercizio dice in «copre» il punto «{t}», che non è un titolo della spiegazione")
+    for q in domande:
+        if q.get("uso") not in ("verifica", "test"):
+            continue
+        i, uid = q.get("id"), q.get("obiettivo")
+        a = per_unita.get(uid)
+        if not a:
+            continue
+        copre = q.get("copre")
+        if not copre:
+            errori.append(f"domande.json: la domanda {i} non dice in «copre» quale punto della spiegazione la regge "
+                          f"([{{\"punto\": \"<titolo>\", \"parole\": [...]}}])")
+            continue
+        testi = {}
+        for b in a["spiegazione"]["blocchi"]:
+            if b["tipo"] == "testo" and b.get("titolo"):
+                testi.setdefault(b["titolo"], []).append(pulito(b["titolo"] + " " + b["testo"]))
+        usati = punti_usati(a, esercizi_per_unita.get(uid, []))
+        for c in copre:
+            p = c.get("punto") if isinstance(c, dict) else None
+            if not p:
+                errori.append(f"domande.json: nella domanda {i} ogni voce di «copre» vuole «punto» e «parole»"); continue
+            if p not in testi:
+                errori.append(f"domande.json: la domanda {i} si regge sul punto «{p}», che non è un titolo della spiegazione dell'unità {uid}"); continue
+            if len(testi[p]) > 1:
+                errori.append(f"unità {uid}: due punti della spiegazione hanno il titolo «{p}»: la domanda {i} non sa quale dei due la regge"); continue
+            mancano = [w for w in c.get("parole") or [] if pulito(w) not in testi[p][0]]
+            if mancano:
+                errori.append(f"domande.json: la domanda {i} chiede {', '.join('«' + w + '»' for w in mancano)}, che il punto «{p}» dell'unità {uid} non dice")
+            if not c.get("parole"):
+                avvisi.append(f"domande.json: nella domanda {i} il punto «{p}» non ha «parole»: il programma non può controllare che il punto dica ciò che la domanda chiede")
+            if not usati.get(p):
+                errori.append(f"unità {uid}: il punto «{p}» regge la domanda {i}, ma nessun esercizio lo fa usare (aggiungi il punto al «copre» di un esercizio, o un esercizio sul suo concetto)")
+            riga = tabella.setdefault((uid, p), [[], sorted(set(usati.get(p, [])))])
+            riga[0].append(i)
+    return tabella
+
+
 # ---------- l'aspetto ----------
 def rgb(esa):
     esa = esa.strip().lstrip("#")
@@ -418,7 +493,7 @@ def main():
         avvisi.append("domande.json: non tutte le unità hanno una domanda di verifica con «applicazione»: true; la verifica non ne chiederà")
 
     # le unità
-    argomenti, ha_sai, video_da_copiare, percorso_concetti = [], False, [], {}
+    argomenti, ha_sai, video_da_copiare, percorso_concetti, esercizi_per_unita = [], False, [], {}, {}
     for u in unita:
         uid = u["id"]
         dove = f"unità {uid}"
@@ -482,6 +557,7 @@ def main():
                 if not any(b.get("concetto") == k and b["tipo"] == "testo" for b in blocchi):
                     errori.append(f"{dove}: il concetto «{k}» non ha nessun testo nella spiegazione")
         a["prova"] = []
+        esercizi_per_unita[uid] = c.get("prova") or []
         for x in c.get("prova") or []:
             e = esercizio(x, dove)
             if e:
@@ -544,6 +620,7 @@ def main():
             if k not in usati:
                 errori.append(f"ritocchi.json: ritocco non applicato, il testo non c'è più: {r['da'][:70]}")
 
+    tabella_copertura = copertura(argomenti, esercizi_per_unita, domande)
     css, link, logo = aspetto(corso_dir)
     scheda = corso_dir / "scheda.md"
     if not scheda.is_file():
@@ -613,6 +690,9 @@ def main():
     print(f"fatto: {len(argomenti)} unità, {parole} parole di spiegazione, {esercizi} esercizi, "
           f"{sum(1 for a in argomenti if 'video' in a)} video, banca di {len(domande)} domande ({n_test} di test)")
     print(f"pacchetto: {pacchetto}   regia: {quale_regia}")
+    print("copertura (punto della spiegazione: domande che regge | esercizi che lo fanno usare):")
+    for (uid, p), (dom, ese) in tabella_copertura.items():
+        print(f"  {uid} · {p}: {', '.join(dom)} | {', '.join(ese)}")
     if "--zip" in sys.argv:
         z = pacchetto.parent / f"{corso['id']}-{corso['versione']}.zip"
         with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as arch:

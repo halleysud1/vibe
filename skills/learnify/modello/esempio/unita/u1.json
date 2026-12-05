@@ -27,6 +27,7 @@
     {
       "tipo": "note",
       "id": "prenotazioni-da-controllare",
+      "copre": ["Le tre sale", "Quale sala scegliere", "Come si prenota", "Due limiti"],
       "titolo": "Queste prenotazioni vanno bene?",
       "contesto": "Oggi è lunedì. Nel calendario «Sale» trovi queste quattro prenotazioni, fatte da colleghi.",
       "consegna": "Per ogni prenotazione, decidi se rispetta le regole.",
@@ -41,6 +42,7 @@
     {
       "tipo": "quiz",
       "id": "ordine-dei-passi",
+      "copre": ["Quale sala scegliere", "Come si prenota"],
       "titolo": "I passi nell'ordine giusto",
       "domande": [
         {

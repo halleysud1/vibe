@@ -22,6 +22,14 @@ già fatto, senza i contenuti:
   errori: una domanda senza risposta giusta, una storia a bivi con una strada
   che non arriva a una fine, un'unità senza domande di verifica, un video
   senza trascrizione.
+- **La copertura** (regola L17): ogni domanda di verifica e del test dice in
+  `copre` quale punto della spiegazione la regge e quali parole quel punto
+  contiene. `costruisci.py` si ferma se il punto non c'è, se non contiene le
+  parole o se nessun esercizio lo fa usare, e stampa la tabella della
+  copertura. Viene dal giudizio di un docente dopo una prova: «la copertura
+  dei contenuti deve essere migliorata e controllata dalla skill». Un corso
+  già scritto per il modello deve aggiungere `copre` alle sue domande, se no
+  non si costruisce più.
 - **L'aspetto** (`aspetto.json`): due colori, il carattere e il logo. Le tinte
   si ricavano dai due colori, con un avviso se il contrasto è basso. La
   disposizione della finestra non cambia.
@@ -62,7 +70,7 @@ visti: resta su tutta l'unità. Lo schema da completare va ridisegnato: il
 docente lo ha trovato poco chiaro.
 
 `SKILL.md`: lo schizzo della Fase 3 parte dal modello e dice che cosa cambia;
-regole L15 («Si parte dal modello») e L16 («Chi sa già non rifà»), chi scrive
+regole L15 («Si parte dal modello»: nella skill solo i principi e gli strumenti che valgono per ogni corso), L16 («Chi sa già non rifà») e L17 («Ciò che si verifica si è prima spiegato e usato»), chi scrive
 domande e spiegazioni e chi le conferma (Fase 6), anti-pattern L-A14 («Ridisegnare la
 finestra a ogni corso»). Riferimento nuovo `references/modello.md`.
 

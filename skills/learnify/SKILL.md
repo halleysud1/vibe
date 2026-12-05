@@ -586,11 +586,12 @@ spiegazione la regge, e quali parole quel punto deve contenere perché il
 discente possa rispondere. Il punto è un punto suo, con il suo titolo: non una
 riga dentro un elenco che parla d'altro. E almeno un esercizio fa usare quel
 punto prima della verifica. Il programma che costruisce la pagina controlla le
-tre cose e si ferma se una manca. Nel primo corso costruito da una cartella
-(finanziamenti alle startup, 04/12/2026) il docente ha trovato in verifica una
-domanda sui finanziatori retta da una riga sola, mentre i settori finanziati
-avevano un punto e un esercizio loro. Le sue parole: «la copertura dei
-contenuti deve essere migliorata e controllata dalla skill».
+tre cose e si ferma se una manca: nel modello è la voce `copre` di
+`domande.json` e degli esercizi (`references/modello.md`). La regola viene da
+una prova: in verifica c'era una domanda retta da una riga sola dentro un
+elenco, mentre un altro argomento aveva un punto e un esercizio suoi. Le
+parole del docente: «la copertura dei contenuti deve essere migliorata e
+controllata dalla skill».
 
 Ogni esercizio con una risposta da dare si scrive con quattro pezzi: il
 riscontro di ogni risposta sbagliata, il riscontro della risposta giusta,
@@ -742,12 +743,15 @@ non trova più il suo testo.
   strumenti e il banco di prova non si riscrivono a ogni corso: si prendono
   dal modello. Di un corso cambiano i contenuti, i nomi, i colori, il
   carattere, il logo. Ciò che il docente vuole di diverso si fa su una copia
-  del modello, si scrive in `DECISIONI.md` e si prova.
+  del modello, si scrive in `DECISIONI.md` e si prova. La skill contiene solo
+  i principi di base e gli strumenti che valgono per ogni corso: ciò che serve
+  a un corso solo (un lettore fatto per i suoi materiali, un tipo di esercizio
+  in più, un formato suo dei file) resta nella cartella di quel corso e non
+  entra nel modello.
 - **L16 — Chi sa già non rifà.** Se l'unità è divisa in concetti, le
   domande di «Lo sai già?» decidono che cosa vede il discente, e lo decide
   il codice. Il discente può sempre vedere anche il resto. La pagina glielo
   dice prima di cominciare.
-
 - **L17 — Ciò che si verifica si è prima spiegato e usato.** Ogni domanda di
   verifica e di test si appoggia a un punto della spiegazione con il suo
   titolo, che contiene ciò che la domanda chiede, e a un esercizio che fa usare

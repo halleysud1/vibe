@@ -2,6 +2,7 @@
   "domande": [
     {
       "id": "ver-u1-1", "obiettivo": "u1", "uso": "verifica", "tipo": "singola", "applicazione": true,
+      "copre": [{"punto": "Le tre sale", "parole": ["Sala Blu ha 8 posti", "Sala Grande ha 20 posti"]}, {"punto": "Quale sala scegliere", "parole": ["più piccola che basta"]}],
       "testo": "Devi fare una riunione con 9 colleghi: in tutto siete in 10. Quale sala prenoti?",
       "opzioni": [
         { "id": "a", "testo": "La Sala Verde" },
@@ -14,6 +15,7 @@
     },
     {
       "id": "ver-u1-2", "obiettivo": "u1", "uso": "verifica", "tipo": "multipla",
+      "copre": [{"punto": "Come si prenota", "parole": ["titolo della riunione", "quante persone partecipano", "tuo nome"]}],
       "testo": "Che cosa scrivi nell'appuntamento quando prenoti una sala?",
       "opzioni": [
         { "id": "a", "testo": "Il titolo della riunione" },
@@ -26,6 +28,7 @@
     },
     {
       "id": "ver-u1-3", "obiettivo": "u1", "uso": "verifica", "tipo": "singola", "applicazione": true,
+      "copre": [{"punto": "Due limiti", "parole": ["almeno un giorno prima"]}],
       "testo": "Oggi è lunedì. Ti serve una sala per oggi pomeriggio. Puoi prenotarla dal calendario «Sale»?",
       "opzioni": [
         { "id": "a", "testo": "Sì, se la sala è libera" },
@@ -38,6 +41,7 @@
     },
     {
       "id": "ver-u1-4", "obiettivo": "u1", "uso": "verifica", "tipo": "singola",
+      "copre": [{"punto": "Due limiti", "parole": ["al più due ore"]}],
       "testo": "Quanto può durare, al più, una prenotazione?",
       "opzioni": [
         { "id": "a", "testo": "Un'ora" },
@@ -83,6 +87,7 @@
     },
     {
       "id": "ver-u2-1", "obiettivo": "u2", "uso": "verifica", "tipo": "singola", "applicazione": true,
+      "copre": [{"punto": "Se la riunione cambia orario", "parole": ["modifichi la prenotazione che hai già fatto"]}],
       "testo": "La riunione di domani alle 9 si sposta a domani alle 14, nella stessa sala. Che cosa fai?",
       "opzioni": [
         { "id": "a", "testo": "Cambio l'ora della prenotazione che ho già" },
@@ -95,6 +100,7 @@
     },
     {
       "id": "ver-u2-2", "obiettivo": "u2", "uso": "verifica", "tipo": "singola",
+      "copre": [{"punto": "Se la riunione salta", "parole": ["la vede occupata e rinuncia"]}],
       "testo": "Perché una prenotazione che non serve più va cancellata subito?",
       "opzioni": [
         { "id": "a", "testo": "Perché il calendario ha un numero massimo di appuntamenti" },
@@ -106,6 +112,7 @@
     },
     {
       "id": "ver-u2-3", "obiettivo": "u2", "uso": "verifica", "tipo": "singola", "applicazione": true,
+      "copre": [{"punto": "La regola dei 15 minuti", "parole": ["15 minuti dopo l'inizio", "entrare in sala all'ora giusta"]}],
       "testo": "Hai la Sala Verde dalle 10. Sono le 10:05 e arriverai alle 10:25. Un collega della riunione è già in ufficio. Che cosa fai?",
       "opzioni": [
         { "id": "a", "testo": "Niente: la sala è prenotata a mio nome" },
@@ -118,6 +125,7 @@
     },
     {
       "id": "ver-u2-4", "obiettivo": "u2", "uso": "verifica", "tipo": "abbina",
+      "copre": [{"punto": "Se la riunione salta", "parole": ["cancelli la prenotazione"]}, {"punto": "Se la riunione cambia orario", "parole": ["modifichi la prenotazione"]}],
       "testo": "Abbina ogni situazione a ciò che fai nel calendario «Sale».",
       "opzioni": [
         { "id": "s1", "testo": "La riunione non si fa più" },
@@ -131,6 +139,7 @@
     },
     {
       "id": "test-1", "obiettivo": "u1", "uso": "test", "tipo": "singola",
+      "copre": [{"punto": "Le tre sale", "parole": ["Sala Verde ha 4 posti"]}, {"punto": "Quale sala scegliere", "parole": ["più piccola che basta"]}],
       "testo": "Giovedì hai una riunione di un'ora con 3 colleghi: in tutto siete in 4. Quale sala prenoti?",
       "opzioni": [
         { "id": "a", "testo": "La Sala Verde" },
@@ -142,6 +151,7 @@
     },
     {
       "id": "test-2", "obiettivo": "u2", "uso": "test", "tipo": "singola",
+      "copre": [{"punto": "Se la riunione salta", "parole": ["cancelli la prenotazione appena lo sai"]}],
       "testo": "La riunione di venerdì è annullata. Lo sai da mercoledì. Che cosa fai?",
       "opzioni": [
         { "id": "a", "testo": "Cancello la prenotazione mercoledì" },
